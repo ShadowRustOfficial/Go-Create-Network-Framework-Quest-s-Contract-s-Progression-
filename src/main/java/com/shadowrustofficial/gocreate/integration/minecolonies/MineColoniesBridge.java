@@ -2,6 +2,7 @@ package com.shadowrustofficial.gocreate.integration.minecolonies;
 
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
+import com.minecolonies.api.colony.permissions.Action;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
 import com.shadowrustofficial.gocreate.network.ProgressSyncService;
 import com.shadowrustofficial.gocreate.persistence.CivilisationProgress;
@@ -28,6 +29,22 @@ public final class MineColoniesBridge {
         return Optional.ofNullable(colony).map(MineColoniesBridge::snapshot);
     }
 
+    /** Owners have access anywhere; colony members need MineColonies PLACE_BLOCKS permission in that colony. */
+    public static Optional<ColonySnapshot> findAccessibleColony(ServerPlayer player) {
+        Optional<ColonySnapshot> owned = findOwnedColony(player);
+        if (owned.isPresent()) return owned;
+        IColony current = IColonyManager.getInstance()
+            .getColonyByPosFromWorld(player.serverLevel(), player.blockPosition());
+        if (current == null || !current.getPermissions().hasPermission(player, Action.PLACE_BLOCKS)) {
+            return Optional.empty();
+        }
+        return Optional.of(snapshot(current));
+    }
+
+    public static boolean canContributeToColony(ServerPlayer player) {
+        return findAccessibleColony(player).isPresent();
+    }
+
     public static boolean isInsideColony(ServerLevel level, BlockPos pos) {
         IColony colony = IColonyManager.getInstance().getColonyByPosFromWorld(level, pos);
         return colony != null && colony.isCoordInColony(level, pos);
@@ -36,7 +53,7 @@ public final class MineColoniesBridge {
     /** Updates shared colony milestones and mirrors shared industrial progress to the colony owner. */
     public static boolean refreshProgress(ServerPlayer player) {
         Optional<ColonySnapshot> owned = findOwnedColony(player);
-        Optional<ColonySnapshot> colony = owned.or(() -> findColonyAt(player.serverLevel(), player.blockPosition()));
+        Optional<ColonySnapshot> colony = findAccessibleColony(player);
         if (colony.isEmpty()) return false;
 
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
@@ -90,7 +107,7 @@ public final class MineColoniesBridge {
         }
 
         if (personalProgressChanged) data.markDirtyData();
-        // This method is called on a throttled server tick; sync the shared colony snapshot for members and owners.
+        // Called on a throttled server tick; sync the shared colony snapshot for members and owners.
         ProgressSyncService.sync(player);
         return sharedCompleted || personalCompleted || personalProgressChanged;
     }

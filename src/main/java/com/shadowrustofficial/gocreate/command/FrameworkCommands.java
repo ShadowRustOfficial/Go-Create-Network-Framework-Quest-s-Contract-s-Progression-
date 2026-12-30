@@ -45,7 +45,9 @@ public final class FrameworkCommands {
                                                 return 0;
                                             }
                                             GoCreateWorldData data = GoCreateWorldData.get(player.server);
-                                            data.getOrCreate(player.getUUID()).complete(id);
+                                            PlayerProgress progress = data.getOrCreate(player.getUUID());
+                                            progress.complete(id);
+                                            progress.setEraTier(Math.max(progress.eraTier(), definition.era().tier()));
                                             data.markDirtyData();
                                             context.getSource().sendSuccess(
                                                     () -> Component.literal("Completed objective " + id + " for " + player.getGameProfile().getName()), true);

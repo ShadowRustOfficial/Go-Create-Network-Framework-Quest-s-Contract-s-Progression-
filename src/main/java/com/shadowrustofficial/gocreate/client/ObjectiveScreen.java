@@ -90,15 +90,6 @@ public final class ObjectiveScreen extends Screen {
         g.fill(left + 96, y + 130, left + 196, y + 151, optionalObjectives ? 0xFF59634E : 0xFF39414A);
         g.drawString(font, "OPTIONAL", left + 108, y + 137, optionalObjectives ? 0xFFFFFFFF : 0xFFB6BBC3, false);
 
-        if (selected != null && selected.skippable() && !ClientProgressCache.complete(selected.id())
-            && selected.prerequisites().stream().allMatch(ClientProgressCache::complete)) {
-            int detailLeft = panelX + 454;
-            if (mouseX >= detailLeft + 14 && mouseX <= detailLeft + 174
-                && mouseY >= panelY + 302 && mouseY <= panelY + 326) {
-                issueCommand("gocreate skip " + selected.id());
-                return true;
-            }
-        }
         int rowY = y + 160 - scroll, lastEra = -1;
         for (ObjectiveDefinition objective : visibleObjectives()) {
             if (objective.era().tier() != lastEra) {
@@ -291,6 +282,15 @@ public final class ObjectiveScreen extends Screen {
             return false;
         }
         if (!"OBJECTIVES".equals(tab)) return false;
+        if (selected != null && selected.skippable() && !ClientProgressCache.complete(selected.id())
+            && selected.prerequisites().stream().allMatch(ClientProgressCache::complete)) {
+            int detailLeft = panelX + 454;
+            if (mouseX >= detailLeft + 14 && mouseX <= detailLeft + 174
+                && mouseY >= panelY + 302 && mouseY <= panelY + 326) {
+                issueCommand("gocreate skip " + selected.id());
+                return true;
+            }
+        }
         int x = panelX + 24, y = panelY;
         if (mouseY >= y + 130 && mouseY <= y + 151) {
             if (mouseX >= x && mouseX <= x + 90) { optionalObjectives = false; selected = null; scroll = 0; return true; }

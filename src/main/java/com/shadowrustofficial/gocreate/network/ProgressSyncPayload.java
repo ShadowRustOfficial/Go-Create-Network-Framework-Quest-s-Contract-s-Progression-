@@ -11,10 +11,27 @@ public record ProgressSyncPayload(
     int eraTier,
     List<String> completed,
     List<String> discoveries,
+    List<String> objectiveProgress,
+    CivilisationData civilisation,
     ContractData contract
 ) implements CustomPacketPayload {
     public static final Type<ProgressSyncPayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath("gocreate_civilisation", "progress_sync"));
+
+    public record CivilisationData(int colonyId, int eraTier, List<String> completed, List<String> objectiveProgress) {
+        public static final StreamCodec<ByteBuf, CivilisationData> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, CivilisationData::colonyId,
+            ByteBufCodecs.VAR_INT, CivilisationData::eraTier,
+            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), CivilisationData::completed,
+            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), CivilisationData::objectiveProgress,
+            CivilisationData::new
+        );
+        public CivilisationData {
+            completed = List.copyOf(completed);
+            objectiveProgress = List.copyOf(objectiveProgress);
+        }
+        public static CivilisationData none() { return new CivilisationData(-1, 0, List.of(), List.of()); }
+    }
 
     public record ContractData(String id, boolean complete, boolean accepted, boolean declined, int progress, int target) {
         public static final StreamCodec<ByteBuf, ContractData> STREAM_CODEC = StreamCodec.composite(
@@ -27,12 +44,15 @@ public record ProgressSyncPayload(
             ContractData::new
         );
         public ContractData { id = id == null ? "" : id; }
+        public static ContractData none() { return new ContractData("", false, false, false, 0, 0); }
     }
 
     public static final StreamCodec<ByteBuf, ProgressSyncPayload> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.VAR_INT, ProgressSyncPayload::eraTier,
         ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ProgressSyncPayload::completed,
         ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ProgressSyncPayload::discoveries,
+        ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ProgressSyncPayload::objectiveProgress,
+        CivilisationData.STREAM_CODEC, ProgressSyncPayload::civilisation,
         ContractData.STREAM_CODEC, ProgressSyncPayload::contract,
         ProgressSyncPayload::new
     );
@@ -40,7 +60,9 @@ public record ProgressSyncPayload(
     public ProgressSyncPayload {
         completed = List.copyOf(completed);
         discoveries = List.copyOf(discoveries);
-        contract = contract == null ? new ContractData("", false, false, false, 0, 0) : contract;
+        objectiveProgress = List.copyOf(objectiveProgress);
+        civilisation = civilisation == null ? CivilisationData.none() : civilisation;
+        contract = contract == null ? ContractData.none() : contract;
     }
 
     @Override

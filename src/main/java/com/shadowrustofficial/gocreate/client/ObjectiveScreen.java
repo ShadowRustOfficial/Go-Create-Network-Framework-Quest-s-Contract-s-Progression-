@@ -55,8 +55,7 @@ public final class ObjectiveScreen extends Screen {
             case "OBJECTIVES" -> renderObjectives(g, x, y);
             case "DISCOVERIES" -> renderDiscoveries(g, x, y);
             case "MESSAGES", "CONTRACTS" -> renderMessages(g, x, y);
-            case "CIVILISATION" -> section(g, x, y, "CIVILISATION",
-                "MineColonies remains authoritative for colonies, citizens, buildings, jobs and research. Personal and colony milestones are stored separately. Use /gocreate colony to inspect shared progression; /gocreate space checks Cosmonautics moon/deep-space presence.");
+            case "CIVILISATION" -> renderCivilisation(g, x, y);
             case "INDUSTRY" -> section(g, x, y, "INDUSTRY",
                 "Create basin processing output is tracked separately from player crafting and inventory transfers. Colony production is attributed by the MineColonies colony containing the machine.");
             case "TECHNOLOGY" -> section(g, x, y, "TECHNOLOGY",
@@ -134,6 +133,37 @@ public final class ObjectiveScreen extends Screen {
             g.drawString(font, complete ? "STATUS  •  COMPLETE" : "STATUS  •  AWAITING COMPLETION",
                 detailLeft + 14, y + 333, complete ? 0xFF8EC69A : 0xFFB6BBC3, false);
         }
+    }
+
+    private void renderCivilisation(GuiGraphics g, int x, int y) {
+        g.drawString(font, "SHARED CIVILISATION PROGRESSION", x + 28, y + 119, 0xFFE6D5B8, false);
+        if (ClientProgressCache.civilisationId() < 0) {
+            g.drawWordWrap(font, Component.literal("No MineColonies civilisation is linked to your current location or owned colony. Enter a colony or use /gocreate colony to inspect it."),
+                x + 28, y + 153, 650, 0xFFD1D4D8);
+            return;
+        }
+        g.drawString(font, "COLONY #" + ClientProgressCache.civilisationId()
+            + "  •  TIER " + ClientProgressCache.civilisationTier()
+            + "  •  " + Era.byTier(ClientProgressCache.civilisationTier()).displayName(),
+            x + 28, y + 143, 0xFFFFFFFF, false);
+        int lineY = y + 165;
+        for (ObjectiveDefinition objective : ObjectiveRegistry.all().stream()
+            .filter(o -> o.category() != ObjectiveCategory.OPTIONAL).toList()) {
+            boolean complete = ClientProgressCache.civilisationComplete(objective.id());
+            int current = complete ? objective.targetCount()
+                : Math.min(objective.targetCount(), ClientProgressCache.civilisationProgress(objective.id()));
+            String status = complete ? "COMPLETE" : "IN PROGRESS";
+            g.drawString(font, objective.title() + "  •  " + current + "/" + objective.targetCount()
+                + "  •  " + status, x + 30, lineY, complete ? 0xFF8EC69A : 0xFFD1D4D8, false);
+            int barX = x + 30, barY = lineY + 13, barWidth = 380;
+            g.fill(barX, barY, barX + barWidth, barY + 5, 0xFF171A1F);
+            int fill = (int) (barWidth * (double) current / objective.targetCount());
+            if (fill > 0) g.fill(barX, barY, barX + fill, barY + 5, 0xFF8AAB83);
+            lineY += 29;
+            if (lineY > y + 357) break;
+        }
+        g.drawString(font, "Personal objectives remain separate from these shared colony milestones.",
+            x + 28, y + 365, 0xFF9299A3, false);
     }
 
     private void renderProfile(GuiGraphics g, int x, int y) {

@@ -33,6 +33,7 @@ public final class ObjectiveService {
         List<String> missing = missing(progress::isComplete, objective);
         if (!missing.isEmpty()) return CompletionResult.missing(missing);
         progress.complete(id);
+        progress.setObjectiveProgress(id, objective.targetCount(), objective.targetCount());
         progress.setEraTier(Math.max(progress.eraTier(), objective.era().tier()));
         data.markDirtyData();
         return CompletionResult.success();
@@ -45,9 +46,36 @@ public final class ObjectiveService {
         List<String> missing = missing(progress::isComplete, objective);
         if (!missing.isEmpty()) return CompletionResult.missing(missing);
         progress.complete(id);
+        progress.setObjectiveProgress(id, objective.targetCount(), objective.targetCount());
         progress.setEraTier(Math.max(progress.eraTier(), objective.era().tier()));
         data.markDirtyData();
         return CompletionResult.success();
+    }
+
+    /** Adds validated player-side progress and grants the objective reward exactly once at the target. */
+    public static boolean addProgress(GoCreateWorldData data, ServerPlayer player, String id, int amount) {
+        if (amount <= 0) return false;
+        ObjectiveDefinition objective = ObjectiveRegistry.get(id).orElse(null);
+        if (objective == null) return false;
+        PlayerProgress progress = data.getOrCreate(player.getUUID());
+        if (progress.isComplete(id) || !missing(progress::isComplete, objective).isEmpty()) return false;
+        int current = progress.addObjectiveProgress(id, amount, objective.targetCount());
+        data.markDirtyData();
+        if (current < objective.targetCount()) return false;
+        return completeWithReward(data, player, id).completed();
+    }
+
+    /** Adds validated colony-side progress; colony milestones never grant personal XP directly. */
+    public static boolean addCivilisationProgress(GoCreateWorldData data, CivilisationProgress progress,
+                                                   String id, int amount) {
+        if (amount <= 0) return false;
+        ObjectiveDefinition objective = ObjectiveRegistry.get(id).orElse(null);
+        if (objective == null || progress.isComplete(id)
+            || !missing(progress::isComplete, objective).isEmpty()) return false;
+        int current = progress.addObjectiveProgress(id, amount, objective.targetCount());
+        data.markDirtyData();
+        if (current < objective.targetCount()) return false;
+        return completeCivilisation(data, progress, id).completed();
     }
 
     public static CompletionResult completeWithReward(GoCreateWorldData data, ServerPlayer player, String id) {

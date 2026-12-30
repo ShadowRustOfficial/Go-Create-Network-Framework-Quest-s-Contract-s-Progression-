@@ -2,9 +2,12 @@ package com.shadowrustofficial.gocreate.network;
 
 import com.shadowrustofficial.gocreate.contracts.DailyContract;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
+import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
+import com.shadowrustofficial.gocreate.persistence.CivilisationProgress;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
 import com.shadowrustofficial.gocreate.persistence.PlayerProgress;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 
@@ -12,18 +15,41 @@ public final class ProgressSyncService {
     private ProgressSyncService() {}
 
     public static void sync(ServerPlayer player) {
-        PlayerProgress progress = GoCreateWorldData.get(player.server).getOrCreate(player.getUUID());
+        GoCreateWorldData worldData = GoCreateWorldData.get(player.server);
+        PlayerProgress progress = worldData.getOrCreate(player.getUUID());
         DailyContract contract = DailyContractService.get(progress.activeContract());
         int target = contract == null ? 0 : contract.targetCount();
         ProgressSyncPayload.ContractData contractData = new ProgressSyncPayload.ContractData(
             progress.activeContract(), progress.contractComplete(), progress.contractAccepted(),
             progress.contractDeclined(), progress.contractProgress(), target
         );
+        List<String> objectiveProgress = encodeProgress(progress.objectiveProgress());
+
+        ProgressSyncPayload.CivilisationData civilisationData = ProgressSyncPayload.CivilisationData.none();
+        if (ModList.get().isLoaded("minecolonies")) {
+            var colony = MineColoniesBridge.findOwnedColony(player)
+                .or(() -> MineColoniesBridge.findColonyAt(player.serverLevel(), player.blockPosition()));
+            if (colony.isPresent()) {
+                CivilisationProgress civilisation = worldData.getOrCreateCivilisation(colony.get().colonyId());
+                civilisationData = new ProgressSyncPayload.CivilisationData(
+                    civilisation.colonyId(), civilisation.eraTier(),
+                    List.copyOf(civilisation.completedObjectives()),
+                    encodeProgress(civilisation.objectiveProgress())
+                );
+            }
+        }
+
         PacketDistributor.sendToPlayer(player, new ProgressSyncPayload(
             progress.eraTier(),
             List.copyOf(progress.completedObjectives()),
             List.copyOf(progress.discoveries()),
+            objectiveProgress,
+            civilisationData,
             contractData
         ));
+    }
+
+    private static List<String> encodeProgress(java.util.Map<String, Integer> values) {
+        return values.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toList();
     }
 }

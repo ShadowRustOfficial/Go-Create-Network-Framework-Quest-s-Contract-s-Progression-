@@ -10,6 +10,12 @@ public final class ClientProgressCache {
     public static boolean discovered(String id) { return ProgressSyncCache.discovered(id); }
     public static Set<String> discoveries() { return ProgressSyncCache.discoveries(); }
     public static int discoveryCount() { return ProgressSyncCache.discoveryCount(); }
+    public static int objectiveProgress(String id) { return ProgressSyncCache.objectiveProgress(id); }
+    public static int civilisationId() { return ProgressSyncCache.civilisationId(); }
+    public static int civilisationTier() { return ProgressSyncCache.civilisationTier(); }
+    public static Set<String> civilisationCompleted() { return ProgressSyncCache.civilisationCompleted(); }
+    public static boolean civilisationComplete(String id) { return ProgressSyncCache.civilisationComplete(id); }
+    public static int civilisationProgress(String id) { return ProgressSyncCache.civilisationProgress(id); }
     public static String contractId() { return ProgressSyncCache.contractId(); }
     public static boolean contractComplete() { return ProgressSyncCache.contractComplete(); }
     public static boolean contractAccepted() { return ProgressSyncCache.contractAccepted(); }

@@ -2,7 +2,9 @@ package com.shadowrustofficial.gocreate.production;
 
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
 import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
+import com.shadowrustofficial.gocreate.persistence.CivilisationProgress;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
+import com.shadowrustofficial.gocreate.progression.ObjectiveService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +25,8 @@ public final class ProductionTracker {
         }
     }
 
-    public static void recordCreateMachineOutput(ServerLevel level, BlockPos machinePos, ResourceLocation item, int amount) {
+    public static void recordCreateMachineOutput(ServerLevel level, BlockPos machinePos,
+                                                 ResourceLocation item, int amount) {
         if (level == null || machinePos == null || item == null || amount <= 0) return;
         Integer colonyId = null;
         if (ModList.get().isLoaded("minecolonies")) {
@@ -31,6 +34,19 @@ public final class ProductionTracker {
                 .map(MineColoniesBridge.ColonySnapshot::colonyId)
                 .orElse(null);
         }
-        GoCreateWorldData.get(level.getServer()).recordMachineProduction(item.toString(), amount, colonyId);
+        GoCreateWorldData data = GoCreateWorldData.get(level.getServer());
+        data.recordMachineProduction(item.toString(), amount, colonyId);
+        if (colonyId == null) return;
+
+        CivilisationProgress civilisation = data.getOrCreateCivilisation(colonyId);
+        if (!civilisation.isComplete("gocreate.t1.establish_settlement")) return;
+
+        if (!civilisation.isComplete("gocreate.t2.begin_industry")) {
+            ObjectiveService.addCivilisationProgress(data, civilisation,
+                "gocreate.t2.begin_industry", amount);
+        } else if (!civilisation.isComplete("gocreate.t3.advanced_industry")) {
+            ObjectiveService.addCivilisationProgress(data, civilisation,
+                "gocreate.t3.advanced_industry", amount);
+        }
     }
 }

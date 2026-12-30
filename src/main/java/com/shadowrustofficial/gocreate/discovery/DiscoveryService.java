@@ -29,17 +29,16 @@ public final class DiscoveryService {
         player.sendSystemMessage(Component.literal("New discovery added to your journal: " + displayName));
         player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.65f, 1.15f);
         DailyContractService.recordProgress(player, "discovery", 1);
-        ObjectiveService.completeWithReward(data, player, "gocreate.t0.explore_surroundings");
-        if (progress.discoveries().size() >= 5) {
-            ObjectiveService.completeWithReward(data, player, "gocreate.optional.explorer");
-        }
+        ObjectiveService.addProgress(data, player, "gocreate.t0.explore_surroundings", 1);
+        ObjectiveService.addProgress(data, player, "gocreate.optional.explorer", 1);
 
         if (ModList.get().isLoaded("minecolonies")) {
             MineColoniesBridge.findColonyAt(player.serverLevel(), player.blockPosition()).ifPresent(colony -> {
                 CivilisationProgress civilisation = data.getOrCreateCivilisation(colony.colonyId());
                 civilisation.discover(id.toString());
                 ObjectiveService.completeCivilisation(data, civilisation, "gocreate.t0.first_steps");
-                ObjectiveService.completeCivilisation(data, civilisation, "gocreate.t0.explore_surroundings");
+                ObjectiveService.addCivilisationProgress(data, civilisation,
+                    "gocreate.t0.explore_surroundings", 1);
                 data.markDirtyData();
             });
         }

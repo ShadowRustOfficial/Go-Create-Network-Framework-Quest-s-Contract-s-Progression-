@@ -39,9 +39,11 @@ public final class FrameworkCommands {
                 var progress = GoCreateWorldData.get(player.server).getOrCreate(player.getUUID());
                 for (var objective : ObjectiveRegistry.all()) {
                     var state = ObjectiveService.state(progress, objective);
+                    int current = progress.isComplete(objective.id()) ? objective.targetCount()
+                        : Math.min(objective.targetCount(), progress.objectiveProgress(objective.id()));
                     context.getSource().sendSuccess(() -> Component.literal(
                         "[" + state + "] Tier " + objective.era().tier() + " " + objective.title()
-                        + " — " + objective.id()
+                        + " — " + objective.id() + " | Progress " + current + "/" + objective.targetCount()
                         + (objective.skippable() ? " | Skip: " + objective.skipExperiencePoints() + " XP" : "")), false);
                 }
                 return Command.SINGLE_SUCCESS;
@@ -108,8 +110,11 @@ public final class FrameworkCommands {
                     + " | Shared milestones: " + civilisation.completedObjectives().size()), false);
                 for (var objective : ObjectiveRegistry.all()) {
                     var state = ObjectiveService.state(civilisation, objective);
+                    int current = civilisation.isComplete(objective.id()) ? objective.targetCount()
+                        : Math.min(objective.targetCount(), civilisation.objectiveProgress(objective.id()));
                     context.getSource().sendSuccess(() -> Component.literal(
-                        "[COLONY " + state + "] " + objective.title() + " — " + objective.id()), false);
+                        "[COLONY " + state + "] " + objective.title() + " — " + objective.id()
+                        + " | Progress " + current + "/" + objective.targetCount()), false);
                 }
                 return Command.SINGLE_SUCCESS;
             }))
@@ -186,6 +191,7 @@ public final class FrameworkCommands {
                         var data = GoCreateWorldData.get(player.server);
                         var progress = data.getOrCreate(player.getUUID());
                         progress.complete(id);
+                        progress.setObjectiveProgress(id, objective.targetCount(), objective.targetCount());
                         progress.setEraTier(Math.max(progress.eraTier(), objective.era().tier()));
                         data.markDirtyData();
                         ProgressSyncService.sync(player);

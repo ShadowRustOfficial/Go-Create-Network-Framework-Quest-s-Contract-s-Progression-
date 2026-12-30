@@ -40,6 +40,10 @@ public final class GoCreateWorldData extends SavedData {
                 Map<String, Long> prod = new HashMap<>();
                 for (String key : production.getAllKeys()) prod.put(key, production.getLong(key));
                 p.loadProduction(prod);
+                CompoundTag objectiveProgressTag = n.getCompound("ObjectiveProgress");
+                Map<String, Integer> objectiveProgress = new HashMap<>();
+                for (String key : objectiveProgressTag.getAllKeys()) objectiveProgress.put(key, objectiveProgressTag.getInt(key));
+                p.loadObjectiveProgress(objectiveProgress);
                 p.loadContract(n.getLong("ContractDay"), n.getString("ActiveContract"),
                     n.getBoolean("ContractComplete"), n.getBoolean("ContractAccepted"),
                     n.getBoolean("ContractDeclined"), n.getInt("ContractProgress"));
@@ -61,6 +65,10 @@ public final class GoCreateWorldData extends SavedData {
             List<String> found = new ArrayList<>();
             for (int j = 0; j < discoveries.size(); j++) found.add(discoveries.getString(j));
             progress.loadDiscoveries(found);
+            CompoundTag objectiveProgressTag = n.getCompound("ObjectiveProgress");
+            Map<String, Integer> objectiveProgress = new HashMap<>();
+            for (String key : objectiveProgressTag.getAllKeys()) objectiveProgress.put(key, objectiveProgressTag.getInt(key));
+            progress.loadObjectiveProgress(objectiveProgress);
             data.civilisations.put(colonyId, progress);
         }
 
@@ -144,6 +152,9 @@ public final class GoCreateWorldData extends SavedData {
             CompoundTag production = new CompoundTag();
             p.production().forEach(production::putLong);
             n.put("Production", production);
+            CompoundTag objectiveProgress = new CompoundTag();
+            p.objectiveProgress().forEach(objectiveProgress::putInt);
+            n.put("ObjectiveProgress", objectiveProgress);
             n.putLong("ContractDay", p.contractDay());
             n.putString("ActiveContract", p.activeContract());
             n.putBoolean("ContractComplete", p.contractComplete());
@@ -165,6 +176,9 @@ public final class GoCreateWorldData extends SavedData {
             ListTag discoveries = new ListTag();
             p.discoveries().forEach(id -> discoveries.add(StringTag.valueOf(id)));
             n.put("Discoveries", discoveries);
+            CompoundTag objectiveProgress = new CompoundTag();
+            p.objectiveProgress().forEach(objectiveProgress::putInt);
+            n.put("ObjectiveProgress", objectiveProgress);
             civilisationList.add(n);
         }
         tag.put("Civilisations", civilisationList);

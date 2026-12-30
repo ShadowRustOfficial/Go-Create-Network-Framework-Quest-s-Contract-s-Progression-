@@ -60,8 +60,10 @@ public final class MineColoniesBridge {
             personalCompleted = ObjectiveService.completeWithReward(data, player,
                 "gocreate.t1.establish_settlement").completed();
         }
-        if (personalCompleted) ProgressSyncService.sync(player);
-        return sharedCompleted || personalCompleted;
+        if (personalProgressChanged) data.markDirtyData();
+        // This method is called on a throttled server tick; sync the shared colony snapshot for members and owners.
+        ProgressSyncService.sync(player);
+        return sharedCompleted || personalCompleted || personalProgressChanged;
     }
 
     private static ColonySnapshot snapshot(IColony colony) {

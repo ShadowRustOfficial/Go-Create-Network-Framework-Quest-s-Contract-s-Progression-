@@ -5,6 +5,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.HashMap;
@@ -14,7 +16,7 @@ import java.util.UUID;
 public final class GoCreateWorldData extends SavedData {
     private static final String DATA_NAME = "gocreate_civilisation_framework";
     public static final Factory<GoCreateWorldData> FACTORY =
-            new Factory<>(GoCreateWorldData::new, GoCreateWorldData::load);
+            new Factory<>(GoCreateWorldData::new, GoCreateWorldData::load, DataFixTypes.LEVEL);
 
     private final Map<UUID, PlayerProgress> players = new HashMap<>();
 
@@ -65,7 +67,7 @@ public final class GoCreateWorldData extends SavedData {
         return tag;
     }
 
-    public static GoCreateWorldData get(net.minecraft.server.MinecraftServer server) {
+    public static GoCreateWorldData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
     }
 }

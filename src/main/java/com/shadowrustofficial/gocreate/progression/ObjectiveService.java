@@ -15,9 +15,9 @@ public final class ObjectiveService {
 
     public static CompletionResult complete(GoCreateWorldData data, PlayerProgress progress, String objectiveId) {
         ObjectiveDefinition objective = ObjectiveRegistry.get(objectiveId).orElse(null);
-        if (objective == null) return CompletionResult.unknownObjective();
+        if (objective == null) return CompletionResult.unknownObjectiveResult();
 
-        if (progress.isComplete(objectiveId)) return CompletionResult.alreadyComplete();
+        if (progress.isComplete(objectiveId)) return CompletionResult.alreadyCompleteResult();
 
         List<String> missing = new ArrayList<>();
         for (String prerequisiteId : objective.prerequisites()) {
@@ -28,7 +28,7 @@ public final class ObjectiveService {
         progress.complete(objectiveId);
         progress.setEraTier(Math.max(progress.eraTier(), objective.era().tier()));
         data.markDirtyData();
-        return CompletionResult.completed();
+        return CompletionResult.successResult();
     }
 
     public record CompletionResult(boolean completed, boolean alreadyComplete, boolean unknownObjective,
@@ -37,13 +37,13 @@ public final class ObjectiveService {
             missingPrerequisites = List.copyOf(missingPrerequisites);
         }
 
-        public static CompletionResult completed() {
+        public static CompletionResult successResult() {
             return new CompletionResult(true, false, false, List.of());
         }
-        public static CompletionResult alreadyComplete() {
+        public static CompletionResult alreadyCompleteResult() {
             return new CompletionResult(false, true, false, List.of());
         }
-        public static CompletionResult unknownObjective() {
+        public static CompletionResult unknownObjectiveResult() {
             return new CompletionResult(false, false, true, List.of());
         }
         public static CompletionResult missingPrerequisites(List<String> ids) {

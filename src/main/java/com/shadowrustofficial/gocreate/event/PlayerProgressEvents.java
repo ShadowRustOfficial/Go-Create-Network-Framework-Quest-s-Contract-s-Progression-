@@ -48,7 +48,7 @@ public final class PlayerProgressEvents {
             if (ModList.get().isLoaded("minecolonies")) {
                 com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge.refreshProgress(player);
             }
-            if (ModList.get().isLoaded("aeronautics")) {
+            if (ModList.get().isLoaded("aeronautics_bundled")) {
                 com.shadowrustofficial.gocreate.integration.aeronautics.AeronauticsBridge.refreshProgress(player);
             }
             if (ModList.get().isLoaded("rocketnautics")) {

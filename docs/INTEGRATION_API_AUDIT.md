@@ -7,19 +7,19 @@ Source of truth: uploaded `Server Test 2027.zip` CurseForge manifest.
 - NeoForge 21.1.269
 - Java 21
 
-| Mod | Project ID | File ID | Exact pack file/version |
-|---|---:|---:|---|
-| MineColonies | 245506 | 10458000 | minecolonies-1.1.1448-1.21.1.jar |
-| MCA Reborn | 535291 | 10700562 | mca-neoforge-7.8.8-1.21.1.jar |
-| MCA x MineColonies Integration | 1776268 | 10243306 | mcaminecolonies-neoforge-1.21.1-1.0.9-Hotfix.jar |
-| Simple Enemy | 1596550 | 9265517 | simpleenemymod-1.21.1-0.1.6-hotfix.1.jar |
-| Combined Arms | 1605176 | 10628381 | tacz_sewv-0.1.9-mc1.21.1.jar |
-| Superb Warfare | 1218165 | 9470559 | superbwarfare-0.8.9.2-hotfix-mc1.21.1-e0c2b27f.jar |
-| TaCZ | 1353462 | 9027337 | tacz-neoforge-1.21.1-1.1.8-hotfix-r7.jar |
-| Create | 328085 | 7963363 | create-1.21.1-6.0.10.jar |
-| Create Aeronautics | 676721 | 9711672 | create-aeronautics-bundled-1.21.1-1.3.3.jar |
-| Sable | 1312371 | 10459668 | sable-neoforge-1.21.1-2.0.7.jar |
-| Create Big Cannons | 646668 | 8303106 | createbigcannons-5.11.7+mc.1.21.1.jar |
+| Mod | Project ID | File ID | Exact pack file/version | Runtime mod ID |
+|---|---:|---:|---|---|
+| MineColonies | 245506 | 10458000 | minecolonies-1.1.1448-1.21.1.jar | minecolonies |
+| MCA Reborn | 535291 | 10700562 | mca-neoforge-7.8.8-1.21.1.jar | mca |
+| MCA x MineColonies Integration | 1776268 | 10243306 | mcaminecolonies-neoforge-1.21.1-1.0.9-Hotfix.jar | mcaminecolonies |
+| Simple Enemy | 1596550 | 9265517 | simpleenemymod-1.21.1-0.1.6-hotfix.1.jar | simpleenemymod |
+| Combined Arms | 1605176 | 10628381 | tacz_sewv-0.1.9-mc1.21.1.jar | tacz_sewv |
+| Superb Warfare | 1218165 | 9470559 | superbwarfare-0.8.9.2-hotfix-mc1.21.1-e0c2b27f.jar | superbwarfare |
+| TaCZ | 1353462 | 9027337 | tacz-neoforge-1.21.1-1.1.8-hotfix-r7.jar | tacz |
+| Create | 328085 | 7963363 | create-1.21.1-6.0.10.jar | create |
+| Create Aeronautics | 676721 | 9711672 | create-aeronautics-bundled-1.21.1-1.3.3.jar | aeronautics_bundled |
+| Sable | 1312371 | 10459668 | sable-neoforge-1.21.1-2.0.7.jar | sable |
+| Create Big Cannons | 646668 | 8303106 | createbigcannons-5.11.7+mc.1.21.1.jar | createbigcannons |
 
 The Gradle compile-only integrations use exact CurseForge file IDs. The local Cosmonautics override is recorded separately below.
 
@@ -85,18 +85,20 @@ Source: https://github.com/Creators-of-Create/Create/tree/mc1.21.1-6.0.10
 
 ## Create Aeronautics 1.3.3
 
-The correct mod ID is `aeronautics`. The bridge uses the exact 1.3.3 runtime class names from the Aeronautics source:
+The exact bundled JAR metadata declares runtime mod ID `aeronautics_bundled`, version `1.3.3`. Its internal Aeronautics registry namespace remains `aeronautics` (`Aeronautics.MOD_ID = "aeronautics"`), so item/block tag entries use `aeronautics:` while ModList checks use `aeronautics_bundled`.
+
+Verified source API classes:
 - `dev.eriksonn.aeronautics.content.blocks.propeller.bearing.contraption.PropellerBearingContraptionEntity`
 - `dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.map.BalloonMap`
 - `ServerBalloon.isValid()` and `getCenter()`
 
-The optional bridge resolves these classes only at runtime. The aeronautics milestone is checked only when the player is inside a Sable sublevel and near an active propeller-bearing contraption or balloon. It does not infer flight from owning an item or merely having a vehicle nearby in another dimension.
+The bundled JAR contains Simulated, Aeronautics and Offroad. The optional bridge resolves the Aeronautics classes at runtime so nested jar-in-jar packaging does not create a hard startup dependency. The aeronautics milestone is checked only when the player is inside a Sable sublevel and near an active propeller-bearing contraption or balloon.
 
 Source: https://github.com/Creators-of-Aeronautics/Simulated-Project
 
 ## Sable 2.0.7
 
-Sable's stable addon surface is Sable Companion 1.6.0:
+The exact Curse Maven JAR metadata audit confirms runtime mod ID `sable`, version `2.0.7`. Sable Companion 1.6.0 is the supported addon API; its metadata identifies runtime mod ID `sablecompanion`, version `1.6.0`.
 - `SableCompanion.INSTANCE.getContaining(Level, Position)`
 - `SubLevelAccess.getUniqueId()`
 - `SubLevelAccess.getName()`
@@ -108,14 +110,14 @@ Sable Companion API: https://github.com/ryanhcode/sable-companion
 
 ## Create: Cosmonautics
 
-The pack contains a local override `cosmonautics-26.12.310-riftborne.jar` (mod ID `rocketnautics`). Its actual `RocketDimensions` class defines `MOON` and `DEEP_SPACE` using resource keys `rocketnautics:moon` and `rocketnautics:deep_space`. The bridge checks those exact dimension keys; entering either dimension completes the Interplanetary Civilisation milestone if its prerequisites are complete.
+The pack contains a local override `cosmonautics-26.12.310-riftborne.jar` (runtime mod ID `rocketnautics`). Its actual `RocketDimensions` class defines `MOON` and `DEEP_SPACE` using resource keys `rocketnautics:moon` and `rocketnautics:deep_space`. The bridge checks those exact dimension keys; entering either dimension completes the Interplanetary Civilisation milestone if its prerequisites are complete.
 
 The manifest also contains Cosmonautics: Warp Drive (project 1644245, file 8850481) and Create Cosmonautics Expansion (project 1640364, file 8582021).
 
-**Compatibility check required:** the local Cosmonautics JAR's `neoforge.mods.toml` declares a required dependency with mod ID `dimensional_sable`, while the Sable 2.0.7 source metadata declares mod ID `sable`. The CI metadata audit prints the actual Sable 2.0.7 binary metadata so this can be resolved against the exact JAR, rather than assuming the two IDs are interchangeable.
+**Pack dependency mismatch confirmed:** the local Cosmonautics override's `neoforge.mods.toml` declares a required mod dependency `dimensional_sable`. The exact Sable 2.0.7 binary's metadata declares `sable`, and the uploaded manifest contains no `dimensional_sable` mod. The Cosmonautics override is therefore not compatible with the Sable JAR in this pack as currently assembled. It needs a build targeting Sable 2.0.7's `sable` mod ID (or its missing required dependency must be supplied). Go Create safely checks `rocketnautics` at runtime and will not claim the space objective if that mod fails to load.
 
 ## Technology restrictions and Create output tracking
 
-The restriction framework uses server-side item/block tags. It blocks use, interaction and placement for gated technology; possession and storage are allowed. Base tags are populated only with registry IDs verified from the actual source/binary. Craft-result prevention requires a pre-result-slot hook; `PlayerEvent.ItemCraftedEvent` is post-craft and cannot safely prevent crafting.
+The restriction framework uses server-side item/block tags. It blocks use, interaction and placement for gated technology; possession and storage are allowed. Tier IV Aeronautics tags use verified `aeronautics:` registry IDs. Craft-result prevention requires a pre-result-slot hook; `PlayerEvent.ItemCraftedEvent` is post-craft and cannot safely prevent crafting.
 
 Create machine production is separate from player crafting. The current Basin hook records output-only inventory increases and attributes production to the MineColonies colony at that position where available. It is not yet a universal hook for every Create machine.

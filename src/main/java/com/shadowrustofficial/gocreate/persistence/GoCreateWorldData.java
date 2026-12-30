@@ -11,7 +11,9 @@ public final class GoCreateWorldData extends SavedData {
     private static final String NAME = "gocreate_civilisation_framework";
     public static final Factory<GoCreateWorldData> FACTORY =
         new Factory<>(GoCreateWorldData::new, GoCreateWorldData::load, DataFixTypes.LEVEL);
+
     private final Map<UUID, PlayerProgress> players = new HashMap<>();
+    private final Map<Integer, CivilisationProgress> civilisations = new HashMap<>();
     private final Map<String, Long> machineProduction = new HashMap<>();
     private final Map<Integer, Map<String, Long>> colonyMachineProduction = new HashMap<>();
 
@@ -45,6 +47,23 @@ public final class GoCreateWorldData extends SavedData {
             } catch (IllegalArgumentException ignored) {}
         }
 
+        ListTag civilisationList = tag.getList("Civilisations", Tag.TAG_COMPOUND);
+        for (int i = 0; i < civilisationList.size(); i++) {
+            CompoundTag n = civilisationList.getCompound(i);
+            int colonyId = n.getInt("ColonyId");
+            CivilisationProgress progress = new CivilisationProgress(colonyId);
+            progress.setEraTier(n.getInt("EraTier"));
+            ListTag objectives = n.getList("CompletedObjectives", Tag.TAG_STRING);
+            List<String> completed = new ArrayList<>();
+            for (int j = 0; j < objectives.size(); j++) completed.add(objectives.getString(j));
+            progress.loadCompleted(completed);
+            ListTag discoveries = n.getList("Discoveries", Tag.TAG_STRING);
+            List<String> found = new ArrayList<>();
+            for (int j = 0; j < discoveries.size(); j++) found.add(discoveries.getString(j));
+            progress.loadDiscoveries(found);
+            data.civilisations.put(colonyId, progress);
+        }
+
         CompoundTag global = tag.getCompound("MachineProduction");
         for (String key : global.getAllKeys()) data.machineProduction.put(key, global.getLong(key));
         ListTag colonyList = tag.getList("ColonyMachineProduction", Tag.TAG_COMPOUND);
@@ -59,24 +78,44 @@ public final class GoCreateWorldData extends SavedData {
     }
 
     public PlayerProgress getOrCreate(UUID id) {
-        PlayerProgress p = players.get(id);
-        if (p == null) {
-            p = new PlayerProgress(id);
-            players.put(id, p);
+        PlayerProgress progress = players.get(id);
+        if (progress == null) {
+            progress = new PlayerProgress(id);
+            players.put(id, progress);
             setDirty();
         }
-        return p;
+        return progress;
+    }
+
+    public CivilisationProgress getOrCreateCivilisation(int colonyId) {
+        CivilisationProgress progress = civilisations.get(colonyId);
+        if (progress == null) {
+            progress = new CivilisationProgress(colonyId);
+            civilisations.put(colonyId, progress);
+            setDirty();
+        }
+        return progress;
+    }
+
+    public Optional<CivilisationProgress> getCivilisation(int colonyId) {
+        return Optional.ofNullable(civilisations.get(colonyId));
     }
 
     public Collection<PlayerProgress> allPlayers() {
         return Collections.unmodifiableCollection(players.values());
     }
 
+    public Collection<CivilisationProgress> allCivilisations() {
+        return Collections.unmodifiableCollection(civilisations.values());
+    }
+
     public void recordMachineProduction(String itemId, int amount, Integer colonyId) {
         if (itemId == null || itemId.isBlank() || amount <= 0) return;
         machineProduction.merge(itemId, (long) amount, Long::sum);
-        if (colonyId != null) colonyMachineProduction.computeIfAbsent(colonyId, ignored -> new HashMap<>())
-            .merge(itemId, (long) amount, Long::sum);
+        if (colonyId != null) {
+            colonyMachineProduction.computeIfAbsent(colonyId, ignored -> new HashMap<>())
+                .merge(itemId, (long) amount, Long::sum);
+        }
         setDirty();
     }
 
@@ -91,7 +130,7 @@ public final class GoCreateWorldData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider regs) {
-        ListTag list = new ListTag();
+        ListTag playerList = new ListTag();
         for (PlayerProgress p : players.values()) {
             CompoundTag n = new CompoundTag();
             n.putUUID("UUID", p.playerId());
@@ -111,9 +150,24 @@ public final class GoCreateWorldData extends SavedData {
             n.putBoolean("ContractAccepted", p.contractAccepted());
             n.putBoolean("ContractDeclined", p.contractDeclined());
             n.putInt("ContractProgress", p.contractProgress());
-            list.add(n);
+            playerList.add(n);
         }
-        tag.put("Players", list);
+        tag.put("Players", playerList);
+
+        ListTag civilisationList = new ListTag();
+        for (CivilisationProgress p : civilisations.values()) {
+            CompoundTag n = new CompoundTag();
+            n.putInt("ColonyId", p.colonyId());
+            n.putInt("EraTier", p.eraTier());
+            ListTag objectives = new ListTag();
+            p.completedObjectives().forEach(id -> objectives.add(StringTag.valueOf(id)));
+            n.put("CompletedObjectives", objectives);
+            ListTag discoveries = new ListTag();
+            p.discoveries().forEach(id -> discoveries.add(StringTag.valueOf(id)));
+            n.put("Discoveries", discoveries);
+            civilisationList.add(n);
+        }
+        tag.put("Civilisations", civilisationList);
 
         CompoundTag global = new CompoundTag();
         machineProduction.forEach(global::putLong);

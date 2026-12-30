@@ -1,14 +1,102 @@
 package com.shadowrustofficial.gocreate.progression;
-import com.shadowrustofficial.gocreate.persistence.*;import net.minecraft.server.level.ServerPlayer;import java.util.*;
+
+import com.shadowrustofficial.gocreate.persistence.CivilisationProgress;
+import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
+import com.shadowrustofficial.gocreate.persistence.PlayerProgress;
+import net.minecraft.server.level.ServerPlayer;
+import java.util.ArrayList;
+import java.util.List;
+
 public final class ObjectiveService {
- private ObjectiveService(){}
- public static ObjectiveState state(PlayerProgress p,ObjectiveDefinition o){if(p.isComplete(o.id()))return ObjectiveState.COMPLETE;for(String id:o.prerequisites())if(!p.isComplete(id))return ObjectiveState.LOCKED;return o.category()==ObjectiveCategory.OPTIONAL?ObjectiveState.OPTIONAL:ObjectiveState.ACTIVE;}
- public static CompletionResult complete(GoCreateWorldData data,PlayerProgress p,String id){ObjectiveDefinition o=ObjectiveRegistry.get(id).orElse(null);if(o==null)return CompletionResult.unknown();if(p.isComplete(id))return CompletionResult.already();List<String> missing=missing(p,o);if(!missing.isEmpty())return CompletionResult.missing(missing);p.complete(id);p.setEraTier(Math.max(p.eraTier(),o.era().tier()));data.markDirtyData();return CompletionResult.success();}
- public static CompletionResult completeWithReward(GoCreateWorldData data,ServerPlayer player,String id){PlayerProgress p=data.getOrCreate(player.getUUID());CompletionResult r=complete(data,p,id);if(r.completed())ObjectiveRegistry.get(id).ifPresent(o->reward(player,o));return r;}
- public static CompletionResult skip(GoCreateWorldData data,ServerPlayer player,String id){ObjectiveDefinition o=ObjectiveRegistry.get(id).orElse(null);if(o==null)return CompletionResult.unknown();PlayerProgress p=data.getOrCreate(player.getUUID());if(p.isComplete(id))return CompletionResult.already();if(!o.skippable()||o.category()==ObjectiveCategory.MANDATORY)return CompletionResult.cannotSkip();List<String> missing=missing(p,o);if(!missing.isEmpty())return CompletionResult.missing(missing);int cost=o.skipExperiencePoints();if(player.totalExperience<cost)return CompletionResult.insufficient(cost,player.totalExperience);player.giveExperiencePoints(-cost);CompletionResult r=complete(data,p,id);if(r.completed())reward(player,o);return r;}
- private static List<String> missing(PlayerProgress p,ObjectiveDefinition o){List<String> m=new ArrayList<>();for(String id:o.prerequisites())if(!p.isComplete(id))m.add(id);return m;}
- private static void reward(ServerPlayer p,ObjectiveDefinition o){if(o.reward().experiencePoints()>0)p.giveExperiencePoints(o.reward().experiencePoints());if(!o.reward().message().isBlank())p.sendSystemMessage(net.minecraft.network.chat.Component.literal(o.reward().message()));}
- public record CompletionResult(boolean completed,boolean alreadyComplete,boolean unknownObjective,boolean notSkippable,int requiredExperience,int availableExperience,List<String> missingPrerequisites){
-  public CompletionResult{missingPrerequisites=List.copyOf(missingPrerequisites);}static CompletionResult success(){return new CompletionResult(true,false,false,false,0,0,List.of());}static CompletionResult already(){return new CompletionResult(false,true,false,false,0,0,List.of());}static CompletionResult unknown(){return new CompletionResult(false,false,true,false,0,0,List.of());}static CompletionResult cannotSkip(){return new CompletionResult(false,false,false,true,0,0,List.of());}static CompletionResult insufficient(int r,int a){return new CompletionResult(false,false,false,false,r,a,List.of());}static CompletionResult missing(List<String> m){return new CompletionResult(false,false,false,false,0,0,m);}
- }
+    private ObjectiveService() {}
+
+    public static ObjectiveState state(PlayerProgress progress, ObjectiveDefinition objective) {
+        return state(progress::isComplete, objective);
+    }
+
+    public static ObjectiveState state(CivilisationProgress progress, ObjectiveDefinition objective) {
+        return state(progress::isComplete, objective);
+    }
+
+    private static ObjectiveState state(java.util.function.Predicate<String> completed, ObjectiveDefinition objective) {
+        if (completed.test(objective.id())) return ObjectiveState.COMPLETE;
+        for (String prerequisite : objective.prerequisites()) {
+            if (!completed.test(prerequisite)) return ObjectiveState.LOCKED;
+        }
+        return objective.category() == ObjectiveCategory.OPTIONAL ? ObjectiveState.OPTIONAL : ObjectiveState.ACTIVE;
+    }
+
+    public static CompletionResult complete(GoCreateWorldData data, PlayerProgress progress, String id) {
+        ObjectiveDefinition objective = ObjectiveRegistry.get(id).orElse(null);
+        if (objective == null) return CompletionResult.unknown();
+        if (progress.isComplete(id)) return CompletionResult.already();
+        List<String> missing = missing(progress::isComplete, objective);
+        if (!missing.isEmpty()) return CompletionResult.missing(missing);
+        progress.complete(id);
+        progress.setEraTier(Math.max(progress.eraTier(), objective.era().tier()));
+        data.markDirtyData();
+        return CompletionResult.success();
+    }
+
+    public static CompletionResult completeCivilisation(GoCreateWorldData data, CivilisationProgress progress, String id) {
+        ObjectiveDefinition objective = ObjectiveRegistry.get(id).orElse(null);
+        if (objective == null) return CompletionResult.unknown();
+        if (progress.isComplete(id)) return CompletionResult.already();
+        List<String> missing = missing(progress::isComplete, objective);
+        if (!missing.isEmpty()) return CompletionResult.missing(missing);
+        progress.complete(id);
+        progress.setEraTier(Math.max(progress.eraTier(), objective.era().tier()));
+        data.markDirtyData();
+        return CompletionResult.success();
+    }
+
+    public static CompletionResult completeWithReward(GoCreateWorldData data, ServerPlayer player, String id) {
+        PlayerProgress progress = data.getOrCreate(player.getUUID());
+        CompletionResult result = complete(data, progress, id);
+        if (result.completed()) ObjectiveRegistry.get(id).ifPresent(objective -> reward(player, objective));
+        return result;
+    }
+
+    public static CompletionResult skip(GoCreateWorldData data, ServerPlayer player, String id) {
+        ObjectiveDefinition objective = ObjectiveRegistry.get(id).orElse(null);
+        if (objective == null) return CompletionResult.unknown();
+        PlayerProgress progress = data.getOrCreate(player.getUUID());
+        if (progress.isComplete(id)) return CompletionResult.already();
+        if (!objective.skippable() || objective.category() == ObjectiveCategory.MANDATORY) return CompletionResult.cannotSkip();
+        List<String> missing = missing(progress::isComplete, objective);
+        if (!missing.isEmpty()) return CompletionResult.missing(missing);
+        int cost = objective.skipExperiencePoints();
+        if (player.totalExperience < cost) return CompletionResult.insufficient(cost, player.totalExperience);
+        player.giveExperiencePoints(-cost);
+        CompletionResult result = complete(data, progress, id);
+        if (result.completed()) reward(player, objective);
+        return result;
+    }
+
+    private static List<String> missing(java.util.function.Predicate<String> completed, ObjectiveDefinition objective) {
+        List<String> missing = new ArrayList<>();
+        for (String prerequisite : objective.prerequisites()) {
+            if (!completed.test(prerequisite)) missing.add(prerequisite);
+        }
+        return missing;
+    }
+
+    private static void reward(ServerPlayer player, ObjectiveDefinition objective) {
+        if (objective.reward().experiencePoints() > 0) player.giveExperiencePoints(objective.reward().experiencePoints());
+        if (!objective.reward().message().isBlank()) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(objective.reward().message()));
+        }
+    }
+
+    public record CompletionResult(boolean completed, boolean alreadyComplete, boolean unknownObjective,
+                                   boolean notSkippable, int requiredExperience, int availableExperience,
+                                   List<String> missingPrerequisites) {
+        public CompletionResult { missingPrerequisites = List.copyOf(missingPrerequisites); }
+        static CompletionResult success() { return new CompletionResult(true, false, false, false, 0, 0, List.of()); }
+        static CompletionResult already() { return new CompletionResult(false, true, false, false, 0, 0, List.of()); }
+        static CompletionResult unknown() { return new CompletionResult(false, false, true, false, 0, 0, List.of()); }
+        static CompletionResult cannotSkip() { return new CompletionResult(false, false, false, true, 0, 0, List.of()); }
+        static CompletionResult insufficient(int required, int available) { return new CompletionResult(false, false, false, false, required, available, List.of()); }
+        static CompletionResult missing(List<String> missing) { return new CompletionResult(false, false, false, false, 0, 0, missing); }
+    }
 }

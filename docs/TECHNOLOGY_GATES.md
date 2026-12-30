@@ -1,6 +1,6 @@
 # Technology gate datapack contract
 
-The framework uses explicit data-pack item and block tags. The tag files are intentionally empty in the base mod until the exact item registry IDs for the server's selected mods have been checked. This avoids accidentally locking the wrong items or blocking ordinary progression components.
+The framework uses explicit data-pack item and block tags. Registry IDs below were checked against the Create Aeronautics 1.3.3 source tree, which matches the pack's bundled 1.21.1 version.
 
 | Tier | Item tag | Block tag | Required objective |
 |---|---|---|---|
@@ -9,6 +9,13 @@ The framework uses explicit data-pack item and block tags. The tag files are int
 | III | `#gocreate_civilisation:restricted/tier_3` | `#gocreate_civilisation:restricted/tier_3` | `gocreate.t3.advanced_industry` |
 | IV | `#gocreate_civilisation:restricted/tier_4` | `#gocreate_civilisation:restricted/tier_4` | `gocreate.t4.aeronautics` |
 | V | `#gocreate_civilisation:restricted/tier_5` | `#gocreate_civilisation:restricted/tier_5` | `gocreate.t5.interplanetary` |
+
+Tier IV currently gates these confirmed Aeronautics registry IDs:
+- `aeronautics:gyroscopic_propeller_bearing`
+- `aeronautics:levitite`
+- `aeronautics:pearlescent_levitite`
+
+The basic propeller bearing, balloon envelope and burner are intentionally not gated: they are part of the equipment players can use to reach the Aeronautics milestone itself. The advanced gyroscopic bearing and levitating materials are gated after that milestone.
 
 Current server hooks:
 - Right-click item operation is denied if its item tag requires an incomplete objective.
@@ -20,4 +27,4 @@ Current server hooks:
 
 The first Create machine production hook observes Create 6.0.10 Basin output inventory changes, not all machine types. It counts positive output-stack increases and ignores extraction/inventory transfer. Outputs are stored in the world machine ledger and additionally by MineColonies colony ID when the machine is inside a colony.
 
-Before populating the tags, inspect the actual 1.21.1 JAR registry IDs for the exact selected mods. Do not guess registry names from display names.
+Do not add mod item IDs based only on display names. Check the actual registry ID in the pack's exact version before adding it to a gate tag.

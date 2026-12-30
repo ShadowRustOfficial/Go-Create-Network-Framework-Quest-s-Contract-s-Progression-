@@ -3,6 +3,7 @@ package com.shadowrustofficial.gocreate.integration.minecolonies;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
+import com.shadowrustofficial.gocreate.persistence.CivilisationProgress;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
 import com.shadowrustofficial.gocreate.progression.ObjectiveService;
 import com.shadowrustofficial.gocreate.network.ProgressSyncService;
@@ -30,16 +31,37 @@ public final class MineColoniesBridge {
         return colony != null && colony.isCoordInColony(level, pos);
     }
 
+    /** Updates shared colony progression and, for the owner, personal settlement progression. */
     public static boolean refreshProgress(ServerPlayer player) {
-        Optional<ColonySnapshot> colony = findOwnedColony(player);
+        Optional<ColonySnapshot> owned = findOwnedColony(player);
+        Optional<ColonySnapshot> colony = owned.or(() -> findColonyAt(player.serverLevel(), player.blockPosition()));
         if (colony.isEmpty()) return false;
-        DailyContractService.recordProgress(player, "colony", 1);
+
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
-        var progress = data.getOrCreate(player.getUUID());
-        if (!progress.isComplete("gocreate.t0.explore_surroundings")) return false;
-        var result = ObjectiveService.completeWithReward(data, player, "gocreate.t1.establish_settlement");
-        if (result.completed()) ProgressSyncService.sync(player);
-        return result.completed();
+        CivilisationProgress civilisation = data.getOrCreateCivilisation(colony.get().colonyId());
+        ObjectiveService.completeCivilisation(data, civilisation, "gocreate.t0.first_steps");
+
+        var personal = data.getOrCreate(player.getUUID());
+        if (personal.isComplete("gocreate.t0.explore_surroundings")) {
+            ObjectiveService.completeCivilisation(data, civilisation, "gocreate.t0.explore_surroundings");
+        }
+
+        boolean sharedCompleted = false;
+        if (civilisation.isComplete("gocreate.t0.explore_surroundings")) {
+            sharedCompleted = ObjectiveService.completeCivilisation(data, civilisation,
+                "gocreate.t1.establish_settlement").completed();
+        }
+        if (civilisation.isComplete("gocreate.t1.establish_settlement")) {
+            DailyContractService.recordProgress(player, "colony", 1);
+        }
+
+        boolean personalCompleted = false;
+        if (owned.isPresent() && personal.isComplete("gocreate.t0.explore_surroundings")) {
+            personalCompleted = ObjectiveService.completeWithReward(data, player,
+                "gocreate.t1.establish_settlement").completed();
+        }
+        if (personalCompleted) ProgressSyncService.sync(player);
+        return sharedCompleted || personalCompleted;
     }
 
     private static ColonySnapshot snapshot(IColony colony) {

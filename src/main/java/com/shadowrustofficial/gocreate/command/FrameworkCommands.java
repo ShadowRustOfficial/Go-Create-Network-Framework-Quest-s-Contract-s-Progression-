@@ -100,8 +100,17 @@ public final class FrameworkCommands {
                     return 0;
                 }
                 var c = colony.get();
+                var data = GoCreateWorldData.get(player.server);
+                var civilisation = data.getOrCreateCivilisation(c.colonyId());
                 context.getSource().sendSuccess(() -> Component.literal("Colony #" + c.colonyId() + " — "
-                    + c.name() + " | " + c.dimension() + " | Centre " + c.center().toShortString()), false);
+                    + c.name() + " | " + c.dimension() + " | Centre " + c.center().toShortString()
+                    + " | Civilisation Tier " + civilisation.eraTier() + ": " + civilisation.era().displayName()
+                    + " | Shared milestones: " + civilisation.completedObjectives().size()), false);
+                for (var objective : ObjectiveRegistry.all()) {
+                    var state = ObjectiveService.state(civilisation, objective);
+                    context.getSource().sendSuccess(() -> Component.literal(
+                        "[COLONY " + state + "] " + objective.title() + " — " + objective.id()), false);
+                }
                 return Command.SINGLE_SUCCESS;
             }))
             .then(Commands.literal("character").executes(context -> {

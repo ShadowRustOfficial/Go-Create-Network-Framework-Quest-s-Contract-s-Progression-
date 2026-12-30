@@ -1,6 +1,6 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.107'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 version = project.mod_version
 group = project.mod_group_id
@@ -60,6 +60,25 @@ tasks.register('auditPackMetadata') {
                          entry.name.endsWith('/BalloonMap.class') ||
                          entry.name.endsWith('/SubLevelAccess.class'))) {
                         println("API_CLASS=" + entry.name)
+                    }
+                    if (entry.name.startsWith('META-INF/jarjar/') && entry.name.endsWith('.jar')) {
+                        println("NESTED_JAR=" + entry.name)
+                        def nestedBytes = archive.getInputStream(entry).bytes
+                        def nested = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(nestedBytes))
+                        try {
+                            def nestedEntry
+                            while ((nestedEntry = nested.nextEntry) != null) {
+                                if (nestedEntry.name.endsWith('.class') &&
+                                    (nestedEntry.name.contains('PropellerBearingContraptionEntity') ||
+                                     nestedEntry.name.endsWith('/BalloonMap.class') ||
+                                     nestedEntry.name.endsWith('/ServerBalloon.class') ||
+                                     nestedEntry.name.endsWith('/SubLevelAccess.class'))) {
+                                    println("NESTED_API_CLASS=" + entry.name + "!" + nestedEntry.name)
+                                }
+                            }
+                        } finally {
+                            nested.close()
+                        }
                     }
                 }
             } finally {

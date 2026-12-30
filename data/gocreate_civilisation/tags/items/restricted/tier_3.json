@@ -1,1 +1,12 @@
-{"replace":false,"values":[]}
+{
+  "replace": false,
+  "values": [
+    "create:precision_mechanism",
+    "create:incomplete_precision_mechanism",
+    "create:mechanical_arm",
+    "create:mechanical_crafter",
+    "create:sequenced_gearshift",
+    "create:rotation_speed_controller",
+    "create:gantry_carriage"
+  ]
+}

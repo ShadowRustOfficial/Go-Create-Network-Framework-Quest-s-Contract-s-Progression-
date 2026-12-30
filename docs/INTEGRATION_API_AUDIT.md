@@ -114,7 +114,11 @@ The pack contains a local override `cosmonautics-26.12.310-riftborne.jar` (runti
 
 The manifest also contains Cosmonautics: Warp Drive (project 1644245, file 8850481) and Create Cosmonautics Expansion (project 1640364, file 8582021).
 
-**Pack dependency mismatch confirmed:** the local Cosmonautics override's `neoforge.mods.toml` declares a required mod dependency `dimensional_sable`. The exact Sable 2.0.7 binary's metadata declares `sable`, and the uploaded manifest contains no `dimensional_sable` mod. The Cosmonautics override is therefore not compatible with the Sable JAR in this pack as currently assembled. It needs a build targeting Sable 2.0.7's `sable` mod ID (or its missing required dependency must be supplied). Go Create safely checks `rocketnautics` at runtime and will not claim the space objective if that mod fails to load.
+**Pack dependency mismatches confirmed:** the local Cosmonautics override's `neoforge.mods.toml` declares required mod IDs `dimensional_sable` and `aeronautics`. The exact Sable 2.0.7 binary declares `sable`, and the exact Aeronautics bundle declares `aeronautics_bundled`; neither `dimensional_sable` nor `aeronautics` appears as a runtime mod ID in the uploaded manifest. The local Cosmonautics override is therefore not compatible with the Sable/Aeronautics JARs in this pack as currently assembled. It needs a build targeting Sable 2.0.7 and the Aeronautics 1.3.3 bundled mod IDs/APIs, or the missing dependencies must be supplied. Changing only the TOML dependency names is not proven safe because the Cosmonautics binary also references a `dev.egg.dimensionalsable.SubLevelWarper` class that is not packaged inside the override. Go Create safely checks `rocketnautics` at runtime and will not claim the space objective if that mod fails to load.
+
+## Objective progress and colony ownership
+
+Objectives have explicit progress targets. Discoveries increment personal exploration and optional explorer progress. Create 6.0.10 Basin output increments shared MineColonies civilisation progress: 32 produced items complete Begin Industrialisation; a further 256 complete Advanced Industry. The colony owner receives the corresponding personal milestone when the shared colony milestone is reached. Personal and colony objective state/progress are persisted separately and sent to the client.
 
 ## Technology restrictions and Create output tracking
 

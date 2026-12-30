@@ -1,6 +1,6 @@
 # Technology gate datapack contract
 
-The framework uses explicit data-pack item and block tags. Registry IDs below were checked against the Create Aeronautics 1.3.3 source tree, which matches the pack's bundled 1.21.1 version.
+The framework uses explicit data-pack item and block tags. Registry IDs below were checked against the exact Create 6.0.10 source tag and the Create Aeronautics 1.3.3 source tree.
 
 | Tier | Item tag | Block tag | Required objective |
 |---|---|---|---|
@@ -9,6 +9,12 @@ The framework uses explicit data-pack item and block tags. Registry IDs below we
 | III | `#gocreate_civilisation:restricted/tier_3` | `#gocreate_civilisation:restricted/tier_3` | `gocreate.t3.advanced_industry` |
 | IV | `#gocreate_civilisation:restricted/tier_4` | `#gocreate_civilisation:restricted/tier_4` | `gocreate.t4.aeronautics` |
 | V | `#gocreate_civilisation:restricted/tier_5` | `#gocreate_civilisation:restricted/tier_5` | `gocreate.t5.interplanetary` |
+
+Tier III gates verified advanced Create components:
+- Items: `create:precision_mechanism`, `create:incomplete_precision_mechanism`, `create:mechanical_arm`, `create:mechanical_crafter`, `create:sequenced_gearshift`, `create:rotation_speed_controller`, `create:gantry_carriage`.
+- Blocks: `create:mechanical_arm`, `create:mechanical_crafter`, `create:sequenced_gearshift`, `create:rotation_speed_controller`, `create:gantry_carriage`.
+
+The mechanical bearing and basic Create machinery are intentionally not gated: players need ordinary Create equipment to build the Basin production chain that completes the industrialisation objectives.
 
 Tier IV currently gates these confirmed Aeronautics registry IDs:
 - `aeronautics:gyroscopic_propeller_bearing`
@@ -21,9 +27,9 @@ Current server hooks:
 - Right-click item operation is denied if its item tag requires an incomplete objective.
 - Right-click block interaction is denied if the held item or target block is gated.
 - Block placement is denied if the placed block is gated.
-- Possession, pickup and storage are not blocked. Looting or trading an advanced item therefore does not grant the ability to operate/place it.
 - Vanilla 2x2 and 3x3 crafting results are checked before the result slot is taken by a narrowly scoped mixin on `AbstractContainerMenu.clicked`. The guard only applies to `CraftingMenu` slot 0 and is server-side; it does not delete already-owned stacks.
 - Create automation and third-party machine recipe outputs are not cancelled at recipe-evaluation time. Their products remain subject to the item-use and block-placement gates, and production is tracked separately.
+- Possession, pickup and storage are not blocked. Looting or trading an advanced item therefore does not grant the ability to operate/place it.
 - Loot/trade acquisition is recorded as possession only; it never increments production totals.
 
 The first Create machine production hook observes Create 6.0.10 Basin output inventory changes, not all machine types. It counts positive output-stack increases and ignores extraction/inventory transfer. Outputs are stored in the world machine ledger and additionally by MineColonies colony ID when the machine is inside a colony.

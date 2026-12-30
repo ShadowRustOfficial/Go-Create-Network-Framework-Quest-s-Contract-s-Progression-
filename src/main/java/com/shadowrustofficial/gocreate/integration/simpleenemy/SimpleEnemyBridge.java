@@ -12,9 +12,11 @@ public final class SimpleEnemyBridge {
 
     public static Optional<UnitSnapshot> inspect(Entity entity) {
         if (!(entity instanceof ICommandableMob unit)) return Optional.empty();
+        var order = unit.getOrder();
+        var target = unit.getMoveToTarget();
         return Optional.of(new UnitSnapshot(
-            entity.getUUID(), unit.getOwnerUUID(), unit.getOrder().name(),
-            unit.getMoveToTarget().toString()
+            entity.getUUID(), unit.getOwnerUUID(), order == null ? "" : order.name(),
+            target == null ? "" : target.toString()
         ));
     }
 

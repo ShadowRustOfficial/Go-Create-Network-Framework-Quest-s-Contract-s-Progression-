@@ -56,17 +56,17 @@ public final class ObjectiveScreen extends Screen {
             case "DISCOVERIES" -> renderDiscoveries(g, x, y);
             case "MESSAGES", "CONTRACTS" -> renderMessages(g, x, y);
             case "CIVILISATION" -> section(g, x, y, "CIVILISATION",
-                "MineColonies remains authoritative for colonies, citizens, buildings, jobs and research. Go Create records the progression milestones that build on those systems.");
+                "MineColonies remains authoritative for colonies, citizens, buildings, jobs and research. Use /gocreate colony to inspect your owned colony.");
             case "INDUSTRY" -> section(g, x, y, "INDUSTRY",
                 "Create basin processing output is tracked separately from player crafting and inventory transfers. Colony production is attributed by the MineColonies colony containing the machine.");
             case "TECHNOLOGY" -> section(g, x, y, "TECHNOLOGY",
-                "Technology unlocks are server-authoritative. Ownership, crafting and operation are separate checks; possession alone is not proof of production or capability.");
+                "Technology gates are server-authoritative. Items in restricted tier tags cannot be operated or placed until the matching objective is complete.");
             case "CHARACTER" -> section(g, x, y, "CHARACTER",
-                "MCA Reborn supplies resident age, profession, personality and relationship data. Go Create reads this data without replacing MCA's social or family systems.");
+                "MCA Reborn supplies resident age, profession, personality and relationship data. Use /gocreate character to inspect nearby residents.");
             case "ACHIEVEMENTS" -> section(g, x, y, "ACHIEVEMENTS",
-                "Milestones, discoveries and optional activities will be recorded here as their server-side validation rules are enabled.");
+                "Milestones, discoveries and optional activities are recorded by server-side validation.");
             case "TOTAL WAR" -> section(g, x, y, "TOTAL WAR & DOMINATION",
-                "Military progression is a separate optional module. Simple Enemy owns soldier orders; Combined Arms owns platoons and vehicle integration. Warfare does not gate core civilisation progression.");
+                "Military progression is a separate optional module. Use /gocreate military to inspect nearby Simple Enemy units and their Combined Arms platoons.");
             default -> renderProfile(g, x, y);
         }
         super.render(g, mouseX, mouseY, partialTick);
@@ -174,8 +174,7 @@ public final class ObjectiveScreen extends Screen {
         g.drawString(font, "CONTRACT STATUS", x + 28, y + 205, 0xFFE6D5B8, false);
         String status = ClientProgressCache.contractComplete() ? "COMPLETE"
             : ClientProgressCache.contractDeclined() ? "DECLINED"
-            : !ClientProgressCache.contractAccepted() ? "AWAITING ACCEPTANCE"
-            : "IN PROGRESS";
+            : !ClientProgressCache.contractAccepted() ? "AWAITING ACCEPTANCE" : "IN PROGRESS";
         g.drawString(font, status, x + 28, y + 230,
             ClientProgressCache.contractComplete() ? 0xFF8EC69A : 0xFFD8B77C, false);
         if (ClientProgressCache.contractTarget() > 0) {

@@ -1,14 +1,21 @@
 package com.shadowrustofficial.gocreate.command;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.shadowrustofficial.gocreate.contracts.DailyContract;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
+import com.shadowrustofficial.gocreate.integration.combinedarms.CombinedArmsBridge;
+import com.shadowrustofficial.gocreate.integration.mca.McaBridge;
+import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
+import com.shadowrustofficial.gocreate.integration.simpleenemy.SimpleEnemyBridge;
 import com.shadowrustofficial.gocreate.network.ProgressSyncService;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
 import com.shadowrustofficial.gocreate.progression.*;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 public final class FrameworkCommands {
@@ -80,6 +87,70 @@ public final class FrameworkCommands {
                     return Command.SINGLE_SUCCESS;
                 }))
             )
+            .then(Commands.literal("colony").executes(context -> {
+                var player = context.getSource().getPlayerOrException();
+                if (!ModList.get().isLoaded("minecolonies")) {
+                    context.getSource().sendFailure(Component.literal("MineColonies is not installed."));
+                    return 0;
+                }
+                var colony = MineColoniesBridge.findOwnedColony(player);
+                if (colony.isEmpty()) {
+                    context.getSource().sendFailure(Component.literal("You do not own a MineColonies colony."));
+                    return 0;
+                }
+                var c = colony.get();
+                context.getSource().sendSuccess(() -> Component.literal("Colony #" + c.colonyId() + " — "
+                    + c.name() + " | " + c.dimension() + " | Centre " + c.center().toShortString()), false);
+                return Command.SINGLE_SUCCESS;
+            }))
+            .then(Commands.literal("character").executes(context -> {
+                var player = context.getSource().getPlayerOrException();
+                if (!ModList.get().isLoaded("mca")) {
+                    context.getSource().sendFailure(Component.literal("MCA Reborn is not installed."));
+                    return 0;
+                }
+                var residents = McaBridge.nearbyResidents(player, 24, 8);
+                if (residents.isEmpty()) {
+                    context.getSource().sendFailure(Component.literal("No MCA residents found nearby."));
+                    return 0;
+                }
+                for (var resident : residents) {
+                    context.getSource().sendSuccess(() -> Component.literal(resident.name()
+                        + " | " + resident.ageState() + " | " + resident.professionId()
+                        + " | Personality: " + resident.personalityId()
+                        + " | Married: " + resident.married()), false);
+                }
+                return Command.SINGLE_SUCCESS;
+            }))
+            .then(Commands.literal("military")
+                .executes(context -> showMilitary(context.getSource().getPlayerOrException(), context.getSource()))
+                .then(Commands.literal("order")
+                    .then(Commands.argument("entityId", IntegerArgumentType.integer(0))
+                        .then(Commands.argument("order", StringArgumentType.word()).executes(context -> {
+                            var player = context.getSource().getPlayerOrException();
+                            if (!ModList.get().isLoaded("simpleenemymod")) {
+                                context.getSource().sendFailure(Component.literal("Simple Enemy is not installed."));
+                                return 0;
+                            }
+                            Entity entity = player.serverLevel().getEntity(IntegerArgumentType.getInteger(context, "entityId"));
+                            var unit = SimpleEnemyBridge.inspect(entity).orElse(null);
+                            if (unit == null) {
+                                context.getSource().sendFailure(Component.literal("That entity is not a commandable Simple Enemy unit."));
+                                return 0;
+                            }
+                            if (!player.hasPermissions(2) && !player.getUUID().equals(unit.ownerUuid())) {
+                                context.getSource().sendFailure(Component.literal("You do not own this unit."));
+                                return 0;
+                            }
+                            String order = StringArgumentType.getString(context, "order");
+                            if (!SimpleEnemyBridge.setOrder(entity, order)) {
+                                context.getSource().sendFailure(Component.literal("Unknown or unsupported Simple Enemy order: " + order));
+                                return 0;
+                            }
+                            context.getSource().sendSuccess(() -> Component.literal("Unit order updated: " + order), false);
+                            return Command.SINGLE_SUCCESS;
+                        }))))
+            )
             .then(Commands.literal("admin").requires(source -> source.hasPermission(2))
                 .then(Commands.literal("complete")
                     .then(Commands.argument("objective", StringArgumentType.word()).executes(context -> {
@@ -115,6 +186,30 @@ public final class FrameworkCommands {
         source.sendSuccess(() -> Component.literal(contract.persona() + " — " + contract.title()
             + ": " + contract.description() + " | " + DailyContractService.status(progress)
             + " | Reward " + contract.rewardExperience() + " XP"), false);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int showMilitary(net.minecraft.server.level.ServerPlayer player,
+                                    net.minecraft.commands.CommandSourceStack source) {
+        if (!ModList.get().isLoaded("simpleenemymod")) {
+            source.sendFailure(Component.literal("Simple Enemy is not installed."));
+            return 0;
+        }
+        var entities = player.serverLevel().getEntities(player, player.getBoundingBox().inflate(64), e -> true);
+        int count = 0;
+        for (Entity entity : entities) {
+            var unit = SimpleEnemyBridge.inspect(entity).orElse(null);
+            if (unit == null) continue;
+            count++;
+            var platoon = CombinedArmsBridge.inspectPlatoon(player.serverLevel(), entity);
+            String group = platoon.map(p -> " | Platoon " + p.groupId() + " (" + p.size() + " units)").orElse("");
+            source.sendSuccess(() -> Component.literal("Unit " + entity.getId() + " | " + unit.order()
+                + " | Owner: " + unit.ownerUuid() + group), false);
+        }
+        if (count == 0) source.sendSuccess(() -> Component.literal("No commandable Simple Enemy units within 64 blocks."), false);
+        if (CombinedArmsBridge.isCombinedArmsLoaded()) {
+            source.sendSuccess(() -> Component.literal("Combined Arms platoon integration active."), false);
+        }
         return Command.SINGLE_SUCCESS;
     }
 }

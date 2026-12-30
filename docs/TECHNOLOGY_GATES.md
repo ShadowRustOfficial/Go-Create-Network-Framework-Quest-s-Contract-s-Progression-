@@ -22,7 +22,8 @@ Current server hooks:
 - Right-click block interaction is denied if the held item or target block is gated.
 - Block placement is denied if the placed block is gated.
 - Possession, pickup and storage are not blocked. Looting or trading an advanced item therefore does not grant the ability to operate/place it.
-- Player crafting itself is not yet cancelled at the result-slot stage. NeoForge 1.21.1's `PlayerEvent.ItemCraftedEvent` is a post-craft notification, not a cancellable pre-craft event. A result-slot hook is required to stop crafting without deleting legitimate existing inventory stacks.
+- Vanilla 2x2 and 3x3 crafting results are checked before the result slot is taken by a narrowly scoped mixin on `AbstractContainerMenu.clicked`. The guard only applies to `CraftingMenu` slot 0 and is server-side; it does not delete already-owned stacks.
+- Create automation and third-party machine recipe outputs are not cancelled at recipe-evaluation time. Their products remain subject to the item-use and block-placement gates, and production is tracked separately.
 - Loot/trade acquisition is recorded as possession only; it never increments production totals.
 
 The first Create machine production hook observes Create 6.0.10 Basin output inventory changes, not all machine types. It counts positive output-stack increases and ignores extraction/inventory transfer. Outputs are stored in the world machine ledger and additionally by MineColonies colony ID when the machine is inside a colony.

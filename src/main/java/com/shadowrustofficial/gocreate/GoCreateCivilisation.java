@@ -2,9 +2,11 @@ package com.shadowrustofficial.gocreate;
 
 import com.mojang.logging.LogUtils;
 import com.shadowrustofficial.gocreate.command.FrameworkCommands;
+import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
@@ -14,6 +16,7 @@ public final class GoCreateCivilisation {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public GoCreateCivilisation(IEventBus modEventBus, ModContainer modContainer) {
+        modContainer.registerConfig(ModConfig.Type.SERVER, FrameworkConfig.SPEC);
         NeoForge.EVENT_BUS.addListener(FrameworkCommands::register);
         LOGGER.info("Go Create: Civilisation Framework initialising");
     }

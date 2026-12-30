@@ -16,6 +16,9 @@ dependencies {
     compileOnly 'curse.maven:minecolonies-245506:10458000'
     compileOnly 'curse.maven:minecraft-comes-alive-reborn-535291:10700562'
     compileOnly 'curse.maven:tacz-simple-enemy-unofficial-port-1596550:9265517'
+    compileOnly 'curse.maven:tacz-combined-arms-1605176:10628381'
+    compileOnly 'curse.maven:superb-warfare-1218165:9470559'
+    compileOnly 'curse.maven:tacz-1-21-1-1353462:9027337'
 }
 
 neoForge {

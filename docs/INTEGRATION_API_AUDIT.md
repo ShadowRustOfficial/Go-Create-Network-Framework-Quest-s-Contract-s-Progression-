@@ -5,11 +5,11 @@
 Source of truth: uploaded `Server Test 2027.zip` CurseForge manifest.
 - Minecraft: 1.21.1
 - NeoForge: 21.1.269
-- Java: 21 (project toolchain)
+- Java: 21
 
 ## Integration mod versions locked by CurseForge file ID
 
-| Mod | Manifest project ID | Manifest file ID | Resolved file/version |
+| Mod | Project ID | File ID | Exact file/version |
 |---|---:|---:|---|
 | MineColonies | 245506 | 10458000 | minecolonies-1.1.1448-1.21.1.jar |
 | MCA Reborn | 535291 | 10700562 | mca-neoforge-7.8.8-1.21.1.jar |
@@ -23,24 +23,24 @@ Source of truth: uploaded `Server Test 2027.zip` CurseForge manifest.
 | Sable | 1312371 | 10459668 | sable-neoforge-1.21.1-2.0.7.jar |
 | Create Big Cannons | 646668 | 8303106 | createbigcannons-5.11.7+mc.1.21.1.jar |
 
-These are locked to the uploaded pack's file IDs, not the latest versions currently available on CurseForge.
+These versions are pinned to the uploaded pack's file IDs, not to whichever versions happen to be latest now.
 
 ## MineColonies 1.1.1448
 
-The bridge uses the MineColonies 1.21.1 public API:
+Verified against the exact upstream release tag `v1.21.1-1.1.1448`:
 - `IColonyManager.getInstance()`
 - `getIColonyByOwner(Level, Player)`
 - `getColonyByPosFromWorld(Level, BlockPos)`
 - `isCoordinateInAnyColony(Level, BlockPos)`
 - `IColony.getID()`, `getName()`, `getCenter()`, `getDimension()`, `isCoordInColony(Level, BlockPos)`
 
-The implementation remains read-only and does not duplicate colony building, citizen, worker, research or raid systems. The exact MineColonies artifact is compile-only at file ID 10458000. Combined Arms already contains its own MineColonies compatibility; this framework does not replace it.
+The bridge is read-only and leaves MineColonies buildings, citizens, jobs, research, permissions and raids authoritative. Combined Arms already ships its own MineColonies compatibility; Go Create does not duplicate that behaviour.
 
-API source snapshot: https://github.com/ldtteam/minecolonies/tree/version/1.21
+Exact source tag: https://github.com/ldtteam/minecolonies/tree/v1.21.1-1.1.1448
 
 ## MCA Reborn 7.8.8
 
-MCA's actual package root is `net.conczin.mca`, not the previously guessed `forge.net.conczin.mca` or `net.mca` roots. The bridge now uses the typed API:
+The correct package root is `net.conczin.mca`. The bridge now uses the typed API:
 - `VillagerEntityMCA`
 - `VillagerEntityMCA.getVillagerBrain()`
 - `VillagerEntityMCA.getRelationships()`
@@ -49,39 +49,32 @@ MCA's actual package root is `net.conczin.mca`, not the previously guessed `forg
 - `VillagerBrain.getPersonalityId()`
 - `EntityRelationship.isMarried()`
 
-The adapter only reads identity/demographic/social metadata. MCA remains authoritative. The separate MCA x MineColonies Integration mod (1.0.9 Hotfix) already bridges worker AI and MCA presentation/social systems; we do not duplicate its functionality.
+Only identity/demographic/social metadata is read. MCA remains authoritative. The separate MCA x MineColonies Integration 1.0.9 Hotfix already connects worker AI with MCA appearance and social systems; the framework does not reimplement those features.
 
-Source: https://github.com/DesJewel/minecraft-comes-alive/tree/1.21.1
+Source tree for the 1.21.1 line: https://github.com/DesJewel/minecraft-comes-alive/tree/1.21.1
 
 ## Simple Enemy 0.1.6-hotfix.1
 
-The bridge now compiles against the actual public `ICommandableMob` contract:
+The direct bridge compiles against the public `ICommandableMob` contract:
 - `getOrder()`
 - `setOrder(OrderType)`
 - `getOwnerUUID()`
 - `getMoveToTarget()`
 
-The verified `OrderType` constants in the public source are:
-`FOLLOW_COMMANDER`, `HOLD_POSITION`, `MOVE_TO_POSITION`, `FORM_WEDGE`, `FORM_COLUMN`, `CEASE_FIRE`, `FREE_FIRE`, `ATTACK_THAT_TARGET`.
-
-The Simple Enemy jar in this pack is the NeoForge unofficial port, not the original Forge build. Compile-time dependency is pinned to its exact CurseForge file ID 9265517. Do not use the original mod's Forge event buses or assume original Forge runtime event signatures.
+The known `OrderType` values are `FOLLOW_COMMANDER`, `HOLD_POSITION`, `MOVE_TO_POSITION`, `FORM_WEDGE`, `FORM_COLUMN`, `CEASE_FIRE`, `FREE_FIRE`, `ATTACK_THAT_TARGET`. The runtime mod in this pack is the unofficial NeoForge port, so no Forge-only event buses or original Forge lifecycle assumptions are used.
 
 Source contract: https://github.com/NekoYuni/Simple-Enemy-Mod-Public
 
-## Combined Arms 0.1.9 + Superb Warfare 0.8.9.2
+## Combined Arms 0.1.9 + Superb Warfare 0.8.9.2 + TaCZ 1.1.8-hotfix-r7
 
-The modpack uses Combined Arms 0.1.9 for 1.21.1, paired with Superb Warfare 0.8.9.2-hotfix and TaCZ 1.1.8-hotfix-r7. The source repository's public NeoForge 1.21.1 port branch is still version 0.1.8 and pins Superb Warfare 0.8.9.1; the current main branch is a different Forge 1.20.1 line. Neither source branch is an exact match for the uploaded 0.1.9/1.21.1 binary. Therefore, no method from those branches is being called as though it were the 0.1.9 API. The current bridge only performs mod-presence/capability checks; deeper platoon/vehicle integration is held until the exact 0.1.9 binary API is inspected.
+The project is pinned to the exact pack binaries. The build now compile-checks the Combined Arms platoon adapter against file ID 10628381 and its required runtime stack. The adapter is isolated behind the `tacz_sewv` ModList gate and reads the public `PlatoonRegistry.platoonOf(ServerLevel, int)` / `Platoon` member snapshot API. Simple Enemy remains responsible for unit order controls; Combined Arms remains responsible for vehicle crews, platoons, aircraft, runways and MineColonies compatibility.
 
-The existing Combined Arms MineColonies compatibility already handles armoured raids, guard hostility/targeting and vehicle-related MineColonies reactions. Avoid duplicating those systems.
-
-Binary API inspection needed: the exact 97.6 MB `tacz_sewv-0.1.9-mc1.21.1.jar` (file ID 10628381). The CurseForge export gives its exact identity but does not include the downloaded binary under `overrides/mods`.
-
-Source repository: https://github.com/NeoAlive/tacz-simple-enemies-vehicular-warfare
+The source repository's published NeoForge 1.21.1 port branch is an earlier 0.1.8 line; it is not used as a substitute for the 0.1.9 artifact. The exact Curse Maven compile dependency is used to verify the 0.1.9 method signatures. If this binary does not expose the same API, CI will reject the adapter and the bridge will be revised rather than silently falling back to guessed signatures.
 
 ## Create 6.0.10 / Aeronautics 1.3.3 / Sable 2.0.7
 
-Versions are pinned by the pack manifest. Player craft production currently uses NeoForge's `PlayerEvent.ItemCraftedEvent`. Machine output tracking must use Create 6.0.10's actual block-entity/item-handler lifecycle or an exposed Create event. Do not use the previously guessed older Create version or count inventory transfers/loot as production.
+The Create source tag is `mc1.21.1-6.0.10`. In that exact source, the central recipe output helper is `com.simibubi.create.foundation.recipe.RecipeApplier.applyRecipeOn(Level, ItemStack, Recipe, boolean)`, and it returns the actual item outputs. This is a Create implementation helper, not a documented stable public addon event. A machine-output tracker must hook machine completion/output transfer with attribution and must not treat inventory movement, pickup, loot or trade as production.
 
-Create API source: https://github.com/Creators-of-Create/Create
+Create source tag: https://github.com/Creators-of-Create/Create/tree/mc1.21.1-6.0.10
 Aeronautics source: https://github.com/ryanhcode/CreateAeronautics
-Sable is the moving-sublevel platform; it is not a production API and should only be integrated for sublevel-aware discovery/territory metadata where the 2.0.7 API is confirmed.
+Sable 2.0.7 is the moving-sublevel platform and should be integrated for sublevel-aware discovery/territory only after its exact 2.0.7 API has been checked.

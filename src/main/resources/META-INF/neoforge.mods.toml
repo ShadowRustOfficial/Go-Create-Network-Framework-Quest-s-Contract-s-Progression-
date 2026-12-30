@@ -56,3 +56,17 @@ type="optional"
 versionRange="*"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="aeronautics"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="sable"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"

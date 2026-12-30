@@ -29,10 +29,20 @@ public final class PlayerProgressEvents {
     @SubscribeEvent
     public static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
-        if (player.tickCount % 40 == 0) StructureDiscoveryDetector.check(player);
+        if (player.tickCount % 40 == 0) {
+            StructureDiscoveryDetector.check(player);
+            if (ModList.get().isLoaded("sable")) {
+                com.shadowrustofficial.gocreate.integration.sable.SableBridge.detectAndDiscover(player);
+            }
+        }
         if (player.tickCount % 1200 == 0) DailyContractService.issueIfDue(player);
-        if (player.tickCount % 100 == 0 && ModList.get().isLoaded("minecolonies")) {
-            com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge.refreshProgress(player);
+        if (player.tickCount % 100 == 0) {
+            if (ModList.get().isLoaded("minecolonies")) {
+                com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge.refreshProgress(player);
+            }
+            if (ModList.get().isLoaded("aeronautics")) {
+                com.shadowrustofficial.gocreate.integration.aeronautics.AeronauticsBridge.refreshProgress(player);
+            }
         }
     }
 }

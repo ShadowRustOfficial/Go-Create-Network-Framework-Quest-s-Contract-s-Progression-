@@ -1,6 +1,24 @@
 package com.shadowrustofficial.gocreate.integration;
-import net.neoforged.fml.ModList;import com.shadowrustofficial.gocreate.integration.combinedarms.CombinedArmsBridge;
+
+import com.shadowrustofficial.gocreate.integration.combinedarms.CombinedArmsBridge;
+import net.neoforged.fml.ModList;
+
+/** Runtime mod-id diagnostics. IDs intentionally match the supplied Server Test 2027 pack metadata. */
 public final class IntegrationStatus {
- private IntegrationStatus(){}
- public static String report(){return "MineColonies="+ModList.get().isLoaded("minecolonies")+", MCA="+ModList.get().isLoaded("mca")+", Simple Enemy="+ModList.get().isLoaded("simpleenemymod")+", "+CombinedArmsBridge.status();}
+    private IntegrationStatus() {}
+
+    public static String report() {
+        return "MineColonies=" + loaded("minecolonies")
+            + ", MCA=" + loaded("mca")
+            + ", Create=" + loaded("create")
+            + ", Aeronautics bundle=" + loaded("aeronautics_bundled")
+            + ", Sable=" + loaded("sable")
+            + ", Cosmonautics=" + loaded("rocketnautics")
+            + ", Simple Enemy=" + loaded("simpleenemymod")
+            + ", Combined Arms=" + CombinedArmsBridge.isCombinedArmsLoaded()
+            + ", Superb Warfare=" + CombinedArmsBridge.isSuperbWarfareLoaded()
+            + ", TaCZ=" + CombinedArmsBridge.isTaCZLoaded();
+    }
+
+    private static boolean loaded(String modId) { return ModList.get().isLoaded(modId); }
 }

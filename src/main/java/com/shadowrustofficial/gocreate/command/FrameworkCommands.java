@@ -8,6 +8,7 @@ import com.shadowrustofficial.gocreate.contracts.DailyContractService;
 import com.shadowrustofficial.gocreate.integration.combinedarms.CombinedArmsBridge;
 import com.shadowrustofficial.gocreate.integration.cosmonautics.CosmonauticsBridge;
 import com.shadowrustofficial.gocreate.integration.mca.McaBridge;
+import com.shadowrustofficial.gocreate.integration.IntegrationStatus;
 import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
 import com.shadowrustofficial.gocreate.integration.simpleenemy.SimpleEnemyBridge;
 import com.shadowrustofficial.gocreate.network.ProgressSyncService;
@@ -32,6 +33,10 @@ public final class FrameworkCommands {
                     "Go Create | Tier " + progress.eraTier() + ": " + progress.era().displayName()
                     + " | Completed: " + progress.completedObjectives().size()
                     + " | Discoveries: " + progress.discoveries().size()), false);
+                return Command.SINGLE_SUCCESS;
+            }))
+            .then(Commands.literal("integrations").executes(context -> {
+                context.getSource().sendSuccess(() -> Component.literal("Go Create integrations: " + IntegrationStatus.report()), false);
                 return Command.SINGLE_SUCCESS;
             }))
             .then(Commands.literal("objectives").executes(context -> {

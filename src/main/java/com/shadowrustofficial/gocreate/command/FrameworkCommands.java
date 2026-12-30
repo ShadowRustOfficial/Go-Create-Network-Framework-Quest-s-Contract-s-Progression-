@@ -96,9 +96,9 @@ public final class FrameworkCommands {
                     context.getSource().sendFailure(Component.literal("MineColonies is not installed."));
                     return 0;
                 }
-                var colony = MineColoniesBridge.findOwnedColony(player);
+                var colony = MineColoniesBridge.findAccessibleColony(player);
                 if (colony.isEmpty()) {
-                    context.getSource().sendFailure(Component.literal("You do not own a MineColonies colony."));
+                    context.getSource().sendFailure(Component.literal("You do not own or have building access to a MineColonies colony."));
                     return 0;
                 }
                 var c = colony.get();

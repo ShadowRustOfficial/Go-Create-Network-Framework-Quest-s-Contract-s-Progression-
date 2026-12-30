@@ -27,8 +27,7 @@ public final class ProgressSyncService {
 
         ProgressSyncPayload.CivilisationData civilisationData = ProgressSyncPayload.CivilisationData.none();
         if (ModList.get().isLoaded("minecolonies")) {
-            var colony = MineColoniesBridge.findOwnedColony(player)
-                .or(() -> MineColoniesBridge.findColonyAt(player.serverLevel(), player.blockPosition()));
+            var colony = MineColoniesBridge.findAccessibleColony(player);
             if (colony.isPresent()) {
                 CivilisationProgress civilisation = worldData.getOrCreateCivilisation(colony.get().colonyId());
                 civilisationData = new ProgressSyncPayload.CivilisationData(

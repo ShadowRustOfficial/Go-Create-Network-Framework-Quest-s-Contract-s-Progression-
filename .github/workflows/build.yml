@@ -29,6 +29,20 @@ jobs:
         run: gradle auditPackMetadata --no-daemon
       - name: Build mod
         run: gradle build --no-daemon
+      - name: Smoke-test dedicated-server mixin loading
+        shell: bash
+        run: |
+          set +e
+          timeout 90s gradle runServer --no-daemon > server-smoke.log 2>&1
+          status=$?
+          cat server-smoke.log
+          if grep -E "Mixin apply failed|Critical injection failure|InvalidInjectionException|MixinTransformerError" server-smoke.log; then
+            exit 1
+          fi
+          if [ "$status" -eq 124 ]; then
+            exit 0
+          fi
+          exit "$status"
       - name: Upload build artifacts
         if: success()
         uses: actions/upload-artifact@v4

@@ -33,7 +33,7 @@ public final class DiscoveryService {
         ObjectiveService.addProgress(data, player, "gocreate.optional.explorer", 1);
 
         if (ModList.get().isLoaded("minecolonies")) {
-            MineColoniesBridge.findColonyAt(player.serverLevel(), player.blockPosition()).ifPresent(colony -> {
+            MineColoniesBridge.findAccessibleColony(player).ifPresent(colony -> {
                 CivilisationProgress civilisation = data.getOrCreateCivilisation(colony.colonyId());
                 civilisation.discover(id.toString());
                 ObjectiveService.completeCivilisation(data, civilisation, "gocreate.t0.first_steps");

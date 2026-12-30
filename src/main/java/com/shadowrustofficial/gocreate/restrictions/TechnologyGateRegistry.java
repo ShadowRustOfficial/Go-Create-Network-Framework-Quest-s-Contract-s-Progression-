@@ -1,6 +1,8 @@
 package com.shadowrustofficial.gocreate.restrictions;
 
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
+import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
+import net.neoforged.fml.ModList;
 import com.shadowrustofficial.gocreate.progression.ObjectiveRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -56,7 +58,12 @@ public final class TechnologyGateRegistry {
 
     public static boolean hasUnlocked(ServerPlayer player, String objectiveId) {
         if (ObjectiveRegistry.get(objectiveId).isEmpty()) return false;
-        return GoCreateWorldData.get(player.server).getOrCreate(player.getUUID()).isComplete(objectiveId);
+        GoCreateWorldData data = GoCreateWorldData.get(player.server);
+        if (data.getOrCreate(player.getUUID()).isComplete(objectiveId)) return true;
+        if (!ModList.get().isLoaded("minecolonies")) return false;
+        return MineColoniesBridge.findAccessibleColony(player)
+            .map(colony -> data.getOrCreateCivilisation(colony.colonyId()).isComplete(objectiveId))
+            .orElse(false);
     }
 
     public static Optional<String> deniedObjective(ServerPlayer player, ItemStack stack) {

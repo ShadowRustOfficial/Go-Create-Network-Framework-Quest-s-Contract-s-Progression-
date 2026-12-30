@@ -32,7 +32,7 @@ Verified against release tag `v1.21.1-1.1.1448`:
 - `isCoordinateInAnyColony(Level, BlockPos)`
 - `IColony.getID()`, `getName()`, `getCenter()`, `getDimension()`, `isCoordInColony(Level, BlockPos)`
 
-The read-only bridge locates owned colonies and the colony at a machine position. MineColonies owns building, citizen, job, research, permission and raid simulation. Combined Arms already implements its own MineColonies raid/guard compatibility.
+The read-only bridge locates owned colonies and the colony at a machine position. Shared civilisation progression is available to the owner anywhere, or to a player inside the colony who passes the exact MineColonies `IPermissions.hasPermission(Player, Action.PLACE_BLOCKS)` check. This avoids granting colony progression to visitors who cannot build. MineColonies owns building, citizen, job, research, permission and raid simulation. Combined Arms already implements its own MineColonies raid/guard compatibility.
 
 Source: https://github.com/ldtteam/minecolonies/tree/v1.21.1-1.1.1448
 

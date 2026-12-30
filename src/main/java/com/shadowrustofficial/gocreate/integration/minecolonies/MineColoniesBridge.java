@@ -19,7 +19,7 @@ public final class MineColoniesBridge {
     private MineColoniesBridge() {}
 
     public static Optional<ColonySnapshot> findOwnedColony(ServerPlayer player) {
-        IColony colony = IColonyManager.getInstance().getIColonyByOwner(player.serverLevel(), player);
+        IColony colony = IColonyManager.getInstance().getIColonyByOwner(player.server.overworld(), player);
         return Optional.ofNullable(colony).map(MineColoniesBridge::snapshot);
     }
 

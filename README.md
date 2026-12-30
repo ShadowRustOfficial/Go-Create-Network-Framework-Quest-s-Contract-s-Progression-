@@ -10,7 +10,6 @@ The following exact CurseForge file IDs are pinned as compile-only integration a
 |---|---|
 | MineColonies | 1.1.1448 |
 | MCA Reborn | 7.8.8 |
-| MCA x MineColonies Integration | 1.0.9 Hotfix |
 | Create | 6.0.10 |
 | Create Aeronautics | bundled 1.3.3 (aeronautics_bundled mod ID) |
 | Sable | 2.0.7 |
@@ -19,7 +18,7 @@ The following exact CurseForge file IDs are pinned as compile-only integration a
 | SBW: Combined Arms | 0.1.9 |
 | Superb Warfare | 0.8.9.2 |
 
-The detailed API/member audit and exact CurseForge project/file IDs are in docs/INTEGRATION_API_AUDIT.md.
+The pack also contains MCA x MineColonies Integration 1.0.9 Hotfix. Its own compatibility behavior is left to that mod; this framework does not duplicate it. The detailed API/member audit and exact CurseForge project/file IDs are in docs/INTEGRATION_API_AUDIT.md.
 
 **Known pack incompatibility:** the local cosmonautics-26.12.310-riftborne.jar requires runtime mod IDs dimensional_sable and aeronautics; the supplied pack provides sable and aeronautics_bundled. The local Cosmonautics override must be replaced with a compatible build or its missing dependencies supplied. The framework detects Cosmonautics only if it actually loads.
 

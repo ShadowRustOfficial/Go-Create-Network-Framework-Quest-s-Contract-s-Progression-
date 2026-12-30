@@ -93,7 +93,7 @@ Verified source API classes:
 - `dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.map.BalloonMap`
 - `ServerBalloon.isValid()` and `getCenter()`
 
-The bundled JAR contains Simulated, Aeronautics and Offroad. The optional bridge resolves the Aeronautics classes at runtime so nested jar-in-jar packaging does not create a hard startup dependency. The aeronautics milestone is checked only when the player is inside a Sable sublevel and near an active propeller-bearing contraption or balloon.
+The bundled JAR contains Simulated, Aeronautics and Offroad. The optional bridge resolves the Aeronautics classes at runtime so nested jar-in-jar packaging does not create a hard startup dependency. The milestone requires the player to be inside a Sable sublevel and either inside the propeller contraption's entity bounds with its bearing entity reporting `isActive()`, or within 12 blocks of a valid (`ServerBalloon.isValid()`) balloon.
 
 Source: https://github.com/Creators-of-Aeronautics/Simulated-Project
 

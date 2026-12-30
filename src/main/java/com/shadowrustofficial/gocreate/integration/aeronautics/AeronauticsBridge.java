@@ -36,7 +36,11 @@ public final class AeronauticsBridge {
             Class<?> type = Class.forName(PROPELLER_ENTITY, false, player.getClass().getClassLoader());
             AABB search = player.getBoundingBox().inflate(48.0);
             for (Entity entity : player.serverLevel().getEntities(player, search, candidate -> type.isInstance(candidate))) {
-                if (type.isInstance(entity)) return true;
+                if (!type.isInstance(entity) || !entity.getBoundingBox().inflate(1.0).contains(player.position())) continue;
+                Object bearing = type.getMethod("getBearingEntity").invoke(entity);
+                if (bearing == null) continue;
+                boolean active = Boolean.TRUE.equals(bearing.getClass().getMethod("isActive").invoke(bearing));
+                if (active) return true;
             }
         } catch (ReflectiveOperationException | LinkageError ignored) {}
         return false;
@@ -60,7 +64,7 @@ public final class AeronauticsBridge {
                 boolean valid = Boolean.TRUE.equals(balloonType.getMethod("isValid").invoke(balloon));
                 Object center = balloonType.getMethod("getCenter").invoke(balloon);
                 if (valid && center instanceof Vec3 position
-                    && player.position().distanceToSqr(position) <= 48.0 * 48.0) return true;
+                    && player.position().distanceToSqr(position) <= 12.0 * 12.0) return true;
             }
         } catch (ReflectiveOperationException | LinkageError ignored) {}
         return false;

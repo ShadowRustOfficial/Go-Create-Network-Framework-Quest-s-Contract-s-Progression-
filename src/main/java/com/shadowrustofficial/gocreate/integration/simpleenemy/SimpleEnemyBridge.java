@@ -33,5 +33,9 @@ public final class SimpleEnemyBridge {
         }
     }
 
+    public static List<String> validOrders() {
+        return Arrays.stream(OrderType.values()).map(Enum::name).toList();
+    }
+
     public record UnitSnapshot(UUID entityId, UUID ownerUuid, String order, String moveTarget) {}
 }

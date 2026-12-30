@@ -36,7 +36,7 @@ dependencies {
 
     // NeoForge 1.21.1 mixin API for the cancellable vanilla crafting-result guard.
     compileOnly 'org.spongepowered:mixin:0.8.5'
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+// NeoForge supplies the runtime mixin transformer; target names are Mojang-mapped in this environment.
 }
 
 tasks.register('auditPackMetadata') {
@@ -85,7 +85,6 @@ neoForge {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.compilerArgs += ["-AoutRefMapFile=${layout.buildDirectory.file('resources/main/gocreate_civilisation.refmap.json').get().asFile.absolutePath}"]
 }
 tasks.named('processResources', ProcessResources).configure {
     var replaceProperties = [

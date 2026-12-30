@@ -11,6 +11,7 @@ repositories {
     maven { url = 'https://www.cursemaven.com' }
     maven { url = 'https://maven.createmod.net' }
     maven { url = 'https://maven.ithundxr.dev/snapshots' }
+    maven { url = 'https://maven.ryanhcode.dev/releases' }
 }
 
 dependencies {
@@ -22,8 +23,9 @@ dependencies {
     compileOnly 'curse.maven:superb-warfare-1218165:9470559'
     compileOnly 'curse.maven:tacz-1-21-1-1353462:9027337'
     compileOnly 'curse.maven:create-328085:7963363'
-    compileOnly 'curse.maven:create-aeronautics-676721:9711672'
-    compileOnly 'curse.maven:sable-1312371:10459668'
+
+    // Exact companion API version used by Sable 2.0.7; safe default implementation is included in Sable.
+    compileOnly 'dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0'
 
     // Create 6.0.10's public signatures expose these API types.
     compileOnly 'net.createmod.ponder:ponder-neoforge:1.0.92+mc1.21.1'

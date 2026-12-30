@@ -58,14 +58,14 @@ ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
-modId="aeronautics"
+modId="sable"
 type="optional"
 versionRange="*"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
-modId="sable"
+modId="aeronautics"
 type="optional"
 versionRange="*"
 ordering="AFTER"

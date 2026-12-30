@@ -1,5 +1,6 @@
 package com.shadowrustofficial.gocreate.production;
 
+import com.shadowrustofficial.gocreate.contracts.DailyContractService;
 import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
 import net.minecraft.core.BlockPos;
@@ -17,9 +18,11 @@ public final class ProductionTracker {
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
         data.getOrCreate(player.getUUID()).recordProduction(item.toString(), amount);
         data.markDirtyData();
+        if (source == Source.PLAYER_CRAFT) {
+            DailyContractService.recordProgress(player, "production", amount);
+        }
     }
 
-    /** Machine production is recorded separately from possession and attributed to the MineColonies colony at the machine location when one exists. */
     public static void recordCreateMachineOutput(ServerLevel level, BlockPos machinePos, ResourceLocation item, int amount) {
         if (level == null || machinePos == null || item == null || amount <= 0) return;
         Integer colonyId = null;
@@ -28,7 +31,6 @@ public final class ProductionTracker {
                 .map(MineColoniesBridge.ColonySnapshot::colonyId)
                 .orElse(null);
         }
-        GoCreateWorldData.get(level.getServer())
-            .recordMachineProduction(item.toString(), amount, colonyId);
+        GoCreateWorldData.get(level.getServer()).recordMachineProduction(item.toString(), amount, colonyId);
     }
 }

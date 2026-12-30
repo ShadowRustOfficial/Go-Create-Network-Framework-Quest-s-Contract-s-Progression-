@@ -8,9 +8,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 public final class ObjectiveScreen extends Screen {
-    private static final int PANEL_WIDTH = 780;
-    private static final int PANEL_HEIGHT = 400;
-    private static final int ROW_HEIGHT = 47;
+    private static final int PANEL_WIDTH = 780, PANEL_HEIGHT = 400, ROW_HEIGHT = 47;
     private String tab = "PROFILE";
     private boolean optionalObjectives;
     private int scroll;
@@ -20,8 +18,7 @@ public final class ObjectiveScreen extends Screen {
 
     @Override
     protected void init() {
-        int x = (width - PANEL_WIDTH) / 2 + 18;
-        int y = (height - PANEL_HEIGHT) / 2 + 53;
+        int x = (width - PANEL_WIDTH) / 2 + 18, y = (height - PANEL_HEIGHT) / 2 + 53;
         addNav(x, y, 60, "PROFILE"); x += 64;
         addNav(x, y, 82, "OBJECTIVES"); x += 86;
         addNav(x, y, 80, "DISCOVERIES"); x += 84;
@@ -119,7 +116,6 @@ public final class ObjectiveScreen extends Screen {
         g.drawString(font, "Select an objective to inspect its requirements and rewards.",
             left, y + 365, 0xFF9299A3, false);
         g.fill(detailLeft, y + 130, x + PANEL_WIDTH - 24, y + 362, 0xFF303740);
-
         if (selected == null || ((selected.category() == ObjectiveCategory.OPTIONAL) != optionalObjectives)) {
             g.drawString(font, "OBJECTIVE DETAILS", detailLeft + 14, y + 146, 0xFFE6D5B8, false);
             g.drawWordWrap(font, Component.literal("Choose an objective from the chapter list. Its description, prerequisites, reward and skip rules will appear here."),
@@ -169,10 +165,23 @@ public final class ObjectiveScreen extends Screen {
         g.drawWordWrap(font, Component.literal(id.isBlank() ? "No daily message has been issued." : "Current contact: " + id.replace('_', ' ')),
             x + 28, y + 153, 650, 0xFFD1D4D8);
         g.drawString(font, "CONTRACT STATUS", x + 28, y + 205, 0xFFE6D5B8, false);
-        g.drawString(font, ClientProgressCache.contractComplete() ? "COMPLETE" : "IN PROGRESS",
-            x + 28, y + 230, ClientProgressCache.contractComplete() ? 0xFF8EC69A : 0xFFD8B77C, false);
-        g.drawWordWrap(font, Component.literal("Use /gocreate contract to inspect the full message and current task."),
-            x + 28, y + 270, 650, 0xFF9299A3);
+        String status = ClientProgressCache.contractComplete() ? "COMPLETE"
+            : ClientProgressCache.contractDeclined() ? "DECLINED"
+            : !ClientProgressCache.contractAccepted() ? "AWAITING ACCEPTANCE"
+            : "IN PROGRESS";
+        g.drawString(font, status, x + 28, y + 230,
+            ClientProgressCache.contractComplete() ? 0xFF8EC69A : 0xFFD8B77C, false);
+        if (ClientProgressCache.contractTarget() > 0) {
+            int barX = x + 28, barY = y + 255, barW = 420;
+            g.fill(barX, barY, barX + barW, barY + 8, 0xFF14171B);
+            int fill = Math.min(barW, (int) (barW * (double) ClientProgressCache.contractProgress()
+                / ClientProgressCache.contractTarget()));
+            if (fill > 0) g.fill(barX, barY, barX + fill, barY + 8, 0xFF8AAB83);
+            g.drawString(font, ClientProgressCache.contractProgress() + "/" + ClientProgressCache.contractTarget(),
+                barX, barY + 14, 0xFFD1D4D8, false);
+        }
+        g.drawWordWrap(font, Component.literal("Use /gocreate contract accept or /gocreate contract decline. Ignoring or declining a contract never affects core progression."),
+            x + 28, y + 300, 650, 0xFF9299A3);
     }
 
     private void section(GuiGraphics g, int x, int y, String title, String body) {
@@ -186,12 +195,8 @@ public final class ObjectiveScreen extends Screen {
         if (!"OBJECTIVES".equals(tab)) return false;
         int x = (width - PANEL_WIDTH) / 2 + 24, y = (height - PANEL_HEIGHT) / 2;
         if (mouseY >= y + 130 && mouseY <= y + 151) {
-            if (mouseX >= x && mouseX <= x + 90) {
-                optionalObjectives = false; selected = null; scroll = 0; return true;
-            }
-            if (mouseX >= x + 96 && mouseX <= x + 196) {
-                optionalObjectives = true; selected = null; scroll = 0; return true;
-            }
+            if (mouseX >= x && mouseX <= x + 90) { optionalObjectives = false; selected = null; scroll = 0; return true; }
+            if (mouseX >= x + 96 && mouseX <= x + 196) { optionalObjectives = true; selected = null; scroll = 0; return true; }
         }
         int rowY = y + 160 - scroll, lastEra = -1;
         for (ObjectiveDefinition objective : visibleObjectives()) {

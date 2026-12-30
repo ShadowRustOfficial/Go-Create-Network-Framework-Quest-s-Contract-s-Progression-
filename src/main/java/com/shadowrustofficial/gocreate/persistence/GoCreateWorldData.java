@@ -11,7 +11,6 @@ public final class GoCreateWorldData extends SavedData {
     private static final String NAME = "gocreate_civilisation_framework";
     public static final Factory<GoCreateWorldData> FACTORY =
         new Factory<>(GoCreateWorldData::new, GoCreateWorldData::load, DataFixTypes.LEVEL);
-
     private final Map<UUID, PlayerProgress> players = new HashMap<>();
     private final Map<String, Long> machineProduction = new HashMap<>();
     private final Map<Integer, Map<String, Long>> colonyMachineProduction = new HashMap<>();
@@ -39,14 +38,15 @@ public final class GoCreateWorldData extends SavedData {
                 Map<String, Long> prod = new HashMap<>();
                 for (String key : production.getAllKeys()) prod.put(key, production.getLong(key));
                 p.loadProduction(prod);
-                p.loadContract(n.getLong("ContractDay"), n.getString("ActiveContract"), n.getBoolean("ContractComplete"));
+                p.loadContract(n.getLong("ContractDay"), n.getString("ActiveContract"),
+                    n.getBoolean("ContractComplete"), n.getBoolean("ContractAccepted"),
+                    n.getBoolean("ContractDeclined"), n.getInt("ContractProgress"));
                 data.players.put(id, p);
             } catch (IllegalArgumentException ignored) {}
         }
 
         CompoundTag global = tag.getCompound("MachineProduction");
         for (String key : global.getAllKeys()) data.machineProduction.put(key, global.getLong(key));
-
         ListTag colonyList = tag.getList("ColonyMachineProduction", Tag.TAG_COMPOUND);
         for (int i = 0; i < colonyList.size(); i++) {
             CompoundTag colony = colonyList.getCompound(i);
@@ -75,25 +75,18 @@ public final class GoCreateWorldData extends SavedData {
     public void recordMachineProduction(String itemId, int amount, Integer colonyId) {
         if (itemId == null || itemId.isBlank() || amount <= 0) return;
         machineProduction.merge(itemId, (long) amount, Long::sum);
-        if (colonyId != null) {
-            colonyMachineProduction.computeIfAbsent(colonyId, ignored -> new HashMap<>())
-                .merge(itemId, (long) amount, Long::sum);
-        }
+        if (colonyId != null) colonyMachineProduction.computeIfAbsent(colonyId, ignored -> new HashMap<>())
+            .merge(itemId, (long) amount, Long::sum);
         setDirty();
     }
 
-    public long machineProduced(String itemId) {
-        return machineProduction.getOrDefault(itemId, 0L);
-    }
-
+    public long machineProduced(String itemId) { return machineProduction.getOrDefault(itemId, 0L); }
     public long colonyMachineProduced(int colonyId, String itemId) {
         return colonyMachineProduction.getOrDefault(colonyId, Map.of()).getOrDefault(itemId, 0L);
     }
-
     public Map<String, Long> colonyMachineProduction(int colonyId) {
         return Collections.unmodifiableMap(colonyMachineProduction.getOrDefault(colonyId, Map.of()));
     }
-
     public void markDirtyData() { setDirty(); }
 
     @Override
@@ -115,6 +108,9 @@ public final class GoCreateWorldData extends SavedData {
             n.putLong("ContractDay", p.contractDay());
             n.putString("ActiveContract", p.activeContract());
             n.putBoolean("ContractComplete", p.contractComplete());
+            n.putBoolean("ContractAccepted", p.contractAccepted());
+            n.putBoolean("ContractDeclined", p.contractDeclined());
+            n.putInt("ContractProgress", p.contractProgress());
             list.add(n);
         }
         tag.put("Players", list);
@@ -122,7 +118,6 @@ public final class GoCreateWorldData extends SavedData {
         CompoundTag global = new CompoundTag();
         machineProduction.forEach(global::putLong);
         tag.put("MachineProduction", global);
-
         ListTag colonyList = new ListTag();
         for (Map.Entry<Integer, Map<String, Long>> entry : colonyMachineProduction.entrySet()) {
             CompoundTag colony = new CompoundTag();

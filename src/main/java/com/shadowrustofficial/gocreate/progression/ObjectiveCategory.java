@@ -1,2 +1,8 @@
 package com.shadowrustofficial.gocreate.progression;
-public enum ObjectiveCategory { CORE, OPTIONAL, RESTRICTED, MANDATORY }
+
+public enum ObjectiveCategory {
+    CORE,
+    OPTIONAL,
+    RESTRICTED,
+    MANDATORY
+}

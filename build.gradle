@@ -8,9 +8,9 @@ base { archivesName = project.mod_id }
 java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
 repositories { maven { url = 'https://cursemaven.com' } }
 dependencies {
-    // Compile against the exact MineColonies 1.21.1 build recorded in the user's modpack.
-    // This is compile-only: the runtime dependency remains optional in neoforge.mods.toml.
-    modCompileOnly 'curse.maven:minecolonies-245506:8138370'
+    // Compile against the exact MineColonies 1.21.1 build recorded in the modpack.
+    // compileOnly avoids bundling it; runtime dependency remains optional in neoforge.mods.toml.
+    compileOnly 'curse.maven:minecolonies-245506:8138370'
 }
 neoForge {
     version = project.neo_version

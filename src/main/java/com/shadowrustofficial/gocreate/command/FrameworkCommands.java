@@ -1,62 +1,8 @@
 package com.shadowrustofficial.gocreate.command;
-
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
-import com.shadowrustofficial.gocreate.persistence.PlayerProgress;
-import com.shadowrustofficial.gocreate.progression.ObjectiveDefinition;
-import com.shadowrustofficial.gocreate.progression.ObjectiveRegistry;
-import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
-
-public final class FrameworkCommands {
-    private FrameworkCommands() {}
-
-    public static void register(RegisterCommandsEvent event) {
-        ObjectiveRegistry.bootstrapDefaults();
-
-        event.getDispatcher().register(Commands.literal("gocreate")
-                .then(Commands.literal("status").executes(context -> {
-                    var player = context.getSource().getPlayerOrException();
-                    PlayerProgress progress = GoCreateWorldData.get(player.server).getOrCreate(player.getUUID());
-                    context.getSource().sendSuccess(() -> Component.literal(
-                            "Go Create Progression | Tier " + progress.eraTier() + ": " + progress.era().displayName()
-                                    + " | Completed objectives: " + progress.completedObjectives().size()
-                    ), false);
-                    return Command.SINGLE_SUCCESS;
-                }))
-                .then(Commands.literal("objectives").executes(context -> {
-                    var source = context.getSource();
-                    ObjectiveRegistry.all().forEach(objective -> source.sendSuccess(
-                            () -> Component.literal(format(objective)), false));
-                    return Command.SINGLE_SUCCESS;
-                }))
-                .then(Commands.literal("admin")
-                        .requires(source -> source.hasPermission(2))
-                        .then(Commands.literal("complete")
-                                .then(Commands.argument("objective", StringArgumentType.word())
-                                        .executes(context -> {
-                                            var player = context.getSource().getPlayerOrException();
-                                            String id = StringArgumentType.getString(context, "objective");
-                                            ObjectiveDefinition definition = ObjectiveRegistry.get(id).orElse(null);
-                                            if (definition == null) {
-                                                context.getSource().sendFailure(Component.literal("Unknown objective: " + id));
-                                                return 0;
-                                            }
-                                            GoCreateWorldData data = GoCreateWorldData.get(player.server);
-                                            PlayerProgress progress = data.getOrCreate(player.getUUID());
-                                            progress.complete(id);
-                                            progress.setEraTier(Math.max(progress.eraTier(), definition.era().tier()));
-                                            data.markDirtyData();
-                                            context.getSource().sendSuccess(
-                                                    () -> Component.literal("Completed objective " + id + " for " + player.getGameProfile().getName()), true);
-                                            return Command.SINGLE_SUCCESS;
-                                        })))));
-    }
-
-    private static String format(ObjectiveDefinition objective) {
-        return "[" + objective.era().tier() + "] " + objective.id() + " — " + objective.title()
-                + " (" + objective.category().name().toLowerCase() + ")";
-    }
-}
+import com.mojang.brigadier.Command;import com.mojang.brigadier.arguments.StringArgumentType;import com.shadowrustofficial.gocreate.contracts.*;import com.shadowrustofficial.gocreate.network.ProgressSyncService;import com.shadowrustofficial.gocreate.persistence.*;import com.shadowrustofficial.gocreate.progression.*;import net.minecraft.commands.Commands;import net.minecraft.network.chat.Component;import net.neoforged.neoforge.event.RegisterCommandsEvent;
+public final class FrameworkCommands {private FrameworkCommands(){}public static void register(RegisterCommandsEvent e){ObjectiveRegistry.bootstrapDefaults();e.getDispatcher().register(Commands.literal("gocreate")
+ .then(Commands.literal("status").executes(c->{var p=c.getSource().getPlayerOrException();var pr=GoCreateWorldData.get(p.server).getOrCreate(p.getUUID());c.getSource().sendSuccess(()->Component.literal("Go Create | Tier "+pr.eraTier()+": "+pr.era().displayName()+" | Completed: "+pr.completedObjectives().size()+" | Discoveries: "+pr.discoveries().size()),false);return Command.SINGLE_SUCCESS;}))
+ .then(Commands.literal("objectives").executes(c->{var p=c.getSource().getPlayerOrException();var pr=GoCreateWorldData.get(p.server).getOrCreate(p.getUUID());for(var o:ObjectiveRegistry.all()){var state=ObjectiveService.state(pr,o);c.getSource().sendSuccess(()->Component.literal("["+state+"] Tier "+o.era().tier()+" "+o.title()+" — "+o.id()+(o.skippable()?" | Skip: "+o.skipExperiencePoints()+" XP":"")),false);}return Command.SINGLE_SUCCESS;}))
+ .then(Commands.literal("skip").then(Commands.argument("objective",StringArgumentType.word()).executes(c->{var p=c.getSource().getPlayerOrException();var r=ObjectiveService.skip(GoCreateWorldData.get(p.server),p,StringArgumentType.getString(c,"objective"));if(r.completed()){ProgressSyncService.sync(p);c.getSource().sendSuccess(()->Component.literal("Objective skipped and completed."),false);}else if(!r.missingPrerequisites().isEmpty())c.getSource().sendFailure(Component.literal("Complete prerequisites first: "+String.join(", ",r.missingPrerequisites())));else if(r.requiredExperience()>0)c.getSource().sendFailure(Component.literal("Not enough XP points. Required: "+r.requiredExperience()+" | Available: "+r.availableExperience()));else if(r.notSkippable())c.getSource().sendFailure(Component.literal("This objective cannot be skipped."));else c.getSource().sendFailure(Component.literal(r.unknownObjective()?"Unknown objective.":"Objective already complete."));return r.completed()?Command.SINGLE_SUCCESS:0;})))
+ .then(Commands.literal("contract").executes(c->{var p=c.getSource().getPlayerOrException();var co=DailyContractService.issueIfDue(p);var pr=GoCreateWorldData.get(p.server).getOrCreate(p.getUUID());if(co==null){c.getSource().sendFailure(Component.literal("No active contract."));return 0;}c.getSource().sendSuccess(()->Component.literal(co.persona()+" — "+co.title()+": "+co.description()+" | Reward "+co.rewardExperience()+" XP | "+(pr.contractComplete()?"Complete":"In progress")),false);return Command.SINGLE_SUCCESS;}))
+ .then(Commands.literal("admin").requires(s->s.hasPermission(2)).then(Commands.literal("complete").then(Commands.argument("objective",StringArgumentType.word()).executes(c->{var p=c.getSource().getPlayerOrException();String id=StringArgumentType.getString(c,"objective");var o=ObjectiveRegistry.get(id).orElse(null);if(o==null){c.getSource().sendFailure(Component.literal("Unknown objective: "+id));return 0;}var d=GoCreateWorldData.get(p.server);var pr=d.getOrCreate(p.getUUID());pr.complete(id);pr.setEraTier(Math.max(pr.eraTier(),o.era().tier()));d.markDirtyData();ProgressSyncService.sync(p);c.getSource().sendSuccess(()->Component.literal("Force-completed "+id+" for "+p.getGameProfile().getName()),true);return Command.SINGLE_SUCCESS;})))));}}

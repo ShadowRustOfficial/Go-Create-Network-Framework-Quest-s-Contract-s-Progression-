@@ -1,9 +1,1 @@
-package com.shadowrustofficial.gocreate.client;
-import com.shadowrustofficial.gocreate.network.ProgressSyncPayload;import java.util.*;
-public final class ClientProgressCache {
- private static int eraTier;private static Set<String> completed=Set.of(),discoveries=Set.of();private static String contractId="";private static boolean contractComplete;
- private ClientProgressCache(){}
- public static void apply(ProgressSyncPayload p){eraTier=p.eraTier();completed=Set.copyOf(p.completed());discoveries=Set.copyOf(p.discoveries());contractId=p.contractId();contractComplete=p.contractComplete();}
- public static int eraTier(){return eraTier;}public static boolean complete(String id){return completed.contains(id);}
- public static boolean discovered(String id){return discoveries.contains(id);}public static String contractId(){return contractId;}public static boolean contractComplete(){return contractComplete;}
-}
+package com.shadowrustofficial.gocreate.client;import com.shadowrustofficial.gocreate.network.ProgressSyncPayload;import java.util.*;public final class ClientProgressCache {private static int tier;private static Set<String> complete=Set.of(),discoveries=Set.of();private static String contract="";private static boolean contractComplete;private ClientProgressCache(){}public static void apply(ProgressSyncPayload p){tier=p.eraTier();complete=Set.copyOf(p.completed());discoveries=Set.copyOf(p.discoveries());contract=p.contractId();contractComplete=p.contractComplete();}public static int eraTier(){return tier;}public static boolean complete(String id){return complete.contains(id);}public static boolean discovered(String id){return discoveries.contains(id);}public static int discoveryCount(){return discoveries.size();}public static String contractId(){return contract;}public static boolean contractComplete(){return contractComplete;}}

@@ -155,8 +155,15 @@ public final class ObjectiveScreen extends Screen {
     private void renderDiscoveries(GuiGraphics g, int x, int y) {
         g.drawString(font, "DISCOVERY JOURNAL", x + 28, y + 119, 0xFFE6D5B8, false);
         g.drawString(font, "Recorded discoveries: " + ClientProgressCache.discoveryCount(), x + 28, y + 153, 0xFFFFFFFF, false);
-        g.drawWordWrap(font, Component.literal("Structures and locations are recorded by server-side discovery validation. New discoveries will be listed here as journal entries."),
-            x + 28, y + 180, 650, 0xFFD1D4D8);
+        int lineY = y + 180;
+        for (String id : ClientProgressCache.discoveries().stream().sorted().limit(12).toList()) {
+            String display = id.replace(':', '/').replace('_', ' ').replace('-', ' ');
+            g.drawString(font, "•  " + display, x + 34, lineY, 0xFFD1D4D8, false);
+            lineY += 16;
+        }
+        if (ClientProgressCache.discoveryCount() == 0) {
+            g.drawString(font, "No discoveries recorded yet.", x + 28, lineY, 0xFF9299A3, false);
+        }
     }
 
     private void renderMessages(GuiGraphics g, int x, int y) {

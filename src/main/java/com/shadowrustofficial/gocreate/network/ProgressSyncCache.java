@@ -27,6 +27,7 @@ public final class ProgressSyncCache {
     public static int eraTier() { return tier; }
     public static boolean complete(String id) { return completed.contains(id); }
     public static boolean discovered(String id) { return discoveries.contains(id); }
+    public static Set<String> discoveries() { return discoveries; }
     public static int discoveryCount() { return discoveries.size(); }
     public static String contractId() { return contract; }
     public static boolean contractComplete() { return contractComplete; }

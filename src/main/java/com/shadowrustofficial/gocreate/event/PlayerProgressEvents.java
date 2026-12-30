@@ -1,6 +1,7 @@
 package com.shadowrustofficial.gocreate.event;
 
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
+import com.shadowrustofficial.gocreate.discovery.StructureDiscoveryDetector;
 import com.shadowrustofficial.gocreate.network.ProgressSyncService;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
 import com.shadowrustofficial.gocreate.progression.ObjectiveService;
@@ -19,8 +20,7 @@ public final class PlayerProgressEvents {
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
-        var progress = data.getOrCreate(player.getUUID());
-        ObjectiveService.complete(data, progress, "gocreate.t0.first_steps");
+        ObjectiveService.completeWithReward(data, player, "gocreate.t0.first_steps");
         DailyContractService.issueIfDue(player);
         data.markDirtyData();
         ProgressSyncService.sync(player);
@@ -29,6 +29,7 @@ public final class PlayerProgressEvents {
     @SubscribeEvent
     public static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
+        if (player.tickCount % 40 == 0) StructureDiscoveryDetector.check(player);
         if (player.tickCount % 1200 == 0) DailyContractService.issueIfDue(player);
         if (player.tickCount % 100 == 0 && ModList.get().isLoaded("minecolonies")) {
             com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge.refreshProgress(player);

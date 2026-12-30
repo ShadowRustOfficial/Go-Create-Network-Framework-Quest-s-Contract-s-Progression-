@@ -6,20 +6,52 @@ version = project.mod_version
 group = project.mod_group_id
 base { archivesName = project.mod_id }
 java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
-repositories { maven { url = 'https://cursemaven.com' } }
-dependencies {
-    // Compile against the exact MineColonies 1.21.1 build recorded in the modpack.
-    // compileOnly avoids bundling it; runtime dependency remains optional in neoforge.mods.toml.
-    compileOnly 'curse.maven:minecolonies-245506:8138370'
+
+repositories {
+    maven { url = 'https://www.cursemaven.com' }
 }
+
+dependencies {
+    // Compile-only API surfaces. Runtime mods are supplied by the modpack and remain optional.
+    compileOnly 'curse.maven:minecolonies-245506:10458000'
+    compileOnly 'curse.maven:minecraft-comes-alive-reborn-535291:10700562'
+    compileOnly 'curse.maven:tacz-simple-enemy-unofficial-port-1596550:9265517'
+}
+
 neoForge {
     version = project.neo_version
-    runs { client { client() } server { server(); programArgument '--nogui' } }
-    mods { gocreate_civilisation { sourceSet sourceSets.main } }
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        gocreate_civilisation {
+            sourceSet sourceSets.main
+        }
+    }
 }
-tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
 tasks.named('processResources', ProcessResources).configure {
-    var replaceProperties = [minecraft_version: project.minecraft_version, neo_version: project.neo_version, mod_id: project.mod_id, mod_name: project.mod_name, mod_version: project.mod_version, mod_authors: project.mod_authors, mod_description: project.mod_description]
+    var replaceProperties = [
+        minecraft_version: project.minecraft_version,
+        neo_version: project.neo_version,
+        mod_id: project.mod_id,
+        mod_name: project.mod_name,
+        mod_version: project.mod_version,
+        mod_authors: project.mod_authors,
+        mod_description: project.mod_description
+    ]
     inputs.properties replaceProperties
-    filesMatching(['META-INF/neoforge.mods.toml']) { expand replaceProperties }
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
 }

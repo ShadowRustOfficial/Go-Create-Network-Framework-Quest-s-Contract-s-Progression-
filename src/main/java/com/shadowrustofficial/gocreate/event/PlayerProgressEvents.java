@@ -1,6 +1,7 @@
 package com.shadowrustofficial.gocreate.event;
 
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
+import com.shadowrustofficial.gocreate.progression.ObjectiveService;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -14,7 +15,10 @@ public final class PlayerProgressEvents {
         if (event.getEntity().level().isClientSide()) return;
         var player = (net.minecraft.server.level.ServerPlayer) event.getEntity();
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
-        data.getOrCreate(player.getUUID());
+        var progress = data.getOrCreate(player.getUUID());
+
+        // The first milestone is granted once when a player first joins this world.
+        ObjectiveService.complete(data, progress, "gocreate.t0.first_steps");
         data.markDirtyData();
     }
 }

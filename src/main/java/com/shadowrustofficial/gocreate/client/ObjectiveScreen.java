@@ -1,35 +1,218 @@
 package com.shadowrustofficial.gocreate.client;
-import com.shadowrustofficial.gocreate.progression.*;import net.minecraft.client.gui.GuiGraphics;import net.minecraft.client.gui.screens.Screen;import net.minecraft.network.chat.Component;import java.util.List;
+
+import com.shadowrustofficial.gocreate.progression.*;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import java.util.List;
+
 public final class ObjectiveScreen extends Screen {
- private int scroll;private ObjectiveDefinition selected;private String tab="OBJECTIVES";
- public ObjectiveScreen(){super(Component.literal("Go Create Civilisation"));}
- @Override protected void init(){int left=(width-620)/2;addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("OBJECTIVES"),b->{tab="OBJECTIVES";selected=null;}).bounds(left+18,(height-210)/2-35,120,22).build());addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("DISCOVERIES"),b->{tab="DISCOVERIES";selected=null;}).bounds(left+144,(height-210)/2-35,120,22).build());addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("MESSAGES"),b->{tab="MESSAGES";selected=null;}).bounds(left+270,(height-210)/2-35,120,22).build());}
- @Override public void render(GuiGraphics g,int mx,int my,float partial){
-  renderBackground(g,mx,my,partial);int x=(width-620)/2,y=(height-300)/2;
-  g.fill(x,y,x+620,y+300,0xF0181B20);g.fill(x,y,x+620,y+3,0xFFB58A48);
-  g.drawString(font,"GO CREATE  /  CIVILISATION",x+18,y+14,0xFFE6D5B8,false);
-  g.drawString(font,"TIER "+ClientProgressCache.eraTier()+"  •  "+Era.byTier(ClientProgressCache.eraTier()).displayName(),x+18,y+34,0xFFB6BBC3,false);
-  g.fill(x+16,y+65,x+370,y+282,0xFF242930);g.fill(x+380,y+65,x+604,y+282,0xFF242930);
-  if(tab.equals("OBJECTIVES"))renderObjectives(g,x,y);else if(tab.equals("DISCOVERIES"))renderDiscoveries(g,x,y);else renderMessages(g,x,y);
-  super.render(g,mx,my,partial);
- }
- private void renderObjectives(GuiGraphics g,int x,int y){
-  List<ObjectiveDefinition> list=ObjectiveRegistry.all().stream().filter(o->o.category()!=ObjectiveCategory.OPTIONAL).toList();
-  int rowY=y+76-scroll;
-  for(ObjectiveDefinition o:list){if(rowY>y+65&&rowY<y+280){boolean done=ClientProgressCache.complete(o.id());boolean unlocked=o.prerequisites().stream().allMatch(ClientProgressCache::complete);
-   g.fill(x+23,rowY,x+362,rowY+43,selected==o?0xFF414B56:0xFF303740);
-   g.drawString(font,o.title(),x+33,rowY+7,0xFFF1F0EA,false);
-   g.drawString(font,"TIER "+o.era().tier()+"  •  "+(done?"COMPLETE":unlocked?"ACTIVE":"LOCKED"),x+33,rowY+24,done?0xFF8EC69A:unlocked?0xFFD8B77C:0xFF9299A3,false);
-  }rowY+=50;}
-  g.drawString(font,"OBJECTIVE DETAILS",x+392,y+78,0xFFE6D5B8,false);
-  if(selected==null)g.drawWordWrap(font,Component.literal("Select an objective to view its requirements, prerequisites, reward and available skip cost."),x+392,y+101,194,0xFFD1D4D8);
-  else{g.drawString(font,selected.title(),x+392,y+102,0xFFFFFFFF,false);g.drawWordWrap(font,Component.literal(selected.description()),x+392,y+120,194,0xFFD1D4D8);g.drawString(font,"REWARD  "+selected.reward().experiencePoints()+" XP",x+392,y+188,0xFFB6CDAF,false);g.drawString(font,selected.skippable()?"SKIP  "+selected.skipExperiencePoints()+" XP":"NOT SKIPPABLE",x+392,y+207,0xFFD8B77C,false);}
-  g.drawString(font,"Scroll to browse • Server validates all progress",x+24,y+286,0xFF9299A3,false);
- }
- private void renderDiscoveries(GuiGraphics g,int x,int y){g.drawString(font,"DISCOVERY JOURNAL",x+30,y+83,0xFFE6D5B8,false);g.drawString(font,"Recorded discoveries: "+ClientProgressCacheDiscoveryCount(),x+30,y+108,0xFFFFFFFF,false);g.drawWordWrap(font,Component.literal("New structures and locations will appear here when discovered by the server-side discovery detector."),x+30,y+132,310,0xFFD1D4D8);}
- private int ClientProgressCacheDiscoveryCount(){return ClientProgressCache.discoveryCount();}
- private void renderMessages(GuiGraphics g,int x,int y){g.drawString(font,"DAILY MESSAGE",x+30,y+83,0xFFE6D5B8,false);String id=ClientProgressCache.contractId();g.drawWordWrap(font,Component.literal(id.isBlank()?"No message has been received yet.":("Contract: "+id.replace('_',' ')+"\nStatus: "+(ClientProgressCache.contractComplete()?"COMPLETE":"IN PROGRESS"))),x+30,y+110,310,0xFFD1D4D8);g.drawWordWrap(font,Component.literal("Use /gocreate contract to read the current contract and its details."),x+30,y+165,310,0xFF9299A3);}
- @Override public boolean mouseClicked(double mx,double my,int button){if(super.mouseClicked(mx,my,button))return true;if(tab.equals("OBJECTIVES")){int x=(width-620)/2,y=(height-300)/2;int rowY=y+76-scroll;for(ObjectiveDefinition o:ObjectiveRegistry.all().stream().filter(v->v.category()!=ObjectiveCategory.OPTIONAL).toList()){if(mx>=x+23&&mx<=x+362&&my>=rowY&&my<=rowY+43){selected=o;return true;}rowY+=50;}}return false;}
- @Override public boolean mouseScrolled(double mx,double my,double dx,double dy){scroll=Math.max(0,Math.min(220,scroll-(int)(dy*24)));return true;}
- @Override public boolean isPauseScreen(){return false;}
+    private static final int PANEL_WIDTH = 780;
+    private static final int PANEL_HEIGHT = 400;
+    private static final int ROW_HEIGHT = 47;
+    private String tab = "PROFILE";
+    private boolean optionalObjectives;
+    private int scroll;
+    private ObjectiveDefinition selected;
+
+    public ObjectiveScreen() { super(Component.literal("Go Create Civilisation")); }
+
+    @Override
+    protected void init() {
+        int x = (width - PANEL_WIDTH) / 2 + 18;
+        int y = (height - PANEL_HEIGHT) / 2 + 53;
+        addNav(x, y, 60, "PROFILE"); x += 64;
+        addNav(x, y, 82, "OBJECTIVES"); x += 86;
+        addNav(x, y, 80, "DISCOVERIES"); x += 84;
+        addNav(x, y, 72, "MESSAGES"); x += 76;
+        addNav(x, y, 94, "CIVILISATION"); x += 98;
+        addNav(x, y, 68, "INDUSTRY");
+        x = (width - PANEL_WIDTH) / 2 + 18; y += 27;
+        addNav(x, y, 80, "TECHNOLOGY"); x += 84;
+        addNav(x, y, 78, "CHARACTER"); x += 82;
+        addNav(x, y, 76, "CONTRACTS"); x += 80;
+        addNav(x, y, 92, "ACHIEVEMENTS"); x += 96;
+        addNav(x, y, 78, "TOTAL WAR");
+    }
+
+    private void addNav(int x, int y, int w, String name) {
+        addRenderableWidget(Button.builder(Component.literal(name), b -> {
+            tab = name; selected = null; scroll = 0;
+        }).bounds(x, y, w, 20).build());
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        renderBackground(g, mouseX, mouseY, partialTick);
+        int x = (width - PANEL_WIDTH) / 2, y = (height - PANEL_HEIGHT) / 2, right = x + PANEL_WIDTH;
+        g.fill(x, y, right, y + PANEL_HEIGHT, 0xF0181B20);
+        g.fill(x, y, right, y + 3, 0xFFB58A48);
+        g.drawString(font, "GO CREATE  /  CIVILISATION FRAMEWORK", x + 18, y + 12, 0xFFE6D5B8, false);
+        g.drawString(font, "TIER " + ClientProgressCache.eraTier() + "  •  " + Era.byTier(ClientProgressCache.eraTier()).displayName(),
+            x + 18, y + 29, 0xFFB6BBC3, false);
+        g.drawString(font, "SERVER-SYNCHRONISED PROGRESSION", right - 222, y + 16, 0xFF9299A3, false);
+        g.fill(x + 16, y + 104, right - 16, y + 374, 0xFF242930);
+
+        switch (tab) {
+            case "OBJECTIVES" -> renderObjectives(g, x, y);
+            case "DISCOVERIES" -> renderDiscoveries(g, x, y);
+            case "MESSAGES", "CONTRACTS" -> renderMessages(g, x, y);
+            case "CIVILISATION" -> section(g, x, y, "CIVILISATION",
+                "MineColonies remains authoritative for colonies, citizens, buildings, jobs and research. Go Create records the progression milestones that build on those systems.");
+            case "INDUSTRY" -> section(g, x, y, "INDUSTRY",
+                "Create basin processing output is tracked separately from player crafting and inventory transfers. Colony production is attributed by the MineColonies colony containing the machine.");
+            case "TECHNOLOGY" -> section(g, x, y, "TECHNOLOGY",
+                "Technology unlocks are server-authoritative. Ownership, crafting and operation are separate checks; possession alone is not proof of production or capability.");
+            case "CHARACTER" -> section(g, x, y, "CHARACTER",
+                "MCA Reborn supplies resident age, profession, personality and relationship data. Go Create reads this data without replacing MCA's social or family systems.");
+            case "ACHIEVEMENTS" -> section(g, x, y, "ACHIEVEMENTS",
+                "Milestones, discoveries and optional activities will be recorded here as their server-side validation rules are enabled.");
+            case "TOTAL WAR" -> section(g, x, y, "TOTAL WAR & DOMINATION",
+                "Military progression is a separate optional module. Simple Enemy owns soldier orders; Combined Arms owns platoons and vehicle integration. Warfare does not gate core civilisation progression.");
+            default -> renderProfile(g, x, y);
+        }
+        super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    private List<ObjectiveDefinition> visibleObjectives() {
+        return ObjectiveRegistry.all().stream()
+            .filter(o -> (o.category() == ObjectiveCategory.OPTIONAL) == optionalObjectives)
+            .sorted(java.util.Comparator.comparingInt(o -> o.era().tier())).toList();
+    }
+
+    private void renderObjectives(GuiGraphics g, int x, int y) {
+        int left = x + 24, listRight = x + 438, detailLeft = x + 454;
+        g.drawString(font, "OBJECTIVE CHAPTERS", left, y + 113, 0xFFE6D5B8, false);
+        g.drawString(font, optionalObjectives ? "OPTIONAL ACTIVITIES" : "CORE PROGRESSION",
+            detailLeft, y + 113, 0xFFE6D5B8, false);
+        g.fill(left, y + 130, left + 90, y + 151, optionalObjectives ? 0xFF39414A : 0xFF59634E);
+        g.drawString(font, "CORE", left + 18, y + 137, optionalObjectives ? 0xFFB6BBC3 : 0xFFFFFFFF, false);
+        g.fill(left + 96, y + 130, left + 196, y + 151, optionalObjectives ? 0xFF59634E : 0xFF39414A);
+        g.drawString(font, "OPTIONAL", left + 108, y + 137, optionalObjectives ? 0xFFFFFFFF : 0xFFB6BBC3, false);
+
+        int rowY = y + 160 - scroll, lastEra = -1;
+        for (ObjectiveDefinition objective : visibleObjectives()) {
+            if (objective.era().tier() != lastEra) {
+                lastEra = objective.era().tier();
+                if (rowY > y + 151 && rowY < y + 365)
+                    g.drawString(font, "TIER " + lastEra + "  /  " + objective.era().displayName(),
+                        left + 3, rowY + 2, 0xFFD8B77C, false);
+                rowY += 19;
+            }
+            if (rowY + 42 > y + 151 && rowY < y + 365) {
+                boolean complete = ClientProgressCache.complete(objective.id());
+                boolean unlocked = objective.prerequisites().stream().allMatch(ClientProgressCache::complete);
+                g.fill(left, rowY, listRight, rowY + 41, selected == objective ? 0xFF46515D : 0xFF303740);
+                g.drawString(font, objective.title(), left + 10, rowY + 7, 0xFFF1F0EA, false);
+                String state = complete ? "COMPLETE" : !unlocked ? "LOCKED" :
+                    objective.category() == ObjectiveCategory.OPTIONAL ? "OPTIONAL" : "ACTIVE";
+                int stateColor = complete ? 0xFF8EC69A : !unlocked ? 0xFF9299A3 : 0xFFD8B77C;
+                g.drawString(font, state, left + 10, rowY + 24, stateColor, false);
+                if (objective.skippable()) {
+                    String skip = "SKIP  " + objective.skipExperiencePoints() + " XP";
+                    g.drawString(font, skip, listRight - font.width(skip) - 9, rowY + 24, 0xFFD8B77C, false);
+                }
+            }
+            rowY += ROW_HEIGHT;
+        }
+        g.drawString(font, "Select an objective to inspect its requirements and rewards.",
+            left, y + 365, 0xFF9299A3, false);
+        g.fill(detailLeft, y + 130, x + PANEL_WIDTH - 24, y + 362, 0xFF303740);
+
+        if (selected == null || ((selected.category() == ObjectiveCategory.OPTIONAL) != optionalObjectives)) {
+            g.drawString(font, "OBJECTIVE DETAILS", detailLeft + 14, y + 146, 0xFFE6D5B8, false);
+            g.drawWordWrap(font, Component.literal("Choose an objective from the chapter list. Its description, prerequisites, reward and skip rules will appear here."),
+                detailLeft + 14, y + 171, 266, 0xFFD1D4D8);
+        } else {
+            boolean complete = ClientProgressCache.complete(selected.id());
+            g.drawString(font, selected.title(), detailLeft + 14, y + 145, 0xFFFFFFFF, false);
+            g.drawWordWrap(font, Component.literal(selected.description()), detailLeft + 14, y + 165, 266, 0xFFD1D4D8);
+            g.drawString(font, "PREREQUISITES", detailLeft + 14, y + 224, 0xFFD8B77C, false);
+            String prereqs = selected.prerequisites().isEmpty() ? "None" : String.join(", ", selected.prerequisites());
+            g.drawWordWrap(font, Component.literal(prereqs), detailLeft + 14, y + 239, 266, 0xFFD1D4D8);
+            g.drawString(font, "REWARD  •  " + selected.reward().experiencePoints() + " XP",
+                detailLeft + 14, y + 288, 0xFFB6CDAF, false);
+            g.drawString(font, selected.skippable() ? "SKIP COST  •  " + selected.skipExperiencePoints() + " XP" : "NOT SKIPPABLE",
+                detailLeft + 14, y + 307, 0xFFD8B77C, false);
+            g.drawString(font, complete ? "STATUS  •  COMPLETE" : "STATUS  •  AWAITING COMPLETION",
+                detailLeft + 14, y + 333, complete ? 0xFF8EC69A : 0xFFB6BBC3, false);
+        }
+    }
+
+    private void renderProfile(GuiGraphics g, int x, int y) {
+        g.drawString(font, "CIVILISATION PROFILE", x + 28, y + 119, 0xFFE6D5B8, false);
+        g.drawString(font, "CURRENT ERA", x + 28, y + 155, 0xFF9299A3, false);
+        g.drawString(font, "Tier " + ClientProgressCache.eraTier() + "  •  " + Era.byTier(ClientProgressCache.eraTier()).displayName(),
+            x + 28, y + 173, 0xFFFFFFFF, false);
+        long count = ObjectiveRegistry.all().stream().filter(o -> ClientProgressCache.complete(o.id())).count();
+        g.drawString(font, "OBJECTIVES COMPLETED", x + 28, y + 216, 0xFF9299A3, false);
+        g.drawString(font, Long.toString(count), x + 28, y + 234, 0xFFFFFFFF, false);
+        g.drawString(font, "DISCOVERIES RECORDED", x + 28, y + 273, 0xFF9299A3, false);
+        g.drawString(font, Integer.toString(ClientProgressCache.discoveryCount()), x + 28, y + 291, 0xFFFFFFFF, false);
+        g.drawString(font, "DAILY MESSAGE", x + 400, y + 155, 0xFF9299A3, false);
+        g.drawWordWrap(font, Component.literal(ClientProgressCache.contractId().isBlank()
+            ? "No daily message recorded." : "Active contact: " + ClientProgressCache.contractId().replace('_', ' ')),
+            x + 400, y + 173, 280, 0xFFD1D4D8);
+    }
+
+    private void renderDiscoveries(GuiGraphics g, int x, int y) {
+        g.drawString(font, "DISCOVERY JOURNAL", x + 28, y + 119, 0xFFE6D5B8, false);
+        g.drawString(font, "Recorded discoveries: " + ClientProgressCache.discoveryCount(), x + 28, y + 153, 0xFFFFFFFF, false);
+        g.drawWordWrap(font, Component.literal("Structures and locations are recorded by server-side discovery validation. New discoveries will be listed here as journal entries."),
+            x + 28, y + 180, 650, 0xFFD1D4D8);
+    }
+
+    private void renderMessages(GuiGraphics g, int x, int y) {
+        g.drawString(font, "DAILY CONTACT", x + 28, y + 119, 0xFFE6D5B8, false);
+        String id = ClientProgressCache.contractId();
+        g.drawWordWrap(font, Component.literal(id.isBlank() ? "No daily message has been issued." : "Current contact: " + id.replace('_', ' ')),
+            x + 28, y + 153, 650, 0xFFD1D4D8);
+        g.drawString(font, "CONTRACT STATUS", x + 28, y + 205, 0xFFE6D5B8, false);
+        g.drawString(font, ClientProgressCache.contractComplete() ? "COMPLETE" : "IN PROGRESS",
+            x + 28, y + 230, ClientProgressCache.contractComplete() ? 0xFF8EC69A : 0xFFD8B77C, false);
+        g.drawWordWrap(font, Component.literal("Use /gocreate contract to inspect the full message and current task."),
+            x + 28, y + 270, 650, 0xFF9299A3);
+    }
+
+    private void section(GuiGraphics g, int x, int y, String title, String body) {
+        g.drawString(font, title, x + 28, y + 119, 0xFFE6D5B8, false);
+        g.drawWordWrap(font, Component.literal(body), x + 28, y + 153, 690, 0xFFD1D4D8);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (super.mouseClicked(mouseX, mouseY, button)) return true;
+        if (!"OBJECTIVES".equals(tab)) return false;
+        int x = (width - PANEL_WIDTH) / 2 + 24, y = (height - PANEL_HEIGHT) / 2;
+        if (mouseY >= y + 130 && mouseY <= y + 151) {
+            if (mouseX >= x && mouseX <= x + 90) {
+                optionalObjectives = false; selected = null; scroll = 0; return true;
+            }
+            if (mouseX >= x + 96 && mouseX <= x + 196) {
+                optionalObjectives = true; selected = null; scroll = 0; return true;
+            }
+        }
+        int rowY = y + 160 - scroll, lastEra = -1;
+        for (ObjectiveDefinition objective : visibleObjectives()) {
+            if (objective.era().tier() != lastEra) { lastEra = objective.era().tier(); rowY += 19; }
+            if (mouseX >= x && mouseX <= x + 414 && mouseY >= rowY && mouseY <= rowY + 41) {
+                selected = objective; return true;
+            }
+            rowY += ROW_HEIGHT;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
+        if ("OBJECTIVES".equals(tab)) {
+            scroll = Math.max(0, Math.min(420, scroll - (int) (deltaY * 24)));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean isPauseScreen() { return false; }
 }

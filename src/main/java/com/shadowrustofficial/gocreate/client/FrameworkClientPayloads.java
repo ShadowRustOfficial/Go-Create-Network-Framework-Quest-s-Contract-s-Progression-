@@ -1,3 +1,4 @@
 package com.shadowrustofficial.gocreate.client;
-/** Client payload registration is performed by FrameworkNetwork on the mod event bus. */
-public final class FrameworkClientPayloads { private FrameworkClientPayloads() {} }
+import com.shadowrustofficial.gocreate.network.ProgressSyncPayload;import net.neoforged.api.distmarker.Dist;import net.neoforged.bus.api.SubscribeEvent;import net.neoforged.fml.common.EventBusSubscriber;import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+@EventBusSubscriber(modid="gocreate_civilisation",value=Dist.CLIENT,bus=EventBusSubscriber.Bus.MOD)
+public final class FrameworkClientPayloads {private FrameworkClientPayloads(){}@SubscribeEvent public static void register(RegisterClientPayloadHandlersEvent e){e.register(ProgressSyncPayload.TYPE,(payload,context)->ClientProgressCache.apply(payload));}}

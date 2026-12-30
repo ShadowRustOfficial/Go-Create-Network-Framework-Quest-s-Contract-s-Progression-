@@ -23,8 +23,6 @@ Source of truth: uploaded `Server Test 2027.zip` CurseForge manifest.
 | Sable | 1312371 | 10459668 | sable-neoforge-1.21.1-2.0.7.jar |
 | Create Big Cannons | 646668 | 8303106 | createbigcannons-5.11.7+mc.1.21.1.jar |
 
-These versions are pinned to the uploaded pack's file IDs, not to whichever versions happen to be latest now.
-
 ## MineColonies 1.1.1448
 
 Verified against the exact upstream release tag `v1.21.1-1.1.1448`:
@@ -40,7 +38,7 @@ Exact source tag: https://github.com/ldtteam/minecolonies/tree/v1.21.1-1.1.1448
 
 ## MCA Reborn 7.8.8
 
-The correct package root is `net.conczin.mca`. The bridge now uses the typed API:
+The correct package root is `net.conczin.mca`. The bridge uses the typed API:
 - `VillagerEntityMCA`
 - `VillagerEntityMCA.getVillagerBrain()`
 - `VillagerEntityMCA.getRelationships()`
@@ -51,6 +49,7 @@ The correct package root is `net.conczin.mca`. The bridge now uses the typed API
 
 Only identity/demographic/social metadata is read. MCA remains authoritative. The separate MCA x MineColonies Integration 1.0.9 Hotfix already connects worker AI with MCA appearance and social systems; the framework does not reimplement those features.
 
+MCA 7.8.8 file page: https://www.curseforge.com/minecraft/mc-mods/minecraft-comes-alive-reborn/files/10700562
 Source tree for the 1.21.1 line: https://github.com/DesJewel/minecraft-comes-alive/tree/1.21.1
 
 ## Simple Enemy 0.1.6-hotfix.1
@@ -67,13 +66,22 @@ Source contract: https://github.com/NekoYuni/Simple-Enemy-Mod-Public
 
 ## Combined Arms 0.1.9 + Superb Warfare 0.8.9.2 + TaCZ 1.1.8-hotfix-r7
 
-The project is pinned to the exact pack binaries. The build now compile-checks the Combined Arms platoon adapter against file ID 10628381 and its required runtime stack. The adapter is isolated behind the `tacz_sewv` ModList gate and reads the public `PlatoonRegistry.platoonOf(ServerLevel, int)` / `Platoon` member snapshot API. Simple Enemy remains responsible for unit order controls; Combined Arms remains responsible for vehicle crews, platoons, aircraft, runways and MineColonies compatibility.
+The exact Combined Arms 0.1.9 NeoForge binary is a 1.21.1 build. Its Curse Maven artifact is included as compile-only and the bridge compiles against `PlatoonRegistry.platoonOf(ServerLevel, int)` and the returned `Platoon` accessors. The call is isolated behind the `tacz_sewv` ModList gate so Combined Arms remains optional. Simple Enemy remains responsible for individual unit order controls; Combined Arms remains responsible for vehicle crews, platoons, aircraft, runways and its MineColonies compatibility.
 
-The source repository's published NeoForge 1.21.1 port branch is an earlier 0.1.8 line; it is not used as a substitute for the 0.1.9 artifact. The exact Curse Maven compile dependency is used to verify the 0.1.9 method signatures. If this binary does not expose the same API, CI will reject the adapter and the bridge will be revised rather than silently falling back to guessed signatures.
+The source repository's published NeoForge 1.21.1 port branch is an earlier 0.1.8 line and its main branch is a different Forge 1.20.1 line. The current build therefore verifies the actual 0.1.9 Curse Maven binary rather than using either branch as a substitute.
+
+Combined Arms 0.1.9 file page: https://www.curseforge.com/minecraft/mc-mods/tacz-combined-arms/files/10628381
 
 ## Create 6.0.10 / Aeronautics 1.3.3 / Sable 2.0.7
 
-The Create source tag is `mc1.21.1-6.0.10`. In that exact source, the central recipe output helper is `com.simibubi.create.foundation.recipe.RecipeApplier.applyRecipeOn(Level, ItemStack, Recipe, boolean)`, and it returns the actual item outputs. This is a Create implementation helper, not a documented stable public addon event. A machine-output tracker must hook machine completion/output transfer with attribution and must not treat inventory movement, pickup, loot or trade as production.
+Create source tag: `mc1.21.1-6.0.10`.
+- `BlockEntityBehaviourEvent` is posted on the NeoForge event bus before SmartBlockEntity behaviour initialization.
+- `BasinBlockEntity.getOutputInventory()` exposes the output-only basin inventory.
+- `SmartInventory.whenContentsChanged(Consumer<Integer>)` reports changes to that output inventory.
+- The framework attaches a Create behaviour to basins and counts only positive output-stack increases. Extraction and inventory transfer are not production.
+- Machine output is recorded separately from player crafting. Where a MineColonies colony owns the machine's location, the output is attributed to that colony ID; otherwise it is retained in the world machine-production ledger.
+
+This is the first Create machine output integration (basin processing). Other Create machines that output directly to belts, item entities or non-basin inventories require their own exact 6.0.10 output hooks; they are not silently treated as covered.
 
 Create source tag: https://github.com/Creators-of-Create/Create/tree/mc1.21.1-6.0.10
 Aeronautics source: https://github.com/ryanhcode/CreateAeronautics

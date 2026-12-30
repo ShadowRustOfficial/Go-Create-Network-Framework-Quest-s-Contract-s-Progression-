@@ -1,2 +1,34 @@
-package com.shadowrustofficial.gocreate.production;import com.shadowrustofficial.gocreate.persistence.*;import net.minecraft.resources.ResourceLocation;import net.minecraft.server.level.ServerPlayer;
-public final class ProductionTracker {public enum Source{PLAYER_CRAFT,MACHINE_OUTPUT,MANUAL_INTEGRATION}private ProductionTracker(){}public static void record(ServerPlayer player,ResourceLocation item,int amount,Source source){if(player==null||item==null||amount<=0)return;GoCreateWorldData data=GoCreateWorldData.get(player.server);data.getOrCreate(player.getUUID()).recordProduction(item.toString(),amount);data.markDirtyData();}}
+package com.shadowrustofficial.gocreate.production;
+
+import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
+import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.fml.ModList;
+
+public final class ProductionTracker {
+    public enum Source { PLAYER_CRAFT, MACHINE_OUTPUT, MANUAL_INTEGRATION }
+    private ProductionTracker() {}
+
+    public static void record(ServerPlayer player, ResourceLocation item, int amount, Source source) {
+        if (player == null || item == null || amount <= 0) return;
+        GoCreateWorldData data = GoCreateWorldData.get(player.server);
+        data.getOrCreate(player.getUUID()).recordProduction(item.toString(), amount);
+        data.markDirtyData();
+    }
+
+    /** Machine production is recorded separately from possession and attributed to the MineColonies colony at the machine location when one exists. */
+    public static void recordCreateMachineOutput(ServerLevel level, BlockPos machinePos, ResourceLocation item, int amount) {
+        if (level == null || machinePos == null || item == null || amount <= 0) return;
+        Integer colonyId = null;
+        if (ModList.get().isLoaded("minecolonies")) {
+            colonyId = MineColoniesBridge.findColonyAt(level, machinePos)
+                .map(MineColoniesBridge.ColonySnapshot::colonyId)
+                .orElse(null);
+        }
+        GoCreateWorldData.get(level.getServer())
+            .recordMachineProduction(item.toString(), amount, colonyId);
+    }
+}

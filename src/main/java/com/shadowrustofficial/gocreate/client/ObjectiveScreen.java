@@ -1,6 +1,9 @@
 package com.shadowrustofficial.gocreate.client;
 
 import com.shadowrustofficial.gocreate.progression.*;
+import com.shadowrustofficial.gocreate.contracts.DailyContract;
+import com.shadowrustofficial.gocreate.contracts.DailyContractService;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -87,6 +90,15 @@ public final class ObjectiveScreen extends Screen {
         g.fill(left + 96, y + 130, left + 196, y + 151, optionalObjectives ? 0xFF59634E : 0xFF39414A);
         g.drawString(font, "OPTIONAL", left + 108, y + 137, optionalObjectives ? 0xFFFFFFFF : 0xFFB6BBC3, false);
 
+        if (selected != null && selected.skippable() && !ClientProgressCache.complete(selected.id())
+            && selected.prerequisites().stream().allMatch(ClientProgressCache::complete)) {
+            int detailLeft = panelX + 454;
+            if (mouseX >= detailLeft + 14 && mouseX <= detailLeft + 174
+                && mouseY >= panelY + 302 && mouseY <= panelY + 326) {
+                issueCommand("gocreate skip " + selected.id());
+                return true;
+            }
+        }
         int rowY = y + 160 - scroll, lastEra = -1;
         for (ObjectiveDefinition objective : visibleObjectives()) {
             if (objective.era().tier() != lastEra) {
@@ -109,6 +121,14 @@ public final class ObjectiveScreen extends Screen {
                     String skip = "SKIP  " + objective.skipExperiencePoints() + " XP";
                     g.drawString(font, skip, listRight - font.width(skip) - 9, rowY + 24, 0xFFD8B77C, false);
                 }
+                int current = complete ? objective.targetCount()
+                    : Math.min(objective.targetCount(), ClientProgressCache.objectiveProgress(objective.id()));
+                int barX = left + 10, barY = rowY + 35, barWidth = 132;
+                g.fill(barX, barY, barX + barWidth, barY + 4, 0xFF171A1F);
+                int fillWidth = (int) (barWidth * (double) current / objective.targetCount());
+                if (fillWidth > 0) g.fill(barX, barY, barX + fillWidth, barY + 4, 0xFF8AAB83);
+                g.drawString(font, current + "/" + objective.targetCount(), barX + barWidth + 8,
+                    rowY + 31, 0xFFB6BBC3, false);
             }
             rowY += ROW_HEIGHT;
         }
@@ -128,10 +148,24 @@ public final class ObjectiveScreen extends Screen {
             g.drawWordWrap(font, Component.literal(prereqs), detailLeft + 14, y + 239, 266, 0xFFD1D4D8);
             g.drawString(font, "REWARD  •  " + selected.reward().experiencePoints() + " XP",
                 detailLeft + 14, y + 288, 0xFFB6CDAF, false);
-            g.drawString(font, selected.skippable() ? "SKIP COST  •  " + selected.skipExperiencePoints() + " XP" : "NOT SKIPPABLE",
-                detailLeft + 14, y + 307, 0xFFD8B77C, false);
-            g.drawString(font, complete ? "STATUS  •  COMPLETE" : "STATUS  •  AWAITING COMPLETION",
+            boolean unlocked = selected.prerequisites().stream().allMatch(ClientProgressCache::complete);
+            if (selected.skippable() && unlocked && !complete) {
+                g.fill(detailLeft + 14, y + 302, detailLeft + 174, y + 326, 0xFF59634E);
+                g.drawString(font, "SKIP FOR " + selected.skipExperiencePoints() + " XP",
+                    detailLeft + 23, y + 310, 0xFFFFFFFF, false);
+            } else {
+                g.drawString(font, selected.skippable() ? "SKIP LOCKED  •  " + selected.skipExperiencePoints() + " XP" : "NOT SKIPPABLE",
+                    detailLeft + 14, y + 307, 0xFFD8B77C, false);
+            }
+            int current = complete ? selected.targetCount()
+                : Math.min(selected.targetCount(), ClientProgressCache.objectiveProgress(selected.id()));
+            g.drawString(font, "PROGRESS  •  " + current + "/" + selected.targetCount(),
                 detailLeft + 14, y + 333, complete ? 0xFF8EC69A : 0xFFB6BBC3, false);
+            int barWidth = 266, barY = y + 350;
+            g.fill(detailLeft + 14, barY, detailLeft + 14 + barWidth, barY + 6, 0xFF171A1F);
+            int progressFill = (int) (barWidth * (double) current / selected.targetCount());
+            if (progressFill > 0) g.fill(detailLeft + 14, barY,
+                detailLeft + 14 + progressFill, barY + 6, 0xFF8AAB83);
         }
     }
 
@@ -199,25 +233,38 @@ public final class ObjectiveScreen extends Screen {
     private void renderMessages(GuiGraphics g, int x, int y) {
         g.drawString(font, "DAILY CONTACT", x + 28, y + 119, 0xFFE6D5B8, false);
         String id = ClientProgressCache.contractId();
-        g.drawWordWrap(font, Component.literal(id.isBlank() ? "No daily message has been issued." : "Current contact: " + id.replace('_', ' ')),
-            x + 28, y + 153, 650, 0xFFD1D4D8);
-        g.drawString(font, "CONTRACT STATUS", x + 28, y + 205, 0xFFE6D5B8, false);
+        DailyContract contract = DailyContractService.get(id);
+        if (contract == null) {
+            g.drawWordWrap(font, Component.literal("No daily message has been issued yet."), x + 28, y + 153, 650, 0xFFD1D4D8);
+            return;
+        }
+        g.drawString(font, contract.persona() + "  •  " + contract.title(), x + 28, y + 153, 0xFFFFFFFF, false);
+        g.drawWordWrap(font, Component.literal(contract.description()), x + 28, y + 176, 650, 0xFFD1D4D8);
+        g.drawString(font, "REWARD  •  " + contract.rewardExperience() + " XP", x + 28, y + 217, 0xFFB6CDAF, false);
+
         String status = ClientProgressCache.contractComplete() ? "COMPLETE"
             : ClientProgressCache.contractDeclined() ? "DECLINED"
             : !ClientProgressCache.contractAccepted() ? "AWAITING ACCEPTANCE" : "IN PROGRESS";
-        g.drawString(font, status, x + 28, y + 230,
+        g.drawString(font, "CONTRACT STATUS  •  " + status, x + 28, y + 241,
             ClientProgressCache.contractComplete() ? 0xFF8EC69A : 0xFFD8B77C, false);
-        if (ClientProgressCache.contractTarget() > 0) {
-            int barX = x + 28, barY = y + 255, barW = 420;
+
+        if (ClientProgressCache.contractAccepted() && contract.targetCount() > 0) {
+            int barX = x + 28, barY = y + 263, barW = 420;
             g.fill(barX, barY, barX + barW, barY + 8, 0xFF14171B);
             int fill = Math.min(barW, (int) (barW * (double) ClientProgressCache.contractProgress()
-                / ClientProgressCache.contractTarget()));
+                / contract.targetCount()));
             if (fill > 0) g.fill(barX, barY, barX + fill, barY + 8, 0xFF8AAB83);
-            g.drawString(font, ClientProgressCache.contractProgress() + "/" + ClientProgressCache.contractTarget(),
+            g.drawString(font, ClientProgressCache.contractProgress() + "/" + contract.targetCount(),
                 barX, barY + 14, 0xFFD1D4D8, false);
+        } else if (!ClientProgressCache.contractAccepted() && !ClientProgressCache.contractDeclined()
+            && !ClientProgressCache.contractComplete()) {
+            g.fill(x + 28, y + 270, x + 180, y + 296, 0xFF59634E);
+            g.drawString(font, "ACCEPT CONTRACT", x + 39, y + 279, 0xFFFFFFFF, false);
+            g.fill(x + 190, y + 270, x + 342, y + 296, 0xFF39414A);
+            g.drawString(font, "DECLINE", x + 232, y + 279, 0xFFD1D4D8, false);
         }
-        g.drawWordWrap(font, Component.literal("Use /gocreate contract accept or /gocreate contract decline. Ignoring or declining a contract never affects core progression."),
-            x + 28, y + 300, 650, 0xFF9299A3);
+        g.drawWordWrap(font, Component.literal("Contracts are optional. Declining or ignoring a message never affects core civilisation progression."),
+            x + 28, y + 320, 650, 0xFF9299A3);
     }
 
     private void section(GuiGraphics g, int x, int y, String title, String body) {
@@ -228,8 +275,23 @@ public final class ObjectiveScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (super.mouseClicked(mouseX, mouseY, button)) return true;
+        int panelX = (width - PANEL_WIDTH) / 2, panelY = (height - PANEL_HEIGHT) / 2;
+        if ("MESSAGES".equals(tab) || "CONTRACTS".equals(tab)) {
+            if (!ClientProgressCache.contractAccepted() && !ClientProgressCache.contractDeclined()
+                && !ClientProgressCache.contractComplete() && !ClientProgressCache.contractId().isBlank()) {
+                if (mouseX >= panelX + 28 && mouseX <= panelX + 180
+                    && mouseY >= panelY + 270 && mouseY <= panelY + 296) {
+                    issueCommand("gocreate contract accept"); return true;
+                }
+                if (mouseX >= panelX + 190 && mouseX <= panelX + 342
+                    && mouseY >= panelY + 270 && mouseY <= panelY + 296) {
+                    issueCommand("gocreate contract decline"); return true;
+                }
+            }
+            return false;
+        }
         if (!"OBJECTIVES".equals(tab)) return false;
-        int x = (width - PANEL_WIDTH) / 2 + 24, y = (height - PANEL_HEIGHT) / 2;
+        int x = panelX + 24, y = panelY;
         if (mouseY >= y + 130 && mouseY <= y + 151) {
             if (mouseX >= x && mouseX <= x + 90) { optionalObjectives = false; selected = null; scroll = 0; return true; }
             if (mouseX >= x + 96 && mouseX <= x + 196) { optionalObjectives = true; selected = null; scroll = 0; return true; }
@@ -243,6 +305,11 @@ public final class ObjectiveScreen extends Screen {
             rowY += ROW_HEIGHT;
         }
         return false;
+    }
+
+    private void issueCommand(String command) {
+        var connection = Minecraft.getInstance().getConnection();
+        if (connection != null) connection.sendCommand(command);
     }
 
     @Override

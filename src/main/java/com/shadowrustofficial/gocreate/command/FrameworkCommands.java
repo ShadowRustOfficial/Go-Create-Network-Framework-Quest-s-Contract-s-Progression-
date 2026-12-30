@@ -176,7 +176,8 @@ public final class FrameworkCommands {
                             }
                             String order = StringArgumentType.getString(context, "order");
                             if (!SimpleEnemyBridge.setOrder(entity, order)) {
-                                context.getSource().sendFailure(Component.literal("Unknown or unsupported Simple Enemy order: " + order));
+                                context.getSource().sendFailure(Component.literal("Unknown or unsupported Simple Enemy order: " + order
+                                    + " | Valid: " + String.join(", ", SimpleEnemyBridge.validOrders())));
                                 return 0;
                             }
                             context.getSource().sendSuccess(() -> Component.literal("Unit order updated: " + order), false);

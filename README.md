@@ -1,45 +1,70 @@
 # Go Create: Civilisation Framework
 
-A server-authoritative civilisation progression framework for Minecraft 1.21.1 on NeoForge.
+Server-authoritative civilisation progression for the Go Create Network. Target runtime: Minecraft 1.21.1, NeoForge 21.1.269 and Java 21.
 
-## Project status
+## Verified Server Test 2027 integration lock
 
-Initial project foundation. The first implementation establishes the mod entry point, server configuration, persistent world data, objective definitions, player progression records, and a basic command interface.
+The following exact CurseForge file IDs are pinned as compile-only integration artifacts in build.gradle:
 
-The project is intentionally modular. Optional integrations (MineColonies, MCA Reborn, Create, Simple Enemy, SBW Combined Arms, JEI and others) must be added behind safe, optional integration boundaries after their installed APIs and versions have been verified.
+| Integration | Version in supplied pack |
+|---|---|
+| MineColonies | 1.1.1448 |
+| MCA Reborn | 7.8.8 |
+| MCA x MineColonies Integration | 1.0.9 Hotfix |
+| Create | 6.0.10 |
+| Create Aeronautics | bundled 1.3.3 (aeronautics_bundled mod ID) |
+| Sable | 2.0.7 |
+| TaCZ | 1.1.8 |
+| Simple Enemy | 0.1.6-hotfix.1 |
+| SBW: Combined Arms | 0.1.9 |
+| Superb Warfare | 0.8.9.2 |
 
-## Requirements
+The detailed API/member audit and exact CurseForge project/file IDs are in docs/INTEGRATION_API_AUDIT.md.
 
-- Minecraft 1.21.1
-- Java 21
-- NeoForge 21.1.234 or newer (subject to confirmation against the server's exact runtime)
-- Gradle 8.8+ (wrapper to be added when the project is built against the selected MDK)
+**Known pack incompatibility:** the local cosmonautics-26.12.310-riftborne.jar requires runtime mod IDs dimensional_sable and aeronautics; the supplied pack provides sable and aeronautics_bundled. The local Cosmonautics override must be replaced with a compatible build or its missing dependencies supplied. The framework detects Cosmonautics only if it actually loads.
 
-## Build
+## Implemented systems
 
-```bash
-gradle build
-```
+- Six-era objective registry with locked, active, optional and complete states.
+- Prerequisite validation, objective rewards, server-authoritative XP-point skips and persisted objective progress.
+- Separate personal and MineColonies civilisation progress.
+- Shared colony progression available to the owner, or to players with MineColonies PLACE_BLOCKS permission while inside the colony.
+- Approved client objective interface with progress bars, detail panel, skip action, discovery journal, daily messages/contracts and civilisation progress.
+- MineColonies 1.1.1448 bridge and MCA 7.8.8 read-only resident bridge.
+- Structure and Sable sublevel discovery journal.
+- Daily optional contracts with accept/decline and validated progress.
+- Create 6.0.10 Basin output tracking and colony industrialisation milestones.
+- Server-side item/block technology gates, including a vanilla crafting-result guard.
+- Simple Enemy commandable-unit adapter and Combined Arms platoon adapter.
+- Runtime integration diagnostics via /gocreate integrations.
 
-The distributable mod JAR is produced under `build/libs/`.
+## Commands
 
-## Initial commands
+- /gocreate integrations — report which verified integration mod IDs loaded.
+- /gocreate status — view personal era, objectives and discoveries.
+- /gocreate objectives — list personal objective states and progress.
+- /gocreate skip <objective_id> — pay the configured XP-point cost to skip an eligible objective.
+- /gocreate colony — inspect shared MineColonies civilisation milestones.
+- /gocreate character — inspect nearby MCA residents.
+- /gocreate contract, /gocreate contract accept, /gocreate contract decline — view and manage the daily optional contract.
+- /gocreate space — check Cosmonautics dimension presence if that mod loaded.
+- /gocreate military — inspect nearby Simple Enemy units and Combined Arms platoons.
+- /gocreate military order <entityId> <OrderType> — issue an order to a unit you own (or as an operator).
 
-- `/gocreate status` — view your framework progression.
-- `/gocreate objectives` — list registered objectives.
+## Build and verification
 
-## Architecture
+    gradle auditPackMetadata
+    gradle build
 
-- `progression` — eras, objective definitions and player progress.
-- `persistence` — world-level saved data.
-- `command` — initial operator/player command interface.
-- `config` — server configuration.
-- `integration` — optional mod bridges (added after API audit).
+GitHub Actions audits the pinned Sable/Aeronautics JAR metadata, builds the mod and performs a dedicated-server smoke test for mixin loading. The output JAR is in build/libs/.
 
 ## Design rules
 
-- Server owns all progression state and completion decisions.
-- Player progression and civilisation progression remain distinct.
+- The server owns all progression state and completion decisions.
+- Player and civilisation progression are distinct.
+- MineColonies, MCA, Create, Aeronautics, Sable, Simple Enemy and Combined Arms remain authoritative for their own simulation.
 - Optional integrations must not become hard dependencies.
+- Possession, loot and trade do not grant technology operation rights.
 - No progression is granted from client-reported state.
-- Objective definitions use stable identifiers for save compatibility.
+- Objective IDs are stable for save compatibility.
+- PvP, warfare and domination remain optional and do not gate core civilisation progression.

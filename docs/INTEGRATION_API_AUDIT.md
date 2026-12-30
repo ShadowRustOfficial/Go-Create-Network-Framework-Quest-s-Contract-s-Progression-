@@ -57,6 +57,7 @@ The direct bridge uses the public `ICommandableMob` contract:
 - `setOrder(OrderType)`
 - `getOwnerUUID()`
 - `getMoveToTarget()`
+- `OrderType` constants: `FOLLOW_COMMANDER`, `HOLD_POSITION`, `MOVE_TO_POSITION`, `FORM_WEDGE`, `FORM_COLUMN`, `CEASE_FIRE`, `FREE_FIRE`, `ATTACK_THAT_TARGET`.
 
 The `/gocreate military` command inspects nearby units. `/gocreate military order <entityId> <OrderType>` enforces owner UUID or operator permission before calling `setOrder`. The runtime jar is the unofficial NeoForge port; do not assume original Forge event buses.
 

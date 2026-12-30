@@ -25,6 +25,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10'
+      - name: Audit locked integration JAR metadata
+        run: gradle auditPackMetadata --no-daemon
       - name: Build mod
         run: gradle build --no-daemon
       - name: Upload build artifacts

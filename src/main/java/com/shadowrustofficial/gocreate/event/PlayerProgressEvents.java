@@ -27,6 +27,14 @@ public final class PlayerProgressEvents {
     }
 
     @SubscribeEvent
+    public static void dimensionChanged(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
+        if (ModList.get().isLoaded("rocketnautics")) {
+            com.shadowrustofficial.gocreate.integration.cosmonautics.CosmonauticsBridge.refreshProgress(player);
+        }
+    }
+
+    @SubscribeEvent
     public static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
         if (player.tickCount % 40 == 0) {
@@ -42,6 +50,9 @@ public final class PlayerProgressEvents {
             }
             if (ModList.get().isLoaded("aeronautics")) {
                 com.shadowrustofficial.gocreate.integration.aeronautics.AeronauticsBridge.refreshProgress(player);
+            }
+            if (ModList.get().isLoaded("rocketnautics")) {
+                com.shadowrustofficial.gocreate.integration.cosmonautics.CosmonauticsBridge.refreshProgress(player);
             }
         }
     }

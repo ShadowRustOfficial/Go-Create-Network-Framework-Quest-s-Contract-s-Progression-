@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.shadowrustofficial.gocreate.contracts.DailyContract;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
 import com.shadowrustofficial.gocreate.integration.combinedarms.CombinedArmsBridge;
+import com.shadowrustofficial.gocreate.integration.cosmonautics.CosmonauticsBridge;
 import com.shadowrustofficial.gocreate.integration.mca.McaBridge;
 import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
 import com.shadowrustofficial.gocreate.integration.simpleenemy.SimpleEnemyBridge;
@@ -120,6 +121,18 @@ public final class FrameworkCommands {
                         + " | Personality: " + resident.personalityId()
                         + " | Married: " + resident.married()), false);
                 }
+                return Command.SINGLE_SUCCESS;
+            }))
+            .then(Commands.literal("space").executes(context -> {
+                var player = context.getSource().getPlayerOrException();
+                if (!ModList.get().isLoaded("rocketnautics")) {
+                    context.getSource().sendFailure(Component.literal("Create: Cosmonautics is not installed."));
+                    return 0;
+                }
+                String dimension = player.serverLevel().dimension().location().toString();
+                boolean space = CosmonauticsBridge.isInterplanetaryDimension(player);
+                context.getSource().sendSuccess(() -> Component.literal("Current dimension: " + dimension
+                    + " | Interplanetary presence: " + (space ? "YES" : "NO")), false);
                 return Command.SINGLE_SUCCESS;
             }))
             .then(Commands.literal("military")

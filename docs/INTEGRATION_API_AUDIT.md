@@ -21,7 +21,7 @@ Source of truth: uploaded `Server Test 2027.zip` CurseForge manifest.
 | Sable | 1312371 | 10459668 | sable-neoforge-1.21.1-2.0.7.jar |
 | Create Big Cannons | 646668 | 8303106 | createbigcannons-5.11.7+mc.1.21.1.jar |
 
-Every integration dependency in Gradle is compile-only and pinned to the exact manifest file ID. Runtime dependencies remain optional where the bridge is optional.
+The Gradle compile-only integrations use exact CurseForge file IDs. The local Cosmonautics override is recorded separately below.
 
 ## MineColonies 1.1.1448
 
@@ -52,7 +52,7 @@ Source: https://github.com/DesJewel/minecraft-comes-alive/tree/1.21.1
 
 ## Simple Enemy 0.1.6-hotfix.1
 
-The direct bridge uses the actual public `ICommandableMob` contract:
+The direct bridge uses the public `ICommandableMob` contract:
 - `getOrder()`
 - `setOrder(OrderType)`
 - `getOwnerUUID()`
@@ -85,29 +85,37 @@ Source: https://github.com/Creators-of-Create/Create/tree/mc1.21.1-6.0.10
 
 ## Create Aeronautics 1.3.3
 
-The correct mod ID is `aeronautics`. The bridge uses the 1.3.3 public classes:
-- `BalloonMap.MAP.get(ServerLevel)`
-- `BalloonMap.getBalloons()`
-- `ServerBalloon.isValid()`, `getCenter()`
-- `PropellerBearingContraptionEntity`
+The correct mod ID is `aeronautics`. The bridge uses the exact 1.3.3 runtime class names from the Aeronautics source:
+- `dev.eriksonn.aeronautics.content.blocks.propeller.bearing.contraption.PropellerBearingContraptionEntity`
+- `dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.map.BalloonMap`
+- `ServerBalloon.isValid()` and `getCenter()`
 
-The aeronautics milestone is only checked when the player is inside a Sable sublevel and near an active balloon or propeller-bearing contraption. It does not infer flight from owning an item or merely having a vehicle nearby in another dimension.
+The optional bridge resolves these classes only at runtime. The aeronautics milestone is checked only when the player is inside a Sable sublevel and near an active propeller-bearing contraption or balloon. It does not infer flight from owning an item or merely having a vehicle nearby in another dimension.
 
 Source: https://github.com/Creators-of-Aeronautics/Simulated-Project
 
 ## Sable 2.0.7
 
-The bridge uses the actual Sable API:
-- `Sable.HELPER.getContaining(Level, BlockPos)`
-- `SubLevel.getUniqueId()`
-- `SubLevel.getName()`
+Sable's stable addon surface is Sable Companion 1.6.0:
+- `SableCompanion.INSTANCE.getContaining(Level, Position)`
+- `SubLevelAccess.getUniqueId()`
+- `SubLevelAccess.getName()`
 
-A player standing inside a Sable sublevel gets a first-time discovery keyed by the sublevel UUID. This reads identity/name only and does not change physics, transforms or ownership.
+The bridge compiles against the companion API and reads the UUID/display name of the containing sublevel. It does not modify physics, transforms or ownership.
 
-Exact source tag: https://github.com/ryanhcode/sable/tree/mc1.21.1-2.0.7-neoforge
+Exact Sable source tag: https://github.com/ryanhcode/sable/tree/mc1.21.1-2.0.7-neoforge
+Sable Companion API: https://github.com/ryanhcode/sable-companion
+
+## Create: Cosmonautics
+
+The pack contains a local override `cosmonautics-26.12.310-riftborne.jar` (mod ID `rocketnautics`). Its actual `RocketDimensions` class defines `MOON` and `DEEP_SPACE` using resource keys `rocketnautics:moon` and `rocketnautics:deep_space`. The bridge checks those exact dimension keys; entering either dimension completes the Interplanetary Civilisation milestone if its prerequisites are complete.
+
+The manifest also contains Cosmonautics: Warp Drive (project 1644245, file 8850481) and Create Cosmonautics Expansion (project 1640364, file 8582021).
+
+**Compatibility check required:** the local Cosmonautics JAR's `neoforge.mods.toml` declares a required dependency with mod ID `dimensional_sable`, while the Sable 2.0.7 source metadata declares mod ID `sable`. The CI metadata audit prints the actual Sable 2.0.7 binary metadata so this can be resolved against the exact JAR, rather than assuming the two IDs are interchangeable.
 
 ## Technology restrictions and Create output tracking
 
-The restriction framework uses server-side item/block tags. It blocks use, interaction and placement for gated technology; possession and storage are allowed. Base tags are empty until populated with registry IDs verified from the exact modpack artifacts. Craft-result prevention requires a pre-result-slot hook; `PlayerEvent.ItemCraftedEvent` is post-craft and cannot safely prevent crafting.
+The restriction framework uses server-side item/block tags. It blocks use, interaction and placement for gated technology; possession and storage are allowed. Base tags are populated only with registry IDs verified from the actual source/binary. Craft-result prevention requires a pre-result-slot hook; `PlayerEvent.ItemCraftedEvent` is post-craft and cannot safely prevent crafting.
 
 Create machine production is separate from player crafting. The current Basin hook records output-only inventory increases and attributes production to the MineColonies colony at that position where available. It is not yet a universal hook for every Create machine.

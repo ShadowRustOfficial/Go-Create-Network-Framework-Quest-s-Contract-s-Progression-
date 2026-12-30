@@ -23,13 +23,45 @@ dependencies {
     compileOnly 'curse.maven:superb-warfare-1218165:9470559'
     compileOnly 'curse.maven:tacz-1-21-1-1353462:9027337'
     compileOnly 'curse.maven:create-328085:7963363'
+    compileOnly 'curse.maven:create-aeronautics-676721:9711672'
+    compileOnly 'curse.maven:sable-1312371:10459668'
 
-    // Exact companion API version used by Sable 2.0.7; safe default implementation is included in Sable.
+    // Exact companion API version used by Sable 2.0.7.
     compileOnly 'dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0'
 
     // Create 6.0.10's public signatures expose these API types.
     compileOnly 'net.createmod.ponder:ponder-neoforge:1.0.92+mc1.21.1'
     compileOnly 'com.tterrag.registrate:Registrate:MC1.21-1.3.0+67'
+}
+
+tasks.register('auditPackMetadata') {
+    doLast {
+        configurations.compileClasspath.files.findAll {
+            it.name.toLowerCase().contains('sable') || it.name.toLowerCase().contains('aeronautics')
+        }.each { artifact ->
+            println("=== PACK API AUDIT: ${artifact.name} ===")
+            if (!artifact.isFile() || !artifact.name.endsWith('.jar')) return
+            def archive = new java.util.zip.ZipFile(artifact)
+            try {
+                def metadata = archive.getEntry('META-INF/neoforge.mods.toml')
+                if (metadata != null) {
+                    println(archive.getInputStream(metadata).getText('UTF-8'))
+                }
+                def entries = archive.entries()
+                while (entries.hasMoreElements()) {
+                    def entry = entries.nextElement()
+                    if (entry.name.endsWith('.class') &&
+                        (entry.name.contains('PropellerBearingContraptionEntity') ||
+                         entry.name.endsWith('/BalloonMap.class') ||
+                         entry.name.endsWith('/SubLevelAccess.class'))) {
+                        println("API_CLASS=" + entry.name)
+                    }
+                }
+            } finally {
+                archive.close()
+            }
+        }
+    }
 }
 
 neoForge {

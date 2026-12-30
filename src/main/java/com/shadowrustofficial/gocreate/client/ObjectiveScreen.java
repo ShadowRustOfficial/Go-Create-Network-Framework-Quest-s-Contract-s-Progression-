@@ -56,7 +56,7 @@ public final class ObjectiveScreen extends Screen {
             case "DISCOVERIES" -> renderDiscoveries(g, x, y);
             case "MESSAGES", "CONTRACTS" -> renderMessages(g, x, y);
             case "CIVILISATION" -> section(g, x, y, "CIVILISATION",
-                "MineColonies remains authoritative for colonies, citizens, buildings, jobs and research. Use /gocreate colony to inspect your owned colony.");
+                "MineColonies remains authoritative for colonies, citizens, buildings, jobs and research. Use /gocreate colony to inspect your colony; /gocreate space checks Cosmonautics moon/deep-space presence.");
             case "INDUSTRY" -> section(g, x, y, "INDUSTRY",
                 "Create basin processing output is tracked separately from player crafting and inventory transfers. Colony production is attributed by the MineColonies colony containing the machine.");
             case "TECHNOLOGY" -> section(g, x, y, "TECHNOLOGY",

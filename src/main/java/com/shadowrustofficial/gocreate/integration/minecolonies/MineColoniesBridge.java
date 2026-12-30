@@ -3,13 +3,15 @@ package com.shadowrustofficial.gocreate.integration.minecolonies;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
+import com.shadowrustofficial.gocreate.network.ProgressSyncService;
 import com.shadowrustofficial.gocreate.persistence.CivilisationProgress;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
+import com.shadowrustofficial.gocreate.progression.ObjectiveDefinition;
+import com.shadowrustofficial.gocreate.progression.ObjectiveRegistry;
 import com.shadowrustofficial.gocreate.progression.ObjectiveService;
-import com.shadowrustofficial.gocreate.network.ProgressSyncService;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import java.util.Optional;
 
 /** Read-only adapter against MineColonies 1.1.1448's 1.21.1 public API. */
@@ -31,7 +33,7 @@ public final class MineColoniesBridge {
         return colony != null && colony.isCoordInColony(level, pos);
     }
 
-    /** Updates shared colony progression and, for the owner, personal settlement progression. */
+    /** Updates shared colony milestones and mirrors shared industrial progress to the colony owner. */
     public static boolean refreshProgress(ServerPlayer player) {
         Optional<ColonySnapshot> owned = findOwnedColony(player);
         Optional<ColonySnapshot> colony = owned.or(() -> findColonyAt(player.serverLevel(), player.blockPosition()));
@@ -56,10 +58,37 @@ public final class MineColoniesBridge {
         }
 
         boolean personalCompleted = false;
-        if (owned.isPresent() && personal.isComplete("gocreate.t0.explore_surroundings")) {
-            personalCompleted = ObjectiveService.completeWithReward(data, player,
-                "gocreate.t1.establish_settlement").completed();
+        boolean personalProgressChanged = false;
+        if (owned.isPresent()) {
+            if (personal.isComplete("gocreate.t0.explore_surroundings")) {
+                personalCompleted |= ObjectiveService.completeWithReward(data, player,
+                    "gocreate.t1.establish_settlement").completed();
+            }
+
+            ObjectiveDefinition industry = ObjectiveRegistry.get("gocreate.t2.begin_industry").orElseThrow();
+            ObjectiveDefinition advanced = ObjectiveRegistry.get("gocreate.t3.advanced_industry").orElseThrow();
+
+            if (!personal.isComplete(industry.id())
+                && personal.objectiveProgress(industry.id()) != civilisation.objectiveProgress(industry.id())) {
+                personal.setObjectiveProgress(industry.id(),
+                    civilisation.objectiveProgress(industry.id()), industry.targetCount());
+                personalProgressChanged = true;
+            }
+            if (!personal.isComplete(advanced.id())
+                && personal.objectiveProgress(advanced.id()) != civilisation.objectiveProgress(advanced.id())) {
+                personal.setObjectiveProgress(advanced.id(),
+                    civilisation.objectiveProgress(advanced.id()), advanced.targetCount());
+                personalProgressChanged = true;
+            }
+
+            if (civilisation.isComplete(industry.id()) && personal.isComplete("gocreate.t1.establish_settlement")) {
+                personalCompleted |= ObjectiveService.completeWithReward(data, player, industry.id()).completed();
+            }
+            if (civilisation.isComplete(advanced.id()) && personal.isComplete(industry.id())) {
+                personalCompleted |= ObjectiveService.completeWithReward(data, player, advanced.id()).completed();
+            }
         }
+
         if (personalProgressChanged) data.markDirtyData();
         // This method is called on a throttled server tick; sync the shared colony snapshot for members and owners.
         ProgressSyncService.sync(player);

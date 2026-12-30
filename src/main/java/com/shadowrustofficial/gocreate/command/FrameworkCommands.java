@@ -49,7 +49,9 @@ public final class FrameworkCommands {
                     context.getSource().sendSuccess(() -> Component.literal(
                         "[" + state + "] Tier " + objective.era().tier() + " " + objective.title()
                         + " — " + objective.id() + " | Progress " + current + "/" + objective.targetCount()
-                        + (objective.skippable() ? " | Skip: " + objective.skipExperiencePoints() + " XP" : "")), false);
+                        + (objective.skippable() ? " | Skip: " + objective.skipExperiencePoints() + " XP (~"
+                            + XpLevelMath.formatLevelLoss(player.totalExperience, objective.skipExperiencePoints())
+                            + " levels)" : "")), false);
                 }
                 return Command.SINGLE_SUCCESS;
             }))

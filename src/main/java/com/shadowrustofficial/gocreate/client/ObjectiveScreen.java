@@ -109,7 +109,9 @@ public final class ObjectiveScreen extends Screen {
                 int stateColor = complete ? 0xFF8EC69A : !unlocked ? 0xFF9299A3 : 0xFFD8B77C;
                 g.drawString(font, state, left + 10, rowY + 24, stateColor, false);
                 if (objective.skippable()) {
-                    String skip = "SKIP  " + objective.skipExperiencePoints() + " XP";
+                    int totalXp = Minecraft.getInstance().player == null ? 0 : Minecraft.getInstance().player.totalExperience;
+                    String skip = "SKIP  " + objective.skipExperiencePoints() + " XP (~"
+                        + XpLevelMath.formatLevelLoss(totalXp, objective.skipExperiencePoints()) + " lv)";
                     g.drawString(font, skip, listRight - font.width(skip) - 9, rowY + 24, 0xFFD8B77C, false);
                 }
                 int current = complete ? objective.targetCount()
@@ -141,8 +143,10 @@ public final class ObjectiveScreen extends Screen {
                 detailLeft + 14, y + 288, 0xFFB6CDAF, false);
             boolean unlocked = selected.prerequisites().stream().allMatch(ClientProgressCache::complete);
             if (selected.skippable() && unlocked && !complete) {
-                g.fill(detailLeft + 14, y + 302, detailLeft + 174, y + 326, 0xFF59634E);
-                g.drawString(font, "SKIP FOR " + selected.skipExperiencePoints() + " XP",
+                int totalXp = Minecraft.getInstance().player == null ? 0 : Minecraft.getInstance().player.totalExperience;
+                g.fill(detailLeft + 14, y + 302, detailLeft + 280, y + 326, 0xFF59634E);
+                g.drawString(font, "SKIP FOR " + selected.skipExperiencePoints() + " XP (~"
+                    + XpLevelMath.formatLevelLoss(totalXp, selected.skipExperiencePoints()) + " lv)",
                     detailLeft + 23, y + 310, 0xFFFFFFFF, false);
             } else {
                 g.drawString(font, selected.skippable() ? "SKIP LOCKED  •  " + selected.skipExperiencePoints() + " XP" : "NOT SKIPPABLE",
@@ -285,7 +289,7 @@ public final class ObjectiveScreen extends Screen {
         if (selected != null && selected.skippable() && !ClientProgressCache.complete(selected.id())
             && selected.prerequisites().stream().allMatch(ClientProgressCache::complete)) {
             int detailLeft = panelX + 454;
-            if (mouseX >= detailLeft + 14 && mouseX <= detailLeft + 174
+            if (mouseX >= detailLeft + 14 && mouseX <= detailLeft + 280
                 && mouseY >= panelY + 302 && mouseY <= panelY + 326) {
                 issueCommand("gocreate skip " + selected.id());
                 return true;

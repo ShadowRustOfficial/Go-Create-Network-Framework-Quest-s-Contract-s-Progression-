@@ -14,9 +14,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Stops gated results being taken from the vanilla 2x2 and 3x3 crafting result slots. */
-@Mixin(value = AbstractContainerMenu.class, remap = false)
+@Mixin(AbstractContainerMenu.class)
 public abstract class AbstractContainerMenuMixin {
-    @Inject(method = "clicked", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "clicked", at = @At("HEAD"), cancellable = true)
     private void gocreate$restrictCraftingResult(int slotId, int button, ClickType clickType,
                                                   Player player, CallbackInfo callback) {
         if (slotId != 0 || !(((Object) this) instanceof CraftingMenu)) return;

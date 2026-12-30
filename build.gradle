@@ -69,6 +69,17 @@ tasks.register('auditPackMetadata') {
     }
 }
 
+mixin {
+    add sourceSets.main, 'gocreate_civilisation.refmap.json'
+    config 'gocreate_civilisation.mixins.json'
+}
+
+jar {
+    manifest.attributes([
+        "MixinConfigs": "gocreate_civilisation.mixins.json"
+    ])
+}
+
 neoForge {
     version = project.neo_version
     runs {

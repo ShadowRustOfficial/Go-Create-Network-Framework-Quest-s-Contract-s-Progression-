@@ -3,6 +3,7 @@
   "minVersion": "0.8.5",
   "package": "com.shadowrustofficial.gocreate.mixin",
   "compatibilityLevel": "JAVA_21",
+  "refmap": "gocreate_civilisation.refmap.json",
   "mixins": [
     "AbstractContainerMenuMixin"
   ],

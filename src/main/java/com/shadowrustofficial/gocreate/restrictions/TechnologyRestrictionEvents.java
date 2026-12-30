@@ -35,7 +35,7 @@ public final class TechnologyRestrictionEvents {
     @SubscribeEvent
     public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.getLevel().isClientSide()) return;
-        TechnologyGateRegistry.deniedObjective(player, event.getPlacedBlock().getState())
+        TechnologyGateRegistry.deniedObjective(player, event.getPlacedBlock())
             .ifPresent(id -> deny(event, player, id));
     }
 

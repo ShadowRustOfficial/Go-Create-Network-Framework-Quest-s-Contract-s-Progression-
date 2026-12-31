@@ -1,6 +1,5 @@
 package com.shadowrustofficial.gocreate.integration;
 
-import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import com.shadowrustofficial.gocreate.progression.ObjectiveRegistry;
 import com.shadowrustofficial.gocreate.progression.QuestContentRegistry;
 import net.neoforged.fml.ModList;
@@ -25,9 +24,7 @@ public final class ModpackChapterStatus {
                 .collect(Collectors.toCollection(TreeSet::new));
             boolean anyAvailable = entry.getValue().stream().anyMatch(ModpackChapterStatus::isQuestEnabled);
             boolean anyDisabled = entry.getValue().stream().anyMatch(item ->
-                (item.getValue().totalWar() && !FrameworkConfig.ENABLE_TOTAL_WAR.get())
-                    || (QuestContentRegistry.requiresMilitaryIntegration(item.getKey())
-                        && !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()));
+                QuestContentRegistry.available(item.getValue()) && !QuestContentRegistry.enabled(item.getKey()));
             String state = anyAvailable
                 ? (!missing.isEmpty() || anyDisabled ? "PARTIAL" : "AVAILABLE")
                 : anyDisabled ? "DISABLED" : "UNAVAILABLE";
@@ -37,11 +34,7 @@ public final class ModpackChapterStatus {
     }
 
     private static boolean isQuestEnabled(Map.Entry<String, QuestContentRegistry.Details> entry) {
-        QuestContentRegistry.Details details = entry.getValue();
-        return QuestContentRegistry.available(details)
-            && (!details.totalWar() || FrameworkConfig.ENABLE_TOTAL_WAR.get())
-            && (!QuestContentRegistry.requiresMilitaryIntegration(entry.getKey())
-                || FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get());
+        return QuestContentRegistry.enabled(entry.getKey());
     }
 
     public static boolean isAvailable(String chapterName) {

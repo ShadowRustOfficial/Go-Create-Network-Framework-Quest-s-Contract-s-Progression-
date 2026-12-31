@@ -15,7 +15,7 @@ import java.util.List;
 public final class ObjectiveScreen extends Screen {
     private static final int PANEL_WIDTH = 780, PANEL_HEIGHT = 400, ROW_HEIGHT = 47;
     private String tab = "PROFILE";
-    private boolean optionalObjectives;
+    private boolean optionalObjectives = true;
     private int scroll;
     private int detailScroll;
     private ObjectiveDefinition selected;

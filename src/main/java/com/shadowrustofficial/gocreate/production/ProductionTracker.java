@@ -48,9 +48,10 @@ public final class ProductionTracker {
 
         // Personal quest credit is granted only to players with access to the colony
         // containing the machine; items moved into a Basin are never counted as output.
+        final int trackedColonyId = colonyId;
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
             MineColoniesBridge.findAccessibleColony(player)
-                .filter(colony -> colony.colonyId() == colonyId)
+                .filter(colony -> colony.colonyId() == trackedColonyId)
                 .ifPresent(colony -> QuestProgressEvents.recordMachineOutput(player, amount));
         }
     }

@@ -11,6 +11,7 @@ public final class IntegrationStatus {
         return "MineColonies=" + loaded("minecolonies")
             + ", MCA=" + loaded("mca")
             + ", Create=" + loaded("create")
+            + ", Create Big Cannons=" + loaded("createbigcannons")
             + ", Aeronautics bundle=" + loaded("aeronautics_bundled")
             + ", Sable=" + loaded("sable")
             + ", Sable Companion=" + loaded("sablecompanion")

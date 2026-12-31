@@ -45,11 +45,7 @@ public final class FrameworkCommands {
                 var player = context.getSource().getPlayerOrException();
                 var progress = GoCreateWorldData.get(player.server).getOrCreate(player.getUUID());
                 for (var objective : ObjectiveRegistry.all()) {
-                    if (!QuestContentRegistry.available(objective.id())) continue;
-                    var details = QuestContentRegistry.details(objective.id()).orElse(null);
-                    if (details != null && details.totalWar() && !FrameworkConfig.ENABLE_TOTAL_WAR.get()) continue;
-                    if (QuestContentRegistry.requiresMilitaryIntegration(objective.id())
-                        && !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()) continue;
+                    if (!QuestContentRegistry.enabled(objective.id())) continue;
                     var state = ObjectiveService.state(progress, objective);
                     int current = progress.isComplete(objective.id()) ? objective.targetCount()
                         : Math.min(objective.targetCount(), progress.objectiveProgress(objective.id()));
@@ -245,18 +241,9 @@ public final class FrameworkCommands {
                                 context.getSource().sendFailure(Component.literal("Core progression is disabled by the server."));
                                 return 0;
                             }
-                            if (!QuestContentRegistry.available(id)) {
-                                context.getSource().sendFailure(Component.literal("This quest is unavailable because a required mod is not loaded."));
-                                return 0;
-                            }
-                            var details = QuestContentRegistry.details(id).orElseThrow();
-                            if (details.totalWar() && !FrameworkConfig.ENABLE_TOTAL_WAR.get()) {
-                                context.getSource().sendFailure(Component.literal("The optional Total War module is disabled."));
-                                return 0;
-                            }
-                            if (QuestContentRegistry.requiresMilitaryIntegration(id)
-                                && !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()) {
-                                context.getSource().sendFailure(Component.literal("The optional military API integration is disabled."));
+                            if (!QuestContentRegistry.enabled(id)) {
+                                context.getSource().sendFailure(Component.literal(
+                                    "This quest is unavailable because a required mod or server module is not enabled."));
                                 return 0;
                             }
                             var data = GoCreateWorldData.get(target.server);

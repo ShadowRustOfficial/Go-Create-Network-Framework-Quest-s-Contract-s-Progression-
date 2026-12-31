@@ -33,6 +33,11 @@ public final class QuestProgressEvents {
     private QuestProgressEvents() {}
 
     @SubscribeEvent
+    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        LAST_SYNC_TICK.remove(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
     public static void crafted(PlayerEvent.ItemCraftedEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
         ItemStack stack = event.getCrafting();

@@ -25,7 +25,7 @@ public final class ProgressSyncCache {
         completed = Set.copyOf(payload.completed());
         discoveries = Set.copyOf(payload.discoveries());
         objectiveProgress = decodeProgress(payload.objectiveProgress());
-        availableQuests = Set.copyOf(payload.availableQuests());
+        availableQuests = Set.copyOf(payload.clientState().availableQuests());
         serverAvailabilityReceived = true;
 
         ProgressSyncPayload.CivilisationData civilisation = payload.civilisation();

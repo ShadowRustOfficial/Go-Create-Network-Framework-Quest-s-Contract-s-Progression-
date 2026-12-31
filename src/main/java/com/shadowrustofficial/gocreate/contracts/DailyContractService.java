@@ -1,5 +1,6 @@
 package com.shadowrustofficial.gocreate.contracts;
-import com.shadowrustofficial.gocreate.config.FrameworkConfig;import com.shadowrustofficial.gocreate.network.ProgressSyncService;import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;import com.shadowrustofficial.gocreate.persistence.PlayerProgress;import net.minecraft.core.registries.BuiltInRegistries;import net.minecraft.network.chat.Component;import net.minecraft.resources.ResourceLocation;import net.minecraft.server.level.ServerPlayer;import net.minecraft.world.entity.player.Inventory;import net.minecraft.world.item.Item;import net.minecraft.world.item.ItemStack;import net.minecraft.world.item.Items;import net.neoforged.fml.ModList;import java.util.List;import java.util.Random;
+import com.shadowrustofficial.gocreate.config.FrameworkConfig;import com.shadowrustofficial.gocreate.network.ProgressSyncService;import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;import com.shadowrustofficial.gocreate.persistence.PlayerProgress;
+import com.shadowrustofficial.gocreate.progression.ObjectiveRegistry;import net.minecraft.core.registries.BuiltInRegistries;import net.minecraft.network.chat.Component;import net.minecraft.resources.ResourceLocation;import net.minecraft.server.level.ServerPlayer;import net.minecraft.world.entity.player.Inventory;import net.minecraft.world.item.Item;import net.minecraft.world.item.ItemStack;import net.minecraft.world.item.Items;import net.neoforged.fml.ModList;import java.util.List;import java.util.Random;
 public final class DailyContractService {
  private static final List<DailyContract> CONTRACTS=List.of(
   new DailyContract("merchant_supply","Travelling Merchant","A Reliable Customer","Deliver 8 gold ingots to settle an outstanding trade.","delivery",8,80,"minecraft:gold_ingot"),
@@ -14,18 +15,18 @@ public final class DailyContractService {
  );
  private DailyContractService(){}
  public static DailyContract get(String id){return CONTRACTS.stream().filter(c->c.id().equals(id)).findFirst().orElse(null);}
- private static List<DailyContract> availableContracts(ServerPlayer player){return CONTRACTS.stream().filter(c->switch(c.objectiveType()){
+ private static List<DailyContract> availableContracts(PlayerProgress progress){return CONTRACTS.stream().filter(c->switch(c.objectiveType()){
   case "discovery"->FrameworkConfig.ENABLE_DISCOVERY.get();
   case "colony"->FrameworkConfig.ENABLE_CORE_PROGRESSION.get()&&ModList.get().isLoaded("minecolonies");
   case "production"->FrameworkConfig.ENABLE_MANUFACTURING.get()&&ModList.get().isLoaded("create");
   case "military"->FrameworkConfig.ENABLE_TOTAL_WAR.get()&&FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()&&ModList.get().isLoaded("simpleenemymod");
-  case "research"->FrameworkConfig.ENABLE_CORE_PROGRESSION.get();
+  case "research"->FrameworkConfig.ENABLE_CORE_PROGRESSION.get() && ObjectiveRegistry.all().stream().anyMatch(o -> !progress.isComplete(o.id()) && o.prerequisites().stream().allMatch(progress::isComplete));
   default->true;
  }).toList();}
  public static DailyContract issueIfDue(ServerPlayer player){
   if(player==null||!FrameworkConfig.ENABLE_DAILY_CONTRACTS.get())return null;
   GoCreateWorldData data=GoCreateWorldData.get(player.server);PlayerProgress p=data.getOrCreate(player.getUUID());long day=player.server.overworld().getDayTime()/24000L;
-  if(!p.hasContractFor(day)){List<DailyContract> available=availableContracts(player);if(available.isEmpty())return null;long seed=player.getUUID().getMostSignificantBits()^player.getUUID().getLeastSignificantBits()^(day*0x9E3779B97F4A7C15L);DailyContract c=available.get(new Random(seed).nextInt(available.size()));p.issueContract(day,c.id());data.markDirtyData();player.sendSystemMessage(Component.literal("A message has arrived from "+c.persona()+": "+c.title()+". Use /gocreate contract accept to take the contract."));ProgressSyncService.sync(player);}
+  if(!p.hasContractFor(day)){List<DailyContract> available=availableContracts(p);if(available.isEmpty())return null;long seed=player.getUUID().getMostSignificantBits()^player.getUUID().getLeastSignificantBits()^(day*0x9E3779B97F4A7C15L);DailyContract c=available.get(new Random(seed).nextInt(available.size()));p.issueContract(day,c.id());data.markDirtyData();player.sendSystemMessage(Component.literal("A message has arrived from "+c.persona()+": "+c.title()+". Use /gocreate contract accept to take the contract."));ProgressSyncService.sync(player);}
   return get(p.activeContract());
  }
  public static boolean accept(ServerPlayer player){if(player==null||!FrameworkConfig.ENABLE_DAILY_CONTRACTS.get())return false;GoCreateWorldData d=GoCreateWorldData.get(player.server);PlayerProgress p=d.getOrCreate(player.getUUID());DailyContract c=get(p.activeContract());if(c==null||!p.acceptContract())return false;d.markDirtyData();player.sendSystemMessage(Component.literal("Contract accepted: "+c.title()));ProgressSyncService.sync(player);return true;}

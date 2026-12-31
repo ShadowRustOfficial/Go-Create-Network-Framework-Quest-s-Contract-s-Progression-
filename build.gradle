@@ -155,3 +155,36 @@ tasks.named('processResources', ProcessResources).configure {
     inputs.properties replaceProperties
     filesMatching(['META-INF/neoforge.mods.toml']) { expand replaceProperties }
 }
+
+
+tasks.register('verifyPackagedTechnologyTags') {
+    dependsOn tasks.named('jar')
+    doLast {
+        def archive = tasks.named('jar').get().archiveFile.get().asFile
+        def requiredEntries = [
+            'data/gocreate_civilisation/tags/item/restricted/tier_1.json',
+            'data/gocreate_civilisation/tags/item/restricted/tier_2.json',
+            'data/gocreate_civilisation/tags/item/restricted/tier_3.json',
+            'data/gocreate_civilisation/tags/item/restricted/tier_4.json',
+            'data/gocreate_civilisation/tags/item/restricted/tier_5.json',
+            'data/gocreate_civilisation/tags/block/restricted/tier_1.json',
+            'data/gocreate_civilisation/tags/block/restricted/tier_2.json',
+            'data/gocreate_civilisation/tags/block/restricted/tier_3.json',
+            'data/gocreate_civilisation/tags/block/restricted/tier_4.json',
+            'data/gocreate_civilisation/tags/block/restricted/tier_5.json'
+        ]
+        def missing = []
+        new java.util.zip.ZipFile(archive).withCloseable { zip ->
+            requiredEntries.each { entry ->
+                if (zip.getEntry(entry) == null) missing << entry
+            }
+        }
+        if (!missing.isEmpty()) {
+            throw new GradleException("Technology tag resources missing from mod JAR: " + missing.join(", "))
+        }
+        println "Verified all " + requiredEntries.size() + " technology tag resources are packaged in " + archive.name
+    }
+}
+tasks.named('check') {
+    dependsOn tasks.named('verifyPackagedTechnologyTags')
+}

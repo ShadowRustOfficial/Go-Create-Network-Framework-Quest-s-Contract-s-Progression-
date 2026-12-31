@@ -240,6 +240,10 @@ public final class FrameworkCommands {
                                 context.getSource().sendFailure(Component.literal("That is not a staff-verifiable quest."));
                                 return 0;
                             }
+                            if (!FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) {
+                                context.getSource().sendFailure(Component.literal("Core progression is disabled by the server."));
+                                return 0;
+                            }
                             if (!QuestContentRegistry.available(id)) {
                                 context.getSource().sendFailure(Component.literal("This quest is unavailable because a required mod is not loaded."));
                                 return 0;

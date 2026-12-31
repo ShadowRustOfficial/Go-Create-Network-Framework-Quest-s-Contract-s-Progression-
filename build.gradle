@@ -91,6 +91,7 @@ tasks.register('auditPackMetadata') {
                             def javaBin = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
                             [
                                 'dev.eriksonn.aeronautics.content.blocks.propeller.bearing.contraption.PropellerBearingContraptionEntity',
+                                'dev.eriksonn.aeronautics.content.blocks.propeller.bearing.propeller_bearing.PropellerBearingBlockEntity',
                                 'dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.map.BalloonMap',
                                 'dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.ServerBalloon'
                             ].each { className ->

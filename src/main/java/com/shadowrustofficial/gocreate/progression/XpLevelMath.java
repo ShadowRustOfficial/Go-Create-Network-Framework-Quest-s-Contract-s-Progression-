@@ -1,6 +1,6 @@
 package com.shadowrustofficial.gocreate.progression;
 
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import java.util.Locale;
 
 /** Minecraft's nonlinear XP curve, including the player's current progress within their level. */
@@ -22,7 +22,7 @@ public final class XpLevelMath {
     }
 
     /** Current spendable XP points; unlike the cached totalExperience field this follows the live XP bar. */
-    public static int currentTotalXp(ServerPlayer player) {
+    public static int currentTotalXp(Player player) {
         if (player == null) return 0;
         long levelStart = totalXpForLevel(player.experienceLevel);
         long withinLevel = (long) Math.floor(

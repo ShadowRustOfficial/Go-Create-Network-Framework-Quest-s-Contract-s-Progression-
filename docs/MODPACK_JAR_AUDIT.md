@@ -14,7 +14,7 @@ The six uploaded archives were opened and their JAR entries inspected directly.
 | Mods 6.zip | 19 |
 | **Total** | **250** |
 
-Correction: the archive-level scan found 250 JAR entries across the six ZIP files. The first pass found 246 outer mod metadata entries. The recursive nested-JAR inspection identified 293 distinct mod IDs in metadata across the supplied files. The six ZIPs are the authoritative uploaded set for this audit.
+Correction: the archive-level scan found 250 JAR entries across the six ZIP files. The first pass found 246 outer mod metadata entries. A fresh recursive scan parsed all 250 outer JARs plus 135 nested Jar-in-Jar archives (385 JARs total) and identified 300 distinct mod IDs in metadata. The six ZIPs are the authoritative uploaded set for this audit.
 
 Target environment remains Minecraft 1.21.1, NeoForge 21.1.269 and Java 21, as established by the prior Server Test 2027 manifest and integration lock.
 
@@ -31,6 +31,8 @@ The recursive NeoForge metadata audit inspected the outer JARs and nested Jar-in
 | Tempad | kotlinforforge | Tempad cannot load |
 
 Please supply compatible JARs for Farmer's Delight, Superb Warfare and Kotlin for Forge before treating those features as available. The earlier manifest-based lock identified Superb Warfare 0.8.9.2, but that JAR is not present in the six newly uploaded archives.
+
+The 93-quest catalogue declares 88 distinct required mod IDs. A comparison against the recursively parsed metadata found 85 present and exactly three missing: `farmersdelight`, `superbwarfare` and `kotlinforforge`. No other quest dependency IDs were absent from the uploaded archives.
 
 ## Nested dependencies verified as present
 

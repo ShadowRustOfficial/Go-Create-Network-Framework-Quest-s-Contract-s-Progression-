@@ -36,7 +36,7 @@ jobs:
           timeout --kill-after=10s 120s gradle runServer --no-daemon > server-smoke.log 2>&1
           status=$?
           cat server-smoke.log
-          if grep -E "Mixin apply failed|Critical injection failure|InvalidInjectionException|MixinTransformerError" server-smoke.log; then
+          if grep -E "Mixin apply failed|Critical injection failure|InvalidInjectionException|MixinTransformerError|Couldn't load tag gocreate_civilisation:restricted" server-smoke.log; then
             exit 1
           fi
           if ! grep -E "Done \(" server-smoke.log; then

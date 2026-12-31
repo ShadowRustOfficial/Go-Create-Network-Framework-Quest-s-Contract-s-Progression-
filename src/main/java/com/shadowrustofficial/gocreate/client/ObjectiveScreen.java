@@ -17,6 +17,7 @@ public final class ObjectiveScreen extends Screen {
     private String tab = "PROFILE";
     private boolean optionalObjectives;
     private int scroll;
+    private int detailScroll;
     private ObjectiveDefinition selected;
 
     public ObjectiveScreen() { super(Component.literal("Go Create Civilisation")); }
@@ -40,7 +41,7 @@ public final class ObjectiveScreen extends Screen {
 
     private void addNav(int x, int y, int w, String name) {
         addRenderableWidget(Button.builder(Component.literal(name), b -> {
-            tab = name; selected = null; scroll = 0;
+            tab = name; selected = null; scroll = 0; detailScroll = 0;
         }).bounds(x, y, w, 20).build());
     }
 
@@ -168,19 +169,19 @@ public final class ObjectiveScreen extends Screen {
                 g.drawString(font, details.chapter(), detailLeft + 14, y + 160, 0xFFD8B77C, false);
                 g.drawWordWrap(font, Component.literal(selected.description()), detailLeft + 14, y + 176, 266, 0xFFD1D4D8);
                 g.drawString(font, "QUEST STEPS", detailLeft + 14, y + 214, 0xFFD8B77C, false);
-                int stepY = y + 229;
+                g.enableScissor(detailLeft + 10, y + 225, x + PANEL_WIDTH - 24, y + 301);
+                int stepY = y + 229 - detailScroll;
                 int stepNumber = 1;
                 for (String step : details.steps()) {
-                    if (stepY > y + 298) break;
                     var lines = font.split(Component.literal(stepNumber + ". " + step), 266);
                     for (var line : lines) {
-                        if (stepY > y + 300) break;
                         g.drawString(font, line, detailLeft + 14, stepY, 0xFFD1D4D8, false);
                         stepY += 10;
                     }
                     stepNumber++;
                     stepY += 2;
                 }
+                g.disableScissor();
                 String method = details.staffVerification() ? "COMPLETION: STAFF VERIFIED" : "COMPLETION: SERVER TRACKED";
                 g.drawString(font, method, detailLeft + 14, y + 307, 0xFF9299A3, false);
                 g.drawString(font, "REWARD  •  " + selected.reward().experiencePoints() + " XP",
@@ -377,7 +378,7 @@ public final class ObjectiveScreen extends Screen {
             String chapter = chapterLabel(objective);
             if (!chapter.equals(lastChapter)) { lastChapter = chapter; rowY += 19; }
             if (mouseX >= x && mouseX <= x + 414 && mouseY >= rowY && mouseY <= rowY + 41) {
-                selected = objective; return true;
+                selected = objective; detailScroll = 0; return true;
             }
             rowY += ROW_HEIGHT;
         }
@@ -392,6 +393,20 @@ public final class ObjectiveScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         if ("OBJECTIVES".equals(tab)) {
+            int panelX = (width - PANEL_WIDTH) / 2, panelY = (height - PANEL_HEIGHT) / 2;
+            int detailLeft = panelX + 454;
+            var details = selected == null ? null : QuestContentRegistry.details(selected.id()).orElse(null);
+            if (details != null && mouseX >= detailLeft && mouseX <= panelX + PANEL_WIDTH - 24
+                && mouseY >= panelY + 225 && mouseY <= panelY + 301) {
+                int contentHeight = 0;
+                int index = 1;
+                for (String step : details.steps()) {
+                    contentHeight += font.split(Component.literal(index++ + ". " + step), 266).size() * 10 + 2;
+                }
+                int maxDetailScroll = Math.max(0, contentHeight - 76);
+                detailScroll = Math.max(0, Math.min(maxDetailScroll, detailScroll - (int) (deltaY * 16)));
+                return true;
+            }
             int contentHeight = 0;
             String previousChapter = "";
             for (ObjectiveDefinition objective : visibleObjectives()) {

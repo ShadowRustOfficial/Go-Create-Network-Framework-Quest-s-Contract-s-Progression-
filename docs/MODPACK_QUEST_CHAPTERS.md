@@ -395,7 +395,7 @@ Server-side automatic validators currently cover:
 - Structure discoveries, matched against the actual structure namespace.
 - Hostile kills from the UndeadNights namespace.
 - Simple Enemy orders, with owner verification.
-- Mod-specific crafting and interaction events where the action is reliably observable.
+- Event hooks for modded crafting, block placement and interactions are available for future narrowly targeted validators; current complex tasks do not auto-complete from a single generic item or block interaction.
 
 Complex builds and mod features without a stable, verified server API use staff verification instead of a weak false-positive trigger. An authorised staff member completes these with:
 

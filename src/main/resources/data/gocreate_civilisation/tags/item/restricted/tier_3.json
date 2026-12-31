@@ -1,12 +1,12 @@
 {
   "replace": false,
   "values": [
-    "create:precision_mechanism",
-    "create:incomplete_precision_mechanism",
-    "create:mechanical_arm",
-    "create:mechanical_crafter",
-    "create:sequenced_gearshift",
-    "create:rotation_speed_controller",
-    "create:gantry_carriage"
+    {"id": "create:precision_mechanism", "required": false},
+    {"id": "create:incomplete_precision_mechanism", "required": false},
+    {"id": "create:mechanical_arm", "required": false},
+    {"id": "create:mechanical_crafter", "required": false},
+    {"id": "create:sequenced_gearshift", "required": false},
+    {"id": "create:rotation_speed_controller", "required": false},
+    {"id": "create:gantry_carriage", "required": false}
   ]
 }

@@ -8,6 +8,8 @@ public final class ProgressSyncCache {
     private static int tier;
     private static Set<String> completed = Set.of(), discoveries = Set.of();
     private static Map<String, Integer> objectiveProgress = Map.of();
+    private static Set<String> availableQuests = Set.of();
+    private static boolean serverAvailabilityReceived;
     private static int civilisationId = -1, civilisationTier;
     private static Set<String> civilisationCompleted = Set.of();
     private static Map<String, Integer> civilisationProgress = Map.of();
@@ -23,6 +25,8 @@ public final class ProgressSyncCache {
         completed = Set.copyOf(payload.completed());
         discoveries = Set.copyOf(payload.discoveries());
         objectiveProgress = decodeProgress(payload.objectiveProgress());
+        availableQuests = Set.copyOf(payload.availableQuests());
+        serverAvailabilityReceived = true;
 
         ProgressSyncPayload.CivilisationData civilisation = payload.civilisation();
         civilisationId = civilisation.colonyId();
@@ -60,6 +64,8 @@ public final class ProgressSyncCache {
     public static Set<String> discoveries() { return discoveries; }
     public static int discoveryCount() { return discoveries.size(); }
     public static int objectiveProgress(String id) { return objectiveProgress.getOrDefault(id, 0); }
+    public static boolean questAvailable(String id) { return !serverAvailabilityReceived || availableQuests.contains(id); }
+    public static boolean hasServerAvailability() { return serverAvailabilityReceived; }
     public static int civilisationId() { return civilisationId; }
     public static int civilisationTier() { return civilisationTier; }
     public static Set<String> civilisationCompleted() { return civilisationCompleted; }

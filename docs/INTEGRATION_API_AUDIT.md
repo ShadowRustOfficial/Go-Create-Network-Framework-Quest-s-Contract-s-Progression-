@@ -152,3 +152,19 @@ The pack pins JEI file ID 9882346, runtime mod ID `jei`. The optional plugin use
 
 The `Go Create Objectives` JEI category lists the same objective definitions and client-synced state as the dedicated objective screen. When JEI is absent, the client adds a small `GC` button to the vanilla inventory screen instead.
 Source: https://github.com/mezz/JustEnoughItems/tree/1.21.1
+
+
+## Daily contacts and validated contract sources
+
+Nine reusable contact templates are registered:
+- Travelling Merchant — deliver 8 `minecraft:gold_ingot` (inventory is checked and items are consumed).
+- Prospector — discover one new structure.
+- Colony Representative — establish a MineColonies settlement.
+- Industrial Contractor — manufacture 32 items; production events, not inventory movement, advance this contract.
+- Expedition Leader — discover two new structures.
+- Bounty Broker — defeat three hostile entities implementing Minecraft's `Enemy` marker; this does not count player kills.
+- Salvage Dealer — deliver 24 `minecraft:iron_nugget`.
+- Military Contact — issue a valid order to a Simple Enemy unit owned by the player; progress is recorded only after the actual `ICommandableMob.setOrder(OrderType)` call succeeds.
+- Researcher — complete an available civilisation objective.
+
+The contract pool filters out tasks whose backing module is disabled or absent. Contracts are issued once per in-game server day, persist per player, and may be accepted or declined. Declining does not change core progression. A player-target bounty/revenge system is intentionally not part of this patch; it requires a separate claim/protection/PvP validation layer before it can be safely offered.

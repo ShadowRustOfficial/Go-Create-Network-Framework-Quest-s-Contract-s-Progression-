@@ -37,7 +37,7 @@ The pack also contains MCA x MineColonies Integration 1.0.9 Hotfix. Its own comp
 - JEI objective category when JEI 19.76.1.484 is installed; otherwise a small Go Create button is added to the player inventory screen.
 - MineColonies 1.1.1448 bridge and MCA 7.8.8 read-only resident bridge.
 - Structure and Sable sublevel discovery journal.
-- Daily optional contracts with accept/decline and validated progress.
+- Nine daily contact personas: Travelling Merchant, Prospector, Colony Representative, Industrial Contractor, Expedition Leader, Bounty Broker, Salvage Dealer, Military Contact and Researcher. Delivery contracts validate and consume inventory items; combat contracts count hostile mobs; military contracts require a successful order to a player-owned Simple Enemy unit. Player-target bounties are not enabled in this patch.
 - Create 6.0.10 Basin output tracking and colony industrialisation milestones.
 - Server-side item/block technology gates, including a vanilla crafting-result guard.
 - Simple Enemy commandable-unit adapter and Combined Arms platoon adapter.
@@ -51,7 +51,7 @@ The pack also contains MCA x MineColonies Integration 1.0.9 Hotfix. Its own comp
 - /gocreate skip <objective_id> — pay the configured XP-point cost to skip an eligible objective.
 - /gocreate colony — inspect shared MineColonies civilisation milestones.
 - /gocreate character — inspect nearby MCA residents.
-- /gocreate contract, /gocreate contract accept, /gocreate contract decline — view and manage the daily optional contract.
+- /gocreate contract, /gocreate contract accept, /gocreate contract decline, /gocreate contract deliver — view, accept/decline and complete delivery contracts.
 - /gocreate space — check Cosmonautics dimension presence if that mod loaded.
 - /gocreate military — inspect nearby Simple Enemy units and Combined Arms platoons (requires `ENABLE_TOTAL_WAR=true` and `ENABLE_MILITARY_INTEGRATION=true` in the server config).
 - /gocreate military order <entityId> <OrderType> — issue an order to a unit you own (or as an operator), with the same module switches enabled.

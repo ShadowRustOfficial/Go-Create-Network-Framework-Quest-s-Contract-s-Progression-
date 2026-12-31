@@ -39,7 +39,7 @@ public final class PlayerProgressEvents {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
         if (player.tickCount % 40 == 0) {
             StructureDiscoveryDetector.check(player);
-            if (ModList.get().isLoaded("sable")) {
+            if (ModList.get().isLoaded("sablecompanion")) {
                 com.shadowrustofficial.gocreate.integration.sable.SableBridge.detectAndDiscover(player);
             }
         }

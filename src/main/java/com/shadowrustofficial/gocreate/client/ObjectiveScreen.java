@@ -109,7 +109,7 @@ public final class ObjectiveScreen extends Screen {
                 int stateColor = complete ? 0xFF8EC69A : !unlocked ? 0xFF9299A3 : 0xFFD8B77C;
                 g.drawString(font, state, left + 10, rowY + 24, stateColor, false);
                 if (objective.skippable()) {
-                    int totalXp = Minecraft.getInstance().player == null ? 0 : Minecraft.getInstance().player.totalExperience;
+                    int totalXp = Minecraft.getInstance().player == null ? 0 : XpLevelMath.currentTotalXp(Minecraft.getInstance().player);
                     String skip = "SKIP  " + objective.skipExperiencePoints() + " XP (~"
                         + XpLevelMath.formatLevelLoss(totalXp, objective.skipExperiencePoints()) + " lv)";
                     g.drawString(font, skip, listRight - font.width(skip) - 9, rowY + 24, 0xFFD8B77C, false);

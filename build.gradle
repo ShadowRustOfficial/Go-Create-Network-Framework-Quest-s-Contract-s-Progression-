@@ -31,7 +31,7 @@ dependencies {
     compileOnly 'dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0'
 
     // Create 6.0.10's public signatures expose these API types.
-    compileOnly 'net.createmod.ponder:ponder-neoforge:1.0.92+mc1.21.1'
+    compileOnly 'net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1'
     compileOnly 'com.tterrag.registrate:Registrate:MC1.21-1.3.0+67'
 
     // NeoForge 1.21.1 mixin API for the cancellable vanilla crafting-result guard.
@@ -64,10 +64,18 @@ tasks.register('auditPackMetadata') {
                     if (entry.name.startsWith('META-INF/jarjar/') && entry.name.endsWith('.jar')) {
                         println("NESTED_JAR=" + entry.name)
                         def nestedBytes = archive.getInputStream(entry).bytes
-                        def nested = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(nestedBytes))
+                        def nestedFile = File.createTempFile('gocreate-api-audit-', '.jar')
+                        nestedFile.bytes = nestedBytes
+                        def nestedArchive = new java.util.zip.ZipFile(nestedFile)
                         try {
-                            def nestedEntry
-                            while ((nestedEntry = nested.nextEntry) != null) {
+                            def nestedMetadata = nestedArchive.getEntry('META-INF/neoforge.mods.toml')
+                            if (nestedMetadata != null) {
+                                println("NESTED_MOD_METADATA=" + entry.name)
+                                println(nestedArchive.getInputStream(nestedMetadata).getText('UTF-8'))
+                            }
+                            def nestedEntries = nestedArchive.entries()
+                            while (nestedEntries.hasMoreElements()) {
+                                def nestedEntry = nestedEntries.nextElement()
                                 if (nestedEntry.name.endsWith('.class') &&
                                     (nestedEntry.name.contains('PropellerBearingContraptionEntity') ||
                                      nestedEntry.name.endsWith('/BalloonMap.class') ||
@@ -77,8 +85,23 @@ tasks.register('auditPackMetadata') {
                                 }
                             }
                         } finally {
-                            nested.close()
+                            nestedArchive.close()
                         }
+                        if (entry.name.contains('aeronautics-neoforge')) {
+                            def javaBin = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+                            [
+                                'dev.eriksonn.aeronautics.content.blocks.propeller.bearing.contraption.PropellerBearingContraptionEntity',
+                                'dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.map.BalloonMap',
+                                'dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.ServerBalloon'
+                            ].each { className ->
+                                def process = [javaBin, '-classpath', nestedFile.absolutePath, '-p', className].execute()
+                                def output = process.text
+                                process.waitFor()
+                                println("NESTED_JAVAP=" + className + " exit=" + process.exitValue())
+                                if (process.exitValue() == 0) println(output)
+                            }
+                        }
+                        nestedFile.delete()
                     }
                 }
             } finally {

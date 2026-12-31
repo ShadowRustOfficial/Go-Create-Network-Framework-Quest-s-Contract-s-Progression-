@@ -26,7 +26,8 @@ public final class AeronauticsBridge {
     private AeronauticsBridge() {}
 
     public static boolean isOnActiveAircraft(ServerPlayer player) {
-        if (player == null || SableBridge.containing(player).isEmpty()) return false;
+        if (player == null || !ModList.get().isLoaded("sablecompanion")
+            || SableBridge.containing(player).isEmpty()) return false;
         if (hasNearbyPropellerContraption(player)) return true;
         return hasNearbyActiveBalloon(player);
     }

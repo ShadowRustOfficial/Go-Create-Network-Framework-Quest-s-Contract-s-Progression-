@@ -94,7 +94,8 @@ public final class ObjectiveService {
         List<String> missing = missing(progress::isComplete, objective);
         if (!missing.isEmpty()) return CompletionResult.missing(missing);
         int cost = objective.skipExperiencePoints();
-        if (player.totalExperience < cost) return CompletionResult.insufficient(cost, player.totalExperience);
+        int availableExperience = XpLevelMath.currentTotalXp(player);
+        if (availableExperience < cost) return CompletionResult.insufficient(cost, availableExperience);
         player.giveExperiencePoints(-cost);
         CompletionResult result = complete(data, progress, id);
         if (result.completed()) reward(player, objective);

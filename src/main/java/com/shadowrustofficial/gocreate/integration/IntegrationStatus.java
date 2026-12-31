@@ -13,6 +13,8 @@ public final class IntegrationStatus {
             + ", Create=" + loaded("create")
             + ", Aeronautics bundle=" + loaded("aeronautics_bundled")
             + ", Sable=" + loaded("sable")
+            + ", Sable Companion=" + loaded("sablecompanion")
+            + ", MCA-MineColonies bridge=" + loaded("mcaminecolonies")
             + ", Cosmonautics=" + loaded("rocketnautics")
             + ", Simple Enemy=" + loaded("simpleenemymod")
             + ", Combined Arms=" + CombinedArmsBridge.isCombinedArmsLoaded()

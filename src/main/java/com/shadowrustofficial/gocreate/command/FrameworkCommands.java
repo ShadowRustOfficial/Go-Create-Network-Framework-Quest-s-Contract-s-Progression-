@@ -50,7 +50,7 @@ public final class FrameworkCommands {
                         "[" + state + "] Tier " + objective.era().tier() + " " + objective.title()
                         + " — " + objective.id() + " | Progress " + current + "/" + objective.targetCount()
                         + (objective.skippable() ? " | Skip: " + objective.skipExperiencePoints() + " XP (~"
-                            + XpLevelMath.formatLevelLoss(player.totalExperience, objective.skipExperiencePoints())
+                            + XpLevelMath.formatLevelLoss(XpLevelMath.currentTotalXp(player), objective.skipExperiencePoints())
                             + " levels)" : "")), false);
                 }
                 return Command.SINGLE_SUCCESS;

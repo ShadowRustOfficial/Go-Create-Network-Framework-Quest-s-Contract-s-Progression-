@@ -33,6 +33,13 @@ ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
+modId="mcaminecolonies"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
 modId="mca"
 type="optional"
 versionRange="*"
@@ -41,6 +48,20 @@ side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="simpleenemymod"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="superbwarfare"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="tacz"
 type="optional"
 versionRange="*"
 ordering="AFTER"
@@ -64,6 +85,13 @@ side="BOTH"
 modId="sable"
 type="optional"
 versionRange="*"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="sablecompanion"
+type="optional"
+versionRange="[1.6.0,)"
 ordering="AFTER"
 side="BOTH"
 

@@ -405,7 +405,7 @@ The command only accepts objectives explicitly marked for staff verification, ch
 
 ### Dependency visibility
 
-A quest is hidden from the client list and rejected by server-side validators if any required mod ID is not loaded. The Total War / military objectives are also hidden unless the corresponding server modules are enabled.
+The server sends the authoritative available-quest ID list in the normal progress-sync packet. The client uses that server list to render chapters, so a quest is hidden if a required mod is missing on the server even when a client happens to have that mod installed. The same central gate is used by server event validators and staff verification. The Total War, discovery, manufacturing and military integration switches also hide the affected quests when disabled.
 
 The uploaded pack archives are missing the required IDs `farmersdelight`, `superbwarfare` and `kotlinforforge`. This intentionally keeps Hands-On Delight / Apocalypse Delight, Combined Arms and Tempad-related quests unavailable until their dependencies are supplied.
 

@@ -20,7 +20,8 @@ public final class IntegrationStatus {
             + ", Simple Enemy=" + loaded("simpleenemymod")
             + ", Combined Arms=" + CombinedArmsBridge.isCombinedArmsLoaded()
             + ", Superb Warfare=" + CombinedArmsBridge.isSuperbWarfareLoaded()
-            + ", TaCZ=" + CombinedArmsBridge.isTaCZLoaded();
+            + ", TaCZ=" + CombinedArmsBridge.isTaCZLoaded()
+            + ", Modpack chapters={" + ModpackChapterStatus.report() + "}";
     }
 
     private static boolean loaded(String modId) { return ModList.get().isLoaded(modId); }

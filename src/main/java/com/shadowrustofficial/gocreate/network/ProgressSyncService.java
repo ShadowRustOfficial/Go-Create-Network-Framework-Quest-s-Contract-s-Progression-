@@ -29,14 +29,7 @@ public final class ProgressSyncService {
         List<String> objectiveProgress = encodeProgress(progress.objectiveProgress());
         ObjectiveRegistry.bootstrapDefaults();
         List<String> availableQuests = ObjectiveRegistry.all().stream()
-            .filter(objective -> {
-                var details = QuestContentRegistry.details(objective.id()).orElse(null);
-                if (details == null) return true;
-                return QuestContentRegistry.available(details)
-                    && (!details.totalWar() || FrameworkConfig.ENABLE_TOTAL_WAR.get())
-                    && (!QuestContentRegistry.requiresMilitaryIntegration(objective.id())
-                        || FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get());
-            })
+            .filter(objective -> QuestContentRegistry.enabled(objective.id()))
             .map(objective -> objective.id())
             .toList();
 

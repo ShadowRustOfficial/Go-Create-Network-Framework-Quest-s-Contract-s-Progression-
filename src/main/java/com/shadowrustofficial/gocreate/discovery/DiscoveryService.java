@@ -25,6 +25,7 @@ public final class DiscoveryService {
         PlayerProgress progress = data.getOrCreate(player.getUUID());
         if (!progress.discover(id.toString())) return false;
         data.markDirtyData();
+        com.shadowrustofficial.gocreate.event.QuestProgressEvents.recordDiscovery(player, id.getNamespace());
 
         player.displayClientMessage(Component.literal("✦ Discovery recorded: " + displayName), true);
         player.sendSystemMessage(Component.literal("New discovery added to your journal: " + displayName));

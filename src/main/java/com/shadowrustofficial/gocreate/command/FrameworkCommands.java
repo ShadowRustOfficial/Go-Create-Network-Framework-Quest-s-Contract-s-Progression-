@@ -47,8 +47,9 @@ public final class FrameworkCommands {
                 for (var objective : ObjectiveRegistry.all()) {
                     if (!QuestContentRegistry.available(objective.id())) continue;
                     var details = QuestContentRegistry.details(objective.id()).orElse(null);
-                    if (details != null && details.totalWar()
-                        && (!FrameworkConfig.ENABLE_TOTAL_WAR.get() || !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get())) continue;
+                    if (details != null && details.totalWar() && !FrameworkConfig.ENABLE_TOTAL_WAR.get()) continue;
+                    if (QuestContentRegistry.requiresMilitaryIntegration(objective.id())
+                        && !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()) continue;
                     var state = ObjectiveService.state(progress, objective);
                     int current = progress.isComplete(objective.id()) ? objective.targetCount()
                         : Math.min(objective.targetCount(), progress.objectiveProgress(objective.id()));
@@ -249,9 +250,13 @@ public final class FrameworkCommands {
                                 return 0;
                             }
                             var details = QuestContentRegistry.details(id).orElseThrow();
-                            if (details.totalWar() && (!FrameworkConfig.ENABLE_TOTAL_WAR.get()
-                                || !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get())) {
-                                context.getSource().sendFailure(Component.literal("The optional military module is disabled."));
+                            if (details.totalWar() && !FrameworkConfig.ENABLE_TOTAL_WAR.get()) {
+                                context.getSource().sendFailure(Component.literal("The optional Total War module is disabled."));
+                                return 0;
+                            }
+                            if (QuestContentRegistry.requiresMilitaryIntegration(id)
+                                && !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()) {
+                                context.getSource().sendFailure(Component.literal("The optional military API integration is disabled."));
                                 return 0;
                             }
                             var data = GoCreateWorldData.get(target.server);

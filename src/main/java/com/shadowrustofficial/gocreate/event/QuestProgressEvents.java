@@ -54,7 +54,7 @@ public final class QuestProgressEvents {
         String itemNamespace = namespace(event.getItemStack());
         String blockNamespace = BuiltInRegistries.BLOCK.getKey(
             event.getLevel().getBlockState(event.getPos()).getBlock()).getNamespace();
-        recordAny(player, QuestContentRegistry.Trigger.USE_MOD, Set.of(itemNamespace, blockNamespace), 1);
+        recordAny(player, QuestContentRegistry.Trigger.USE_MOD, new HashSet<>(List.of(itemNamespace, blockNamespace)), 1);
     }
 
     @SubscribeEvent

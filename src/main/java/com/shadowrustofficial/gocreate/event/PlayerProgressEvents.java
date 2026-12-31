@@ -32,8 +32,11 @@ public final class PlayerProgressEvents {
     @SubscribeEvent
     public static void dimensionChanged(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
-        if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get() && ModList.get().isLoaded("rocketnautics")) {
-            com.shadowrustofficial.gocreate.integration.cosmonautics.CosmonauticsBridge.refreshProgress(player);
+        if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) {
+            QuestProgressEvents.recordDimension(player, event.getTo().location().toString());
+            if (ModList.get().isLoaded("rocketnautics")) {
+                com.shadowrustofficial.gocreate.integration.cosmonautics.CosmonauticsBridge.refreshProgress(player);
+            }
         }
     }
 

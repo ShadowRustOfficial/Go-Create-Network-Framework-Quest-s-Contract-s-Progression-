@@ -55,6 +55,7 @@ public final class MineColoniesBridge {
         Optional<ColonySnapshot> owned = findOwnedColony(player);
         Optional<ColonySnapshot> colony = findAccessibleColony(player);
         if (colony.isEmpty()) return false;
+        com.shadowrustofficial.gocreate.event.QuestProgressEvents.recordColonyExists(player);
 
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
         CivilisationProgress civilisation = data.getOrCreateCivilisation(colony.get().colonyId());

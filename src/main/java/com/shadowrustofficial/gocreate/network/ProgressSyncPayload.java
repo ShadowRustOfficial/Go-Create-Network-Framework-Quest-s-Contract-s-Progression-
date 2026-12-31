@@ -12,6 +12,7 @@ public record ProgressSyncPayload(
     List<String> completed,
     List<String> discoveries,
     List<String> objectiveProgress,
+    List<String> availableQuests,
     CivilisationData civilisation,
     ClientStateData clientState
 ) implements CustomPacketPayload {
@@ -74,6 +75,7 @@ public record ProgressSyncPayload(
         ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ProgressSyncPayload::completed,
         ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ProgressSyncPayload::discoveries,
         ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ProgressSyncPayload::objectiveProgress,
+        ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ProgressSyncPayload::availableQuests,
         CivilisationData.STREAM_CODEC, ProgressSyncPayload::civilisation,
         ClientStateData.STREAM_CODEC, ProgressSyncPayload::clientState,
         ProgressSyncPayload::new
@@ -83,6 +85,7 @@ public record ProgressSyncPayload(
         completed = List.copyOf(completed);
         discoveries = List.copyOf(discoveries);
         objectiveProgress = List.copyOf(objectiveProgress);
+        availableQuests = List.copyOf(availableQuests);
         civilisation = civilisation == null ? CivilisationData.none() : civilisation;
         clientState = clientState == null ? ClientStateData.none() : clientState;
     }

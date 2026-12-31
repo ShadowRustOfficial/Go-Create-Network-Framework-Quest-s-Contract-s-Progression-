@@ -188,6 +188,23 @@ public final class QuestContentRegistry {
                 }
             }
         }
+        Set<String> visited = new HashSet<>();
+        Set<String> visiting = new HashSet<>();
+        for (ObjectiveDefinition objective : ObjectiveRegistry.all()) {
+            validateAcyclic(objective.id(), visiting, visited);
+        }
+    }
+
+    private static void validateAcyclic(String id, Set<String> visiting, Set<String> visited) {
+        if (visited.contains(id)) return;
+        if (!visiting.add(id)) throw new IllegalStateException("Circular quest prerequisite detected at " + id);
+        ObjectiveRegistry.get(id).ifPresent(objective -> {
+            for (String prerequisite : objective.prerequisites()) {
+                validateAcyclic(prerequisite, visiting, visited);
+            }
+        });
+        visiting.remove(id);
+        visited.add(id);
     }
 
     private static void add(String id, String title, String description, Era era, String chapter,

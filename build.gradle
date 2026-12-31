@@ -19,11 +19,13 @@ dependencies {
     // Compile-only API surfaces pinned to the Server Test 2027 modpack's exact file IDs.
     compileOnly 'curse.maven:minecolonies-245506:10458000'
     compileOnly 'curse.maven:minecraft-comes-alive-reborn-535291:10700562'
+    compileOnly('curse.maven:mca-x-minecolonies-integration-1776268:10243306') { transitive = false }
     compileOnly 'curse.maven:tacz-simple-enemy-unofficial-port-1596550:9265517'
     compileOnly 'curse.maven:tacz-combined-arms-1605176:10628381'
     compileOnly 'curse.maven:superb-warfare-1218165:9470559'
     compileOnly 'curse.maven:tacz-1-21-1-1353462:9027337'
     compileOnly 'curse.maven:create-328085:7963363'
+    compileOnly('curse.maven:create-big-cannons-646668:8303106') { transitive = false }
     compileOnly 'curse.maven:create-aeronautics-676721:9711672'
     compileOnly 'curse.maven:sable-1312371:10459668'
 
@@ -41,8 +43,12 @@ dependencies {
 
 tasks.register('auditPackMetadata') {
     doLast {
-        configurations.compileClasspath.files.findAll {
-            it.name.toLowerCase().contains('sable') || it.name.toLowerCase().contains('aeronautics')
+        def auditedModNames = ['sable', 'aeronautics', 'minecolonies', 'minecraft-comes-alive',
+            'mca-x-minecolonies', 'simple-enemy', 'combined-arms', 'superb-warfare', 'tacz',
+            'create-big-cannons', 'create-1.21.1']
+        configurations.compileClasspath.files.findAll { artifact ->
+            def name = artifact.name.toLowerCase()
+            auditedModNames.any { token -> name.contains(token) }
         }.each { artifact ->
             println("=== PACK API AUDIT: ${artifact.name} ===")
             if (!artifact.isFile() || !artifact.name.endsWith('.jar')) return

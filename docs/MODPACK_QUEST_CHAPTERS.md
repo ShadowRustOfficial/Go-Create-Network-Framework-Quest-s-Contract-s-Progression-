@@ -380,3 +380,59 @@ The chapters above are the content specification for the next implementation pas
 - Create Encased: https://www.curseforge.com/minecraft/mc-mods/create-encased
 - Create Railways Navigator: https://www.curseforge.com/minecraft/mc-mods/create-railways-navigator
 - Create Flight Control: https://www.curseforge.com/minecraft/mc-mods/create-flight-control
+
+
+## In-game implementation — current development branch
+
+The chapter catalogue is now registered as **93 individual in-game quest objectives** in `QuestContentRegistry`. The existing J-key screen groups objectives by chapter in the Optional Activities list, shows the practical task steps, completion method, reward and progress, and supports scrolling through the full catalogue.
+
+Server-side automatic validators currently cover:
+- MineColonies colony detection and the existing MineColonies API integration.
+- MCA resident interaction.
+- Create Basin output (actual output, not items inserted into or transferred from the Basin).
+- Aeronautics active-vehicle detection on a Sable sublevel.
+- Cosmonautics dimension entry for the audited Moon and Deep Space dimension IDs.
+- Structure discoveries, matched against the actual structure namespace.
+- Hostile kills from the UndeadNights namespace.
+- Simple Enemy orders, with owner verification.
+- Mod-specific crafting and interaction events where the action is reliably observable.
+
+Complex builds and mod features without a stable, verified server API use staff verification instead of a weak false-positive trigger. An authorised staff member completes these with:
+
+`/gocreate admin verify <player> <objective_id>`
+
+The command only accepts objectives explicitly marked for staff verification, checks their prerequisites and required mod dependencies, grants the normal reward once, persists completion and synchronises the player's client. It cannot be used to complete an automatically tracked task.
+
+### Dependency visibility
+
+A quest is hidden from the client list and rejected by server-side validators if any required mod ID is not loaded. The Total War / military objectives are also hidden unless the corresponding server modules are enabled.
+
+The uploaded pack archives are missing the required IDs `farmersdelight`, `superbwarfare` and `kotlinforforge`. This intentionally keeps Hands-On Delight / Apocalypse Delight, Combined Arms and Tempad-related quests unavailable until their dependencies are supplied.
+
+### Mods that do not receive player progression objectives
+
+Some installed JARs are client-side interaction/visual features, server performance optimisations, compatibility bridges or libraries rather than standalone gameplay systems. They remain installed and functional, but do not get artificial quest tasks:
+- Hands-On Vanilla is client-side hand-interaction presentation for vanilla workstations and objects.
+- Create: Threaded Trains moves railway calculations to a separate thread for server performance.
+- Mapping, animation, sound, shader, rendering, ragdoll, view-distance and library/compatibility mods do not provide a distinct server-side player milestone.
+- Formations has no `data/<namespace>/worldgen/structure` entries in the uploaded JAR, so it is not given an automatic structure-discovery objective until a reliable feature and validator are confirmed.
+
+### Additional showcase-backed chapters now represented
+
+- Create: Enchantment Industry — Liquid Experience, Experience Hatch, Mechanical Grindstone, Blaze Enchanter and Blaze Forger.
+- Create: Vibrant Vaults — item vaults, shipping containers and vertical variants.
+- Create: Escalated — rotation-powered walkways and escalators.
+- Create TNT — a controlled demonstration in an approved test range.
+- WaystonesSable — Waystone travel between the ground and moving Sable sublevels.
+- Aeronautics Claims and OPAC Bonus Claims — protection of physical structures and administrator-issued bonus claim allowances.
+
+Showcases and descriptions:
+- Create: Enchantment Industry: https://modrinth.com/mod/create-enchantment-industry
+- Create: Vibrant Vaults: https://modrinth.com/mod/create-vibrant-vaults/
+- Create: Escalated: https://modrinth.com/mod/escalated/
+- Create TNT: https://modrinth.com/mod/create-tnt
+- WaystonesSable: https://modrinth.com/project/waystones-sable
+- Aeronautics Claims: https://www.curseforge.com/minecraft/mc-mods/aeronautics-claims
+- OPAC Bonus Claims: https://modrinth.com/project/opac-bonus-claims
+- Hands-On Vanilla: https://modrinth.com/mod/handson-vanilla
+- Create: Threaded Trains: https://modrinth.com/mod/create-threaded-trains

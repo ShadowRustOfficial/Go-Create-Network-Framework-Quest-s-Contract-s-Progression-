@@ -30,7 +30,7 @@ public final class ProgressSyncCache {
         civilisationCompleted = Set.copyOf(civilisation.completed());
         civilisationProgress = decodeProgress(civilisation.objectiveProgress());
 
-        ProgressSyncPayload.ContractData data = payload.contract();
+        ProgressSyncPayload.ContractData data = payload.clientState().contract();
         contract = data.id();
         contractComplete = data.complete();
         contractAccepted = data.accepted();
@@ -38,8 +38,8 @@ public final class ProgressSyncCache {
         contractProgress = data.progress();
         contractTarget = data.target();
 
-        totalWarEnabled = payload.modules().totalWarEnabled();
-        militaryIntegrationsEnabled = payload.modules().militaryIntegrationEnabled();
+        totalWarEnabled = payload.clientState().modules().totalWarEnabled();
+        militaryIntegrationsEnabled = payload.clientState().modules().militaryIntegrationEnabled();
     }
 
     private static Map<String, Integer> decodeProgress(Iterable<String> entries) {

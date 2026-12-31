@@ -13,8 +13,7 @@ public record ProgressSyncPayload(
     List<String> discoveries,
     List<String> objectiveProgress,
     CivilisationData civilisation,
-    ContractData contract,
-    ModuleData modules
+    ClientStateData clientState
 ) implements CustomPacketPayload {
     public static final Type<ProgressSyncPayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath("gocreate_civilisation", "progress_sync"));
@@ -57,14 +56,26 @@ public record ProgressSyncPayload(
         public static ModuleData none() { return new ModuleData(false, false); }
     }
 
+    public record ClientStateData(ContractData contract, ModuleData modules) {
+        public static final StreamCodec<ByteBuf, ClientStateData> STREAM_CODEC = StreamCodec.composite(
+            ContractData.STREAM_CODEC, ClientStateData::contract,
+            ModuleData.STREAM_CODEC, ClientStateData::modules,
+            ClientStateData::new
+        );
+        public ClientStateData {
+            contract = contract == null ? ContractData.none() : contract;
+            modules = modules == null ? ModuleData.none() : modules;
+        }
+        public static ClientStateData none() { return new ClientStateData(ContractData.none(), ModuleData.none()); }
+    }
+
     public static final StreamCodec<ByteBuf, ProgressSyncPayload> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.VAR_INT, ProgressSyncPayload::eraTier,
         ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ProgressSyncPayload::completed,
         ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ProgressSyncPayload::discoveries,
         ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ProgressSyncPayload::objectiveProgress,
         CivilisationData.STREAM_CODEC, ProgressSyncPayload::civilisation,
-        ContractData.STREAM_CODEC, ProgressSyncPayload::contract,
-        ModuleData.STREAM_CODEC, ProgressSyncPayload::modules,
+        ClientStateData.STREAM_CODEC, ProgressSyncPayload::clientState,
         ProgressSyncPayload::new
     );
 
@@ -73,8 +84,7 @@ public record ProgressSyncPayload(
         discoveries = List.copyOf(discoveries);
         objectiveProgress = List.copyOf(objectiveProgress);
         civilisation = civilisation == null ? CivilisationData.none() : civilisation;
-        contract = contract == null ? ContractData.none() : contract;
-        modules = modules == null ? ModuleData.none() : modules;
+        clientState = clientState == null ? ClientStateData.none() : clientState;
     }
 
     @Override

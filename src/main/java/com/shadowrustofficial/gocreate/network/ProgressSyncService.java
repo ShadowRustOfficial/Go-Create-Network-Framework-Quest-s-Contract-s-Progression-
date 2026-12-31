@@ -45,10 +45,12 @@ public final class ProgressSyncService {
             List.copyOf(progress.discoveries()),
             objectiveProgress,
             civilisationData,
-            contractData,
-            new ProgressSyncPayload.ModuleData(
-                FrameworkConfig.ENABLE_TOTAL_WAR.get(),
-                FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()
+            new ProgressSyncPayload.ClientStateData(
+                contractData,
+                new ProgressSyncPayload.ModuleData(
+                    FrameworkConfig.ENABLE_TOTAL_WAR.get(),
+                    FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()
+                )
             )
         ));
     }

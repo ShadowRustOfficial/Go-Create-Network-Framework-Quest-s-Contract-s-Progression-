@@ -15,7 +15,7 @@ public final class ClientProgressCache {
     public static boolean questAvailable(String id) {
         return ProgressSyncCache.hasServerAvailability()
             ? ProgressSyncCache.questAvailable(id)
-            : QuestContentRegistry.available(id);
+            : QuestContentRegistry.enabled(id);
     }
     public static int civilisationId() { return ProgressSyncCache.civilisationId(); }
     public static int civilisationTier() { return ProgressSyncCache.civilisationTier(); }

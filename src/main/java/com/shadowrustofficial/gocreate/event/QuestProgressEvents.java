@@ -142,8 +142,9 @@ public final class QuestProgressEvents {
             QuestContentRegistry.Details details = entry.getValue();
             if (details.trigger() != trigger || details.staffVerification()
                 || !QuestContentRegistry.available(details)) continue;
-            if (details.totalWar() && (!FrameworkConfig.ENABLE_TOTAL_WAR.get()
-                || !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get())) continue;
+            if (details.totalWar() && !FrameworkConfig.ENABLE_TOTAL_WAR.get()) continue;
+            if (QuestContentRegistry.requiresMilitaryIntegration(id)
+                && !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()) continue;
             if (!details.namespace().isBlank() && !namespaces.contains(details.namespace())) continue;
             if (trigger == QuestContentRegistry.Trigger.DIMENSION
                 && !details.dimension().isBlank() && !namespaces.contains(details.dimension())) continue;

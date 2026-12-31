@@ -68,5 +68,7 @@ public final class ObjectiveRegistry {
             "Discover five distinct structures or registered locations.",
             Era.SURVIVAL_AND_EXPLORATION, ObjectiveCategory.OPTIONAL, List.of("gocreate.t0.first_steps"),
             false, 0, new ObjectiveReward(75, "A well-travelled explorer."), 5));
+
+        QuestContentRegistry.bootstrap();
     }
 }

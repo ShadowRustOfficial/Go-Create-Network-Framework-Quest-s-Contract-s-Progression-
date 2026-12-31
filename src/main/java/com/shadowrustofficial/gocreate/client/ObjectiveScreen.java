@@ -369,8 +369,8 @@ public final class ObjectiveScreen extends Screen {
         }
         int x = panelX + 24, y = panelY;
         if (mouseY >= y + 130 && mouseY <= y + 151) {
-            if (mouseX >= x && mouseX <= x + 90) { optionalObjectives = false; selected = null; scroll = 0; return true; }
-            if (mouseX >= x + 96 && mouseX <= x + 196) { optionalObjectives = true; selected = null; scroll = 0; return true; }
+            if (mouseX >= x && mouseX <= x + 90) { optionalObjectives = false; selected = null; scroll = 0; detailScroll = 0; return true; }
+            if (mouseX >= x + 96 && mouseX <= x + 196) { optionalObjectives = true; selected = null; scroll = 0; detailScroll = 0; return true; }
         }
         int rowY = y + 160 - scroll;
         String lastChapter = "";

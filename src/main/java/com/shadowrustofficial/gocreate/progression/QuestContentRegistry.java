@@ -160,6 +160,33 @@ public final class QuestContentRegistry {
         add("gocreate.quest.escalated.walkway", "Build a Powered Escalator", "Construct a Create: Escalated walkway or escalator powered by rotational force.", Era.ADVANCED_INDUSTRY, "Railways and Logistics", Trigger.STAFF_VERIFY, "", "", true, false, 30, List.of("escalated", "create"), List.of("Open the Create: Escalated Ponder scenes for walkway and escalator construction.", "Build an escalator using one of the available materials.", "Connect the escalator to a source of rotational force.", "Test the moving walkway in a station or settlement building and ask staff to verify it."), List.of("gocreate.quest.railways.track"));
         add("gocreate.quest.createtnt.range_test", "Test Explosive TNT Safely", "Conduct a controlled Create TNT demonstration in the approved test range.", Era.ADVANCED_INDUSTRY, "Artillery Engineering", Trigger.STAFF_VERIFY, "", "", true, true, 25, List.of("createtnt", "createbigcannons"), List.of("Use a designated test range away from settlements, player builds and protected claims.", "Prepare a small controlled TNT test using the installed mod's normal TNT mechanics.", "Detonate the test and observe the smoke plume, expanding blast wave and other visual effects.", "Ask staff to verify the test area is restored and the demonstration followed server rules."), List.of("gocreate.quest.cbc.cannon"));
         add("gocreate.quest.cosmonautics.warp_destination", "Register an Interplanetary Destination", "Use Cosmonautics Warp Drive to save a destination and warp a physicalised vessel.", Era.INTERPLANETARY_CIVILISATION, "Spaceflight and Interplanetary Civilisation", Trigger.STAFF_VERIFY, "", "", true, false, 55, List.of("cosmowarp", "rocketnautics", "aeronautics_bundled", "sable"), List.of("Build a Warp Drive on a Sable-physicalized ship or station.", "Insert a Warp Crystal or Memory Card and register the current location.", "Select a recorded destination in any dimension.", "Power the drive and complete a warp; ask staff to verify the destination."), List.of("gocreate.quest.cosmonautics.moon"));
+
+        validate();
+    }
+
+    private static void validate() {
+        for (var entry : TASKS.entrySet()) {
+            String id = entry.getKey();
+            Details details = entry.getValue();
+            ObjectiveDefinition objective = ObjectiveRegistry.get(id)
+                .orElseThrow(() -> new IllegalStateException("Quest objective not registered: " + id));
+            if (details.steps().isEmpty()) throw new IllegalStateException("Quest has no steps: " + id);
+            if (details.requiredMods().isEmpty()) throw new IllegalStateException("Quest has no dependency gate: " + id);
+            if (details.staffVerification() != (details.trigger() == Trigger.STAFF_VERIFY)) {
+                throw new IllegalStateException("Quest completion mode mismatch: " + id);
+            }
+            if (details.trigger() == Trigger.DIMENSION && details.dimension().isBlank()) {
+                throw new IllegalStateException("Dimension quest has no dimension key: " + id);
+            }
+            if (details.trigger() == Trigger.DISCOVERY && details.namespace().isBlank()) {
+                throw new IllegalStateException("Discovery quest has no structure namespace: " + id);
+            }
+            for (String prerequisite : objective.prerequisites()) {
+                if (ObjectiveRegistry.get(prerequisite).isEmpty()) {
+                    throw new IllegalStateException("Quest " + id + " has an unknown prerequisite: " + prerequisite);
+                }
+            }
+        }
     }
 
     private static void add(String id, String title, String description, Era era, String chapter,

@@ -126,3 +126,16 @@ Objectives have explicit progress targets. Discoveries increment personal explor
 The restriction framework uses server-side item/block tags. It blocks use, interaction and placement for gated technology; possession and storage are allowed. Tier IV Aeronautics tags use verified `aeronautics:` registry IDs. Craft-result prevention requires a pre-result-slot hook; `PlayerEvent.ItemCraftedEvent` is post-craft and cannot safely prevent crafting.
 
 Create machine production is separate from player crafting. The current Basin hook records output-only inventory increases and attributes production to the MineColonies colony at that position where available. It is not yet a universal hook for every Create machine.
+
+
+## Server configuration switches
+
+The switches in `FrameworkConfig` are enforced:
+- `ENABLE_CORE_PROGRESSION`: objective advancement and technology gates.
+- `ENABLE_DISCOVERY`: structure and Sable sublevel discovery.
+- `ENABLE_DAILY_CONTRACTS`: daily contact issuance, acceptance and progress.
+- `ENABLE_MANUFACTURING`: player-craft and Create Basin production tracking.
+- `ENABLE_TOTAL_WAR`: controls whether the Total War tab is sent to the client.
+- `ENABLE_MILITARY_INTEGRATION`: controls Simple Enemy / Combined Arms commands and their UI state.
+
+Total War and military integrations are independent toggles. Both default off; disabling either prevents military commands from operating.

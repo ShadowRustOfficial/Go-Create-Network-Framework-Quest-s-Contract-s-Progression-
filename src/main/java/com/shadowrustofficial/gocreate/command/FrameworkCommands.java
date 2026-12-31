@@ -16,6 +16,7 @@ import com.shadowrustofficial.gocreate.network.ProgressSyncService;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
 import com.shadowrustofficial.gocreate.progression.*;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.fml.ModList;
@@ -44,6 +45,10 @@ public final class FrameworkCommands {
                 var player = context.getSource().getPlayerOrException();
                 var progress = GoCreateWorldData.get(player.server).getOrCreate(player.getUUID());
                 for (var objective : ObjectiveRegistry.all()) {
+                    if (!QuestContentRegistry.available(objective.id())) continue;
+                    var details = QuestContentRegistry.details(objective.id()).orElse(null);
+                    if (details != null && details.totalWar()
+                        && (!FrameworkConfig.ENABLE_TOTAL_WAR.get() || !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get())) continue;
                     var state = ObjectiveService.state(progress, objective);
                     int current = progress.isComplete(objective.id()) ? objective.targetCount()
                         : Math.min(objective.targetCount(), progress.objectiveProgress(objective.id()));
@@ -125,6 +130,7 @@ public final class FrameworkCommands {
                     + " | Civilisation Tier " + civilisation.eraTier() + ": " + civilisation.era().displayName()
                     + " | Shared milestones: " + civilisation.completedObjectives().size()), false);
                 for (var objective : ObjectiveRegistry.all()) {
+                    if (objective.category() == ObjectiveCategory.OPTIONAL) continue;
                     var state = ObjectiveService.state(civilisation, objective);
                     int current = civilisation.isComplete(objective.id()) ? objective.targetCount()
                         : Math.min(objective.targetCount(), civilisation.objectiveProgress(objective.id()));
@@ -197,6 +203,7 @@ public final class FrameworkCommands {
                             }
                             if (player.getUUID().equals(unit.ownerUuid())) {
                                 DailyContractService.recordProgress(player, "military", 1);
+                                com.shadowrustofficial.gocreate.event.QuestProgressEvents.recordSimpleEnemyOrder(player);
                             }
                             context.getSource().sendSuccess(() -> Component.literal("Unit order updated: " + order), false);
                             return Command.SINGLE_SUCCESS;
@@ -223,6 +230,42 @@ public final class FrameworkCommands {
                             "Force-completed " + id + " for " + player.getGameProfile().getName()), true);
                         return Command.SINGLE_SUCCESS;
                     })))
+                .then(Commands.literal("verify")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("objective", StringArgumentType.word()).executes(context -> {
+                            var target = EntityArgument.getPlayer(context, "player");
+                            String id = StringArgumentType.getString(context, "objective");
+                            var objective = ObjectiveRegistry.get(id).orElse(null);
+                            if (objective == null || !QuestContentRegistry.isStaffTask(id)) {
+                                context.getSource().sendFailure(Component.literal("That is not a staff-verifiable quest."));
+                                return 0;
+                            }
+                            if (!QuestContentRegistry.available(id)) {
+                                context.getSource().sendFailure(Component.literal("This quest is unavailable because a required mod is not loaded."));
+                                return 0;
+                            }
+                            var details = QuestContentRegistry.details(id).orElseThrow();
+                            if (details.totalWar() && (!FrameworkConfig.ENABLE_TOTAL_WAR.get()
+                                || !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get())) {
+                                context.getSource().sendFailure(Component.literal("The optional military module is disabled."));
+                                return 0;
+                            }
+                            var data = GoCreateWorldData.get(target.server);
+                            var result = ObjectiveService.completeWithReward(data, target, id);
+                            if (result.completed()) {
+                                ProgressSyncService.sync(target);
+                                context.getSource().sendSuccess(() -> Component.literal(
+                                    "Verified " + objective.title() + " for " + target.getGameProfile().getName()), true);
+                                return Command.SINGLE_SUCCESS;
+                            }
+                            if (!result.missingPrerequisites().isEmpty()) {
+                                context.getSource().sendFailure(Component.literal("The player must complete prerequisites first: "
+                                    + String.join(", ", result.missingPrerequisites())));
+                            } else {
+                                context.getSource().sendFailure(Component.literal("Quest is already complete or cannot be verified."));
+                            }
+                            return 0;
+                        }))))
             )
         );
     }

@@ -88,7 +88,7 @@ The chapter catalogue covers settlement building, MCA social progression, Create
 
 The modpack expansion now registers 93 additional quest objectives across the installed gameplay chapters. Open the framework with **J**, select **Optional Activities**, and browse the chapter headings. Selecting a quest shows its practical steps, completion method, reward and progress.
 
-Server-side validation includes MineColonies, MCA residents, Create Basin output, Aeronautics/Sable activity, Cosmonautics dimension entry, structure discoveries, UndeadNights kills, Simple Enemy orders, and mod-specific crafting or interaction events.
+Server-side validation includes MineColonies ownership, MCA resident interaction, actual Create Basin output, Aeronautics/Sable activity, Cosmonautics dimension entry, namespaced structure discoveries, UndeadNights kills and owner-checked Simple Enemy orders. Broad item/block event hooks are available, but complex quests use staff verification rather than completing on a single incidental interaction.
 
 For complex constructions and features that do not expose a dependable server-side API, authorised staff use:
 

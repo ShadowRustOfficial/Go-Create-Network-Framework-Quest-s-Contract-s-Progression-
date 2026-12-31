@@ -100,3 +100,6 @@ See [docs/MODPACK_QUEST_CHAPTERS.md](docs/MODPACK_QUEST_CHAPTERS.md) for the ful
 
 
 To enable the optional military chapters, set `totalWarAndDomination = true` in the framework's `[modules]` server config. Set `militaryIntegrations = true` as well only if you want the Simple Enemy and SBW: Combined Arms API bridges. The two switches are independent; the rest of the optional Total War content does not require the military API bridge.
+
+
+The current catalogue contains 93 additional quests: 18 use automatic server-side event/API validation, while 75 complex construction or multi-step objectives require explicit staff verification through the command above. This is deliberate: the framework avoids completing a functional-build objective merely because a player placed or clicked one block.

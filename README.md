@@ -97,3 +97,6 @@ For complex constructions and features that do not expose a dependable server-si
 This only accepts staff-verifiable quests, checks prerequisites and required mod availability, then persists and synchronises completion. The quest list and validators hide quests whose optional mod dependencies are not loaded. Total War objectives remain gated by the server's optional module settings.
 
 See [docs/MODPACK_QUEST_CHAPTERS.md](docs/MODPACK_QUEST_CHAPTERS.md) for the full task catalogue, validation rules, mod dependency gaps and source references.
+
+
+To enable the optional military chapters, set `totalWarAndDomination = true` in the framework's `[modules]` server config. Set `militaryIntegrations = true` as well only if you want the Simple Enemy and SBW: Combined Arms API bridges. The two switches are independent; the rest of the optional Total War content does not require the military API bridge.

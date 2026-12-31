@@ -2,6 +2,7 @@ package com.shadowrustofficial.gocreate.production;
 
 import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
+import com.shadowrustofficial.gocreate.event.QuestProgressEvents;
 import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
 import com.shadowrustofficial.gocreate.persistence.CivilisationProgress;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
@@ -21,19 +22,17 @@ public final class ProductionTracker {
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
         data.getOrCreate(player.getUUID()).recordProduction(item.toString(), amount);
         data.markDirtyData();
-        if (source == Source.PLAYER_CRAFT) {
-            DailyContractService.recordProgress(player, "production", amount);
-        }
+        if (source == Source.PLAYER_CRAFT) DailyContractService.recordProgress(player, "production", amount);
     }
 
     public static void recordCreateMachineOutput(ServerLevel level, BlockPos machinePos,
                                                  ResourceLocation item, int amount) {
-        if (level == null || machinePos == null || item == null || amount <= 0 || !FrameworkConfig.ENABLE_MANUFACTURING.get()) return;
+        if (level == null || machinePos == null || item == null || amount <= 0
+            || !FrameworkConfig.ENABLE_MANUFACTURING.get()) return;
         Integer colonyId = null;
         if (ModList.get().isLoaded("minecolonies")) {
             colonyId = MineColoniesBridge.findColonyAt(level, machinePos)
-                .map(MineColoniesBridge.ColonySnapshot::colonyId)
-                .orElse(null);
+                .map(MineColoniesBridge.ColonySnapshot::colonyId).orElse(null);
         }
         GoCreateWorldData data = GoCreateWorldData.get(level.getServer());
         data.recordMachineProduction(item.toString(), amount, colonyId);
@@ -41,13 +40,18 @@ public final class ProductionTracker {
 
         CivilisationProgress civilisation = data.getOrCreateCivilisation(colonyId);
         if (!civilisation.isComplete("gocreate.t1.establish_settlement")) return;
-
         if (!civilisation.isComplete("gocreate.t2.begin_industry")) {
-            ObjectiveService.addCivilisationProgress(data, civilisation,
-                "gocreate.t2.begin_industry", amount);
+            ObjectiveService.addCivilisationProgress(data, civilisation, "gocreate.t2.begin_industry", amount);
         } else if (!civilisation.isComplete("gocreate.t3.advanced_industry")) {
-            ObjectiveService.addCivilisationProgress(data, civilisation,
-                "gocreate.t3.advanced_industry", amount);
+            ObjectiveService.addCivilisationProgress(data, civilisation, "gocreate.t3.advanced_industry", amount);
+        }
+
+        // Personal quest credit is granted only to players with access to the colony
+        // containing the machine; items moved into a Basin are never counted as output.
+        for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+            MineColoniesBridge.findAccessibleColony(player)
+                .filter(colony -> colony.colonyId() == colonyId)
+                .ifPresent(colony -> QuestProgressEvents.recordMachineOutput(player, amount));
         }
     }
 }

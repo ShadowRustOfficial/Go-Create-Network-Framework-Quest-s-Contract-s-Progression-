@@ -1,6 +1,7 @@
 package com.shadowrustofficial.gocreate.progression;
 
 import net.neoforged.fml.ModList;
+import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 
 import java.util.*;
 
@@ -223,6 +224,19 @@ public final class QuestContentRegistry {
 
     public static boolean available(Details details) {
         return details.requiredMods().stream().allMatch(ModList.get()::isLoaded);
+    }
+
+    /** Complete server-side gate shared by quest sync, event validators and staff commands. */
+    public static boolean enabled(String objectiveId) {
+        if (!FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) return false;
+        Details details = TASKS.get(objectiveId);
+        if (details == null) return true;
+        if (!available(details)) return false;
+        if (details.totalWar() && !FrameworkConfig.ENABLE_TOTAL_WAR.get()) return false;
+        if (requiresMilitaryIntegration(objectiveId) && !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()) return false;
+        if (details.trigger() == Trigger.DISCOVERY && !FrameworkConfig.ENABLE_DISCOVERY.get()) return false;
+        if (details.trigger() == Trigger.MACHINE_OUTPUT && !FrameworkConfig.ENABLE_MANUFACTURING.get()) return false;
+        return true;
     }
 
     public static boolean isStaffTask(String objectiveId) {

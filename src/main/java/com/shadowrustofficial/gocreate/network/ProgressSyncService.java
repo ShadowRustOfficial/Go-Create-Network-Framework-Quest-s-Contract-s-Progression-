@@ -58,14 +58,14 @@ public final class ProgressSyncService {
             List.copyOf(progress.completedObjectives()),
             List.copyOf(progress.discoveries()),
             objectiveProgress,
-            availableQuests,
             civilisationData,
             new ProgressSyncPayload.ClientStateData(
                 contractData,
                 new ProgressSyncPayload.ModuleData(
                     FrameworkConfig.ENABLE_TOTAL_WAR.get(),
                     FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()
-                )
+                ),
+                availableQuests
             )
         ));
     }

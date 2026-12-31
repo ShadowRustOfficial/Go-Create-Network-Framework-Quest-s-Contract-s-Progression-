@@ -44,7 +44,7 @@ public final class DailyContractService {
   if(player==null||amount<=0||!FrameworkConfig.ENABLE_DAILY_CONTRACTS.get())return false;GoCreateWorldData d=GoCreateWorldData.get(player.server);PlayerProgress p=d.getOrCreate(player.getUUID());DailyContract c=get(p.activeContract());
   if(c==null||!p.contractAccepted()||p.contractComplete()||!c.objectiveType().equals(type))return false;
   int current=p.addContractProgress(amount);if(current>=c.targetCount()){p.completeContract();player.giveExperiencePoints(c.rewardExperience());player.sendSystemMessage(Component.literal("Contract completed: "+c.title()+" (+"+c.rewardExperience()+" XP)"));}
-  else player.sendSystemMessage(Component.literal("Contract progress: "+Math.min(current,c.targetCount())+"/"+c.targetCount()));
+
   d.markDirtyData();ProgressSyncService.sync(player);return true;
  }
  public static String status(PlayerProgress p){DailyContract c=get(p.activeContract());if(c==null)return "No contract issued";if(p.contractComplete())return "Complete";if(p.contractDeclined())return "Declined";if(!p.contractAccepted())return "Awaiting acceptance";return "In progress: "+Math.min(p.contractProgress(),c.targetCount())+"/"+c.targetCount();}

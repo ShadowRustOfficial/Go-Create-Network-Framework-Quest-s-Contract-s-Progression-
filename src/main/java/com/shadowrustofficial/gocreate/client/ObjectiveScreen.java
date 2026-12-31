@@ -86,7 +86,20 @@ public final class ObjectiveScreen extends Screen {
     private List<ObjectiveDefinition> visibleObjectives() {
         return ObjectiveRegistry.all().stream()
             .filter(o -> (o.category() == ObjectiveCategory.OPTIONAL) == optionalObjectives)
-            .sorted(java.util.Comparator.comparingInt(o -> o.era().tier())).toList();
+            .filter(o -> QuestContentRegistry.available(o.id()))
+            .filter(o -> QuestContentRegistry.details(o.id())
+                .map(details -> !details.totalWar() || ClientProgressCache.totalWarEnabled())
+                .orElse(true))
+            .sorted(java.util.Comparator
+                .comparingInt((ObjectiveDefinition o) -> o.era().tier())
+                .thenComparing(o -> chapterLabel(o)))
+            .toList();
+    }
+
+    private String chapterLabel(ObjectiveDefinition objective) {
+        return QuestContentRegistry.details(objective.id())
+            .map(QuestContentRegistry.Details::chapter)
+            .orElse("FOUNDATION / " + objective.era().displayName());
     }
 
     private void renderObjectives(GuiGraphics g, int x, int y) {
@@ -99,12 +112,14 @@ public final class ObjectiveScreen extends Screen {
         g.fill(left + 96, y + 130, left + 196, y + 151, optionalObjectives ? 0xFF59634E : 0xFF39414A);
         g.drawString(font, "OPTIONAL", left + 108, y + 137, optionalObjectives ? 0xFFFFFFFF : 0xFFB6BBC3, false);
 
-        int rowY = y + 160 - scroll, lastEra = -1;
+        int rowY = y + 160 - scroll;
+        String lastChapter = "";
         for (ObjectiveDefinition objective : visibleObjectives()) {
-            if (objective.era().tier() != lastEra) {
-                lastEra = objective.era().tier();
+            String chapter = chapterLabel(objective);
+            if (!chapter.equals(lastChapter)) {
+                lastChapter = chapter;
                 if (rowY > y + 151 && rowY < y + 365)
-                    g.drawString(font, "TIER " + lastEra + "  /  " + objective.era().displayName(),
+                    g.drawString(font, chapter.toUpperCase(java.util.Locale.ROOT),
                         left + 3, rowY + 2, 0xFFD8B77C, false);
                 rowY += 19;
             }
@@ -144,22 +159,44 @@ public final class ObjectiveScreen extends Screen {
         } else {
             boolean complete = ClientProgressCache.complete(selected.id());
             g.drawString(font, selected.title(), detailLeft + 14, y + 145, 0xFFFFFFFF, false);
-            g.drawWordWrap(font, Component.literal(selected.description()), detailLeft + 14, y + 165, 266, 0xFFD1D4D8);
-            g.drawString(font, "PREREQUISITES", detailLeft + 14, y + 224, 0xFFD8B77C, false);
-            String prereqs = selected.prerequisites().isEmpty() ? "None" : String.join(", ", selected.prerequisites());
-            g.drawWordWrap(font, Component.literal(prereqs), detailLeft + 14, y + 239, 266, 0xFFD1D4D8);
-            g.drawString(font, "REWARD  •  " + selected.reward().experiencePoints() + " XP",
-                detailLeft + 14, y + 288, 0xFFB6CDAF, false);
-            boolean unlocked = selected.prerequisites().stream().allMatch(ClientProgressCache::complete);
-            if (selected.skippable() && unlocked && !complete) {
-                int totalXp = Minecraft.getInstance().player == null ? 0 : XpLevelMath.currentTotalXp(Minecraft.getInstance().player);
-                g.fill(detailLeft + 14, y + 302, detailLeft + 280, y + 326, 0xFF59634E);
-                g.drawString(font, "SKIP FOR " + selected.skipExperiencePoints() + " XP (~"
-                    + XpLevelMath.formatLevelLoss(totalXp, selected.skipExperiencePoints()) + " lv)",
-                    detailLeft + 23, y + 310, 0xFFFFFFFF, false);
+            var details = QuestContentRegistry.details(selected.id()).orElse(null);
+            if (details != null) {
+                g.drawString(font, details.chapter(), detailLeft + 14, y + 160, 0xFFD8B77C, false);
+                g.drawWordWrap(font, Component.literal(selected.description()), detailLeft + 14, y + 176, 266, 0xFFD1D4D8);
+                g.drawString(font, "QUEST STEPS", detailLeft + 14, y + 214, 0xFFD8B77C, false);
+                int stepY = y + 229;
+                int stepNumber = 1;
+                for (String step : details.steps()) {
+                    if (stepY > y + 304) break;
+                    var lines = font.split(Component.literal(stepNumber + ". " + step), 266);
+                    for (var line : lines) {
+                        if (stepY > y + 306) break;
+                        g.drawString(font, line, detailLeft + 14, stepY, 0xFFD1D4D8, false);
+                        stepY += 10;
+                    }
+                    stepNumber++;
+                    stepY += 2;
+                }
+                String method = details.staffVerification() ? "COMPLETION: STAFF VERIFIED" : "COMPLETION: SERVER TRACKED";
+                g.drawString(font, method, detailLeft + 14, y + 316, 0xFF9299A3, false);
             } else {
-                g.drawString(font, selected.skippable() ? "SKIP LOCKED  •  " + selected.skipExperiencePoints() + " XP" : "NOT SKIPPABLE",
-                    detailLeft + 14, y + 307, 0xFFD8B77C, false);
+                g.drawWordWrap(font, Component.literal(selected.description()), detailLeft + 14, y + 165, 266, 0xFFD1D4D8);
+                g.drawString(font, "PREREQUISITES", detailLeft + 14, y + 224, 0xFFD8B77C, false);
+                String prereqs = selected.prerequisites().isEmpty() ? "None" : String.join(", ", selected.prerequisites());
+                g.drawWordWrap(font, Component.literal(prereqs), detailLeft + 14, y + 239, 266, 0xFFD1D4D8);
+                g.drawString(font, "REWARD  •  " + selected.reward().experiencePoints() + " XP",
+                    detailLeft + 14, y + 288, 0xFFB6CDAF, false);
+                boolean unlocked = selected.prerequisites().stream().allMatch(ClientProgressCache::complete);
+                if (selected.skippable() && unlocked && !complete) {
+                    int totalXp = Minecraft.getInstance().player == null ? 0 : XpLevelMath.currentTotalXp(Minecraft.getInstance().player);
+                    g.fill(detailLeft + 14, y + 302, detailLeft + 280, y + 326, 0xFF59634E);
+                    g.drawString(font, "SKIP FOR " + selected.skipExperiencePoints() + " XP (~"
+                        + XpLevelMath.formatLevelLoss(totalXp, selected.skipExperiencePoints()) + " lv)",
+                        detailLeft + 23, y + 310, 0xFFFFFFFF, false);
+                } else {
+                    g.drawString(font, selected.skippable() ? "SKIP LOCKED  •  " + selected.skipExperiencePoints() + " XP" : "NOT SKIPPABLE",
+                        detailLeft + 14, y + 307, 0xFFD8B77C, false);
+                }
             }
             int current = complete ? selected.targetCount()
                 : Math.min(selected.targetCount(), ClientProgressCache.objectiveProgress(selected.id()));
@@ -328,9 +365,11 @@ public final class ObjectiveScreen extends Screen {
             if (mouseX >= x && mouseX <= x + 90) { optionalObjectives = false; selected = null; scroll = 0; return true; }
             if (mouseX >= x + 96 && mouseX <= x + 196) { optionalObjectives = true; selected = null; scroll = 0; return true; }
         }
-        int rowY = y + 160 - scroll, lastEra = -1;
+        int rowY = y + 160 - scroll;
+        String lastChapter = "";
         for (ObjectiveDefinition objective : visibleObjectives()) {
-            if (objective.era().tier() != lastEra) { lastEra = objective.era().tier(); rowY += 19; }
+            String chapter = chapterLabel(objective);
+            if (!chapter.equals(lastChapter)) { lastChapter = chapter; rowY += 19; }
             if (mouseX >= x && mouseX <= x + 414 && mouseY >= rowY && mouseY <= rowY + 41) {
                 selected = objective; return true;
             }

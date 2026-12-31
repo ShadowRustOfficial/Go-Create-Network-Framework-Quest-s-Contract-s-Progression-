@@ -8,17 +8,17 @@ The following exact CurseForge file IDs are pinned as compile-only integration a
 
 | Integration | Version in supplied pack |
 |---|---|
-| MineColonies | 1.1.1448 |
-| MCA Reborn | 7.8.8 |
-| MCA x MineColonies Integration | 1.0.9 Hotfix |
+| MineColonies | 1.1.1448-1.21.1 |
+| MCA Reborn | 7.8.8+1.21.1 |
+| MCA x MineColonies Integration | 1.0.9-Hotfix |
 | Create | 6.0.10 |
 | Create Aeronautics | bundled 1.3.3; nested `aeronautics` mod ID |
 | Sable | 2.0.7 |
 | Sable Companion | 1.6.0 (exact compatible version) |
 | TaCZ | 1.1.8-hotfix-r7 |
-| Simple Enemy | 0.1.6-hotfix.1 |
+| Simple Enemy | 1.21.1-0.1.6-hotfix.1 |
 | SBW: Combined Arms | 0.1.9 |
-| Superb Warfare | 0.8.9.2-hotfix |
+| Superb Warfare | 0.8.9.2 (hotfix file) |
 | Create Big Cannons | 5.11.7 |
 | JEI | 19.76.1.484 |
 | Ponder (Create compile API) | 1.0.82 |

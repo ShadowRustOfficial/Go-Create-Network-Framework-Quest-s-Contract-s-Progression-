@@ -19,7 +19,8 @@ Source of truth: uploaded `Server Test 2027.zip` CurseForge manifest.
 | Create | 328085 | 7963363 | create-1.21.1-6.0.10.jar | create |
 | Create Aeronautics | 676721 | 9711672 | create-aeronautics-bundled-1.21.1-1.3.3.jar | aeronautics_bundled |
 | Sable | 1312371 | 10459668 | sable-neoforge-1.21.1-2.0.7.jar | sable |
-| Create Big Cannons | 646668 | 8303106 | createbigcannons-5.11.7+mc.1.21.1.jar | createbigcannons |
+| Create Big Cannons | 646668 | 8303106 | createbigcannons-5.11.7+mc.1.21.1.jar / metadata 5.11.7 | createbigcannons |
+| JEI | 238222 | 9882346 | jei-1.21.1-neoforge-19.76.1.484.jar / metadata 19.76.1.484 | jei |
 
 The Gradle compile-only integrations use exact CurseForge file IDs. The local Cosmonautics override is recorded separately below.
 

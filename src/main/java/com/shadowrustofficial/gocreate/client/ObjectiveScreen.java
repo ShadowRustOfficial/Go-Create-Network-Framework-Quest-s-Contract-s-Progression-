@@ -4,6 +4,8 @@ import com.shadowrustofficial.gocreate.progression.*;
 import com.shadowrustofficial.gocreate.contracts.DailyContract;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -243,21 +245,32 @@ public final class ObjectiveScreen extends Screen {
         g.drawString(font, contract.persona() + "  •  " + contract.title(), x + 28, y + 153, 0xFFFFFFFF, false);
         g.drawWordWrap(font, Component.literal(contract.description()), x + 28, y + 176, 650, 0xFFD1D4D8);
         g.drawString(font, "REWARD  •  " + contract.rewardExperience() + " XP", x + 28, y + 217, 0xFFB6CDAF, false);
+        if (contract.requiredItemId() != null) {
+            var itemId = ResourceLocation.tryParse(contract.requiredItemId());
+            String itemName = itemId == null ? contract.requiredItemId()
+                : BuiltInRegistries.ITEM.get(itemId).getDescription().getString();
+            g.drawString(font, "DELIVER  •  " + contract.targetCount() + " × " + itemName,
+                x + 28, y + 238, 0xFFD8B77C, false);
+        }
 
         String status = ClientProgressCache.contractComplete() ? "COMPLETE"
             : ClientProgressCache.contractDeclined() ? "DECLINED"
             : !ClientProgressCache.contractAccepted() ? "AWAITING ACCEPTANCE" : "IN PROGRESS";
-        g.drawString(font, "CONTRACT STATUS  •  " + status, x + 28, y + 241,
+        g.drawString(font, "CONTRACT STATUS  •  " + status, x + 28, y + (contract.requiredItemId() == null ? 241 : 257),
             ClientProgressCache.contractComplete() ? 0xFF8EC69A : 0xFFD8B77C, false);
 
         if (ClientProgressCache.contractAccepted() && contract.targetCount() > 0) {
-            int barX = x + 28, barY = y + 263, barW = 420;
+            int barX = x + 28, barY = y + (contract.requiredItemId() == null ? 263 : 279), barW = 420;
             g.fill(barX, barY, barX + barW, barY + 8, 0xFF14171B);
             int fill = Math.min(barW, (int) (barW * (double) ClientProgressCache.contractProgress()
                 / contract.targetCount()));
             if (fill > 0) g.fill(barX, barY, barX + fill, barY + 8, 0xFF8AAB83);
             g.drawString(font, ClientProgressCache.contractProgress() + "/" + contract.targetCount(),
                 barX, barY + 14, 0xFFD1D4D8, false);
+            if (contract.requiredItemId() != null && !ClientProgressCache.contractComplete()) {
+                g.fill(x + 28, y + 307, x + 180, y + 333, 0xFF59634E);
+                g.drawString(font, "DELIVER ITEMS", x + 49, y + 316, 0xFFFFFFFF, false);
+            }
         } else if (!ClientProgressCache.contractAccepted() && !ClientProgressCache.contractDeclined()
             && !ClientProgressCache.contractComplete()) {
             g.fill(x + 28, y + 270, x + 180, y + 296, 0xFF59634E);
@@ -266,7 +279,7 @@ public final class ObjectiveScreen extends Screen {
             g.drawString(font, "DECLINE", x + 232, y + 279, 0xFFD1D4D8, false);
         }
         g.drawWordWrap(font, Component.literal("Contracts are optional. Declining or ignoring a message never affects core civilisation progression."),
-            x + 28, y + 320, 650, 0xFF9299A3);
+            x + 28, y + 348, 650, 0xFF9299A3);
     }
 
     private void section(GuiGraphics g, int x, int y, String title, String body) {
@@ -289,6 +302,14 @@ public final class ObjectiveScreen extends Screen {
                     && mouseY >= panelY + 270 && mouseY <= panelY + 296) {
                     issueCommand("gocreate contract decline"); return true;
                 }
+            }
+            DailyContract contract = DailyContractService.get(ClientProgressCache.contractId());
+            if (ClientProgressCache.contractAccepted() && !ClientProgressCache.contractComplete()
+                && contract != null && contract.requiredItemId() != null
+                && mouseX >= panelX + 28 && mouseX <= panelX + 180
+                && mouseY >= panelY + 307 && mouseY <= panelY + 333) {
+                issueCommand("gocreate contract deliver");
+                return true;
             }
             return false;
         }

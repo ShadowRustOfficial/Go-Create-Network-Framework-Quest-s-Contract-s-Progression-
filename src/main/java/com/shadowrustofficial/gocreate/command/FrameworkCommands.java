@@ -101,6 +101,10 @@ public final class FrameworkCommands {
                     }
                     return Command.SINGLE_SUCCESS;
                 }))
+                .then(Commands.literal("deliver").executes(context -> {
+                    var player = context.getSource().getPlayerOrException();
+                    return DailyContractService.deliverItems(player) ? Command.SINGLE_SUCCESS : 0;
+                }))
             )
             .then(Commands.literal("colony").executes(context -> {
                 var player = context.getSource().getPlayerOrException();
@@ -190,6 +194,9 @@ public final class FrameworkCommands {
                                 context.getSource().sendFailure(Component.literal("Unknown or unsupported Simple Enemy order: " + order
                                     + " | Valid: " + String.join(", ", SimpleEnemyBridge.validOrders())));
                                 return 0;
+                            }
+                            if (player.getUUID().equals(unit.ownerUuid())) {
+                                DailyContractService.recordProgress(player, "military", 1);
                             }
                             context.getSource().sendSuccess(() -> Component.literal("Unit order updated: " + order), false);
                             return Command.SINGLE_SUCCESS;

@@ -98,7 +98,10 @@ public final class ObjectiveService {
         if (availableExperience < cost) return CompletionResult.insufficient(cost, availableExperience);
         player.giveExperiencePoints(-cost);
         CompletionResult result = complete(data, progress, id);
-        if (result.completed()) reward(player, objective);
+        if (result.completed()) {
+            reward(player, objective);
+            com.shadowrustofficial.gocreate.contracts.DailyContractService.recordProgress(player, "research", 1);
+        }
         return result;
     }
 

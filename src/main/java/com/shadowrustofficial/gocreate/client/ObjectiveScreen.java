@@ -88,7 +88,8 @@ public final class ObjectiveScreen extends Screen {
             .filter(o -> (o.category() == ObjectiveCategory.OPTIONAL) == optionalObjectives)
             .filter(o -> QuestContentRegistry.available(o.id()))
             .filter(o -> QuestContentRegistry.details(o.id())
-                .map(details -> !details.totalWar() || ClientProgressCache.totalWarEnabled())
+                .map(details -> !details.totalWar() || (ClientProgressCache.totalWarEnabled()
+                    && ClientProgressCache.militaryIntegrationsEnabled()))
                 .orElse(true))
             .sorted(java.util.Comparator
                 .comparingInt((ObjectiveDefinition o) -> o.era().tier())
@@ -386,7 +387,18 @@ public final class ObjectiveScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         if ("OBJECTIVES".equals(tab)) {
-            scroll = Math.max(0, Math.min(420, scroll - (int) (deltaY * 24)));
+            int contentHeight = 0;
+            String previousChapter = "";
+            for (ObjectiveDefinition objective : visibleObjectives()) {
+                String chapter = chapterLabel(objective);
+                if (!chapter.equals(previousChapter)) {
+                    previousChapter = chapter;
+                    contentHeight += 19;
+                }
+                contentHeight += ROW_HEIGHT;
+            }
+            int maxScroll = Math.max(0, contentHeight - 205);
+            scroll = Math.max(0, Math.min(maxScroll, scroll - (int) (deltaY * 24)));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);

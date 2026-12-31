@@ -14,7 +14,7 @@ The six uploaded archives were opened and their JAR entries inspected directly.
 | Mods 6.zip | 19 |
 | **Total** | **250** |
 
-Correction: the archive-level scan found 250 JAR entries across the six ZIP files. The first inventory pass counted 246 top-level metadata records because some bundled JARs contain multiple runtime mods and some JARs expose more than one mod entry. The nested JAR inspection identified 293 distinct runtime mod IDs across the supplied files. The six ZIPs are the authoritative uploaded set for this audit.
+Correction: the archive-level scan found 250 JAR entries across the six ZIP files. The first pass found 246 outer mod metadata entries. The recursive nested-JAR inspection identified 293 distinct runtime mod IDs across the supplied files. The six ZIPs are the authoritative uploaded set for this audit.
 
 Target environment remains Minecraft 1.21.1, NeoForge 21.1.269 and Java 21, as established by the prior Server Test 2027 manifest and integration lock.
 

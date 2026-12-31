@@ -1,6 +1,7 @@
 package com.shadowrustofficial.gocreate.client;
 
 import com.shadowrustofficial.gocreate.network.ProgressSyncCache;
+import com.shadowrustofficial.gocreate.progression.QuestContentRegistry;
 import java.util.Set;
 
 public final class ClientProgressCache {
@@ -11,6 +12,11 @@ public final class ClientProgressCache {
     public static Set<String> discoveries() { return ProgressSyncCache.discoveries(); }
     public static int discoveryCount() { return ProgressSyncCache.discoveryCount(); }
     public static int objectiveProgress(String id) { return ProgressSyncCache.objectiveProgress(id); }
+    public static boolean questAvailable(String id) {
+        return ProgressSyncCache.hasServerAvailability()
+            ? ProgressSyncCache.questAvailable(id)
+            : QuestContentRegistry.available(id);
+    }
     public static int civilisationId() { return ProgressSyncCache.civilisationId(); }
     public static int civilisationTier() { return ProgressSyncCache.civilisationTier(); }
     public static Set<String> civilisationCompleted() { return ProgressSyncCache.civilisationCompleted(); }

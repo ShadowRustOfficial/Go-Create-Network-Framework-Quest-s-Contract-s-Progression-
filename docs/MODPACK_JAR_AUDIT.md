@@ -66,3 +66,10 @@ The new chapter catalogue is in docs/MODPACK_QUEST_CHAPTERS.md. It preserves the
 - The six archives contain a mix of gameplay mods, addons, client utilities, libraries and compatibility layers. Not every JAR should receive a quest chapter; library and client-only presentation mods are dependencies, not player progression systems.
 - The modpack contains FTB Quests, FTB Library and FTB Teams. The current Go Create interface and JEI objective category remain the framework's presentation path; FTB Quests integration is a separate future task and must avoid creating duplicate progression state.
 - This audit is based on the uploaded binaries' NeoForge metadata and nested JAR metadata. It does not claim a complete live client/server launch test of the entire pack.
+
+
+## Runtime test scope
+
+The GitHub Actions workflow builds against the pinned pack API JARs, runs the metadata audit, and starts the NeoForge development dedicated server to smoke-test framework/mixin loading. This validates the framework build and its dedicated-server startup path, but it is **not** a complete launch of the full 250-JAR modpack.
+
+The six uploaded mod archives are conversation attachments in the development workspace and are not available as inputs to the GitHub Actions runner. The full pack launch test therefore remains an explicit final validation step on a machine with the complete Server Test 2027 instance installed. Do not describe the CI smoke test as a full modpack launch.

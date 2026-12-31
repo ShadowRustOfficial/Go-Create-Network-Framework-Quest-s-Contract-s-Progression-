@@ -128,6 +128,7 @@ public final class FrameworkCommands {
                     + " | Shared milestones: " + civilisation.completedObjectives().size()), false);
                 for (var objective : ObjectiveRegistry.all()) {
                     if (objective.category() == ObjectiveCategory.OPTIONAL) continue;
+                    if (!QuestContentRegistry.enabled(objective.id())) continue;
                     var state = ObjectiveService.state(civilisation, objective);
                     int current = civilisation.isComplete(objective.id()) ? objective.targetCount()
                         : Math.min(objective.targetCount(), civilisation.objectiveProgress(objective.id()));

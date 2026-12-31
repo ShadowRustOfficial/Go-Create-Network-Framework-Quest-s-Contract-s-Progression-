@@ -228,4 +228,9 @@ public final class QuestContentRegistry {
     public static boolean isStaffTask(String objectiveId) {
         return Optional.ofNullable(TASKS.get(objectiveId)).map(Details::staffVerification).orElse(false);
     }
+
+    public static boolean requiresMilitaryIntegration(String objectiveId) {
+        return "gocreate.quest.simpleenemy.command".equals(objectiveId)
+            || "gocreate.quest.combinedarms.platoon".equals(objectiveId);
+    }
 }

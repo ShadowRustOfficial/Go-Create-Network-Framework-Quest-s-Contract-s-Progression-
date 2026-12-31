@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "aeronautics:gyroscopic_propeller_bearing",
-    "aeronautics:levitite",
-    "aeronautics:pearlescent_levitite"
+    {"id": "aeronautics:gyroscopic_propeller_bearing", "required": false},
+    {"id": "aeronautics:levitite", "required": false},
+    {"id": "aeronautics:pearlescent_levitite", "required": false}
   ]
 }

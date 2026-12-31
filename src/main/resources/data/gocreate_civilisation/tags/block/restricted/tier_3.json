@@ -1,10 +1,10 @@
 {
   "replace": false,
   "values": [
-    "create:mechanical_arm",
-    "create:mechanical_crafter",
-    "create:sequenced_gearshift",
-    "create:rotation_speed_controller",
-    "create:gantry_carriage"
+    {"id": "create:mechanical_arm", "required": false},
+    {"id": "create:mechanical_crafter", "required": false},
+    {"id": "create:sequenced_gearshift", "required": false},
+    {"id": "create:rotation_speed_controller", "required": false},
+    {"id": "create:gantry_carriage", "required": false}
   ]
 }

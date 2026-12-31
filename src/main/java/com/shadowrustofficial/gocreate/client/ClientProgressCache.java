@@ -13,9 +13,9 @@ public final class ClientProgressCache {
     public static int discoveryCount() { return ProgressSyncCache.discoveryCount(); }
     public static int objectiveProgress(String id) { return ProgressSyncCache.objectiveProgress(id); }
     public static boolean questAvailable(String id) {
-        return ProgressSyncCache.hasServerAvailability()
-            ? ProgressSyncCache.questAvailable(id)
-            : QuestContentRegistry.enabled(id);
+        if (ProgressSyncCache.hasServerAvailability()) return ProgressSyncCache.questAvailable(id);
+        // Wait for the server's authoritative dependency/config list before showing pack quests.
+        return QuestContentRegistry.details(id).isEmpty();
     }
     public static int civilisationId() { return ProgressSyncCache.civilisationId(); }
     public static int civilisationTier() { return ProgressSyncCache.civilisationTier(); }

@@ -25,6 +25,7 @@ dependencies {
     compileOnly 'curse.maven:superb-warfare-1218165:9470559'
     compileOnly 'curse.maven:tacz-1-21-1-1353462:9027337'
     compileOnly 'curse.maven:create-328085:7963363'
+    compileOnly 'curse.maven:jei-238222:9882346'
     compileOnly('curse.maven:create-big-cannons-646668:8303106') { transitive = false }
     compileOnly 'curse.maven:create-aeronautics-676721:9711672'
     compileOnly 'curse.maven:sable-1312371:10459668'
@@ -45,7 +46,7 @@ tasks.register('auditPackMetadata') {
     doLast {
         def auditedModNames = ['sable', 'aeronautics', 'minecolonies', 'minecraft-comes-alive',
             'mca-x-minecolonies', 'simple-enemy', 'combined-arms', 'superb-warfare', 'tacz',
-            'create-big-cannons', 'create-1.21.1']
+            'create-big-cannons', 'create-1.21.1', 'jei']
         configurations.compileClasspath.files.findAll { artifact ->
             def name = artifact.name.toLowerCase()
             auditedModNames.any { token -> name.contains(token) }

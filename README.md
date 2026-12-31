@@ -20,6 +20,7 @@ The following exact CurseForge file IDs are pinned as compile-only integration a
 | SBW: Combined Arms | 0.1.9 |
 | Superb Warfare | 0.8.9.2-hotfix |
 | Create Big Cannons | 5.11.7 |
+| JEI | 19.76.1.484 |
 | Ponder (Create compile API) | 1.0.82 |
 
 The pack also contains MCA x MineColonies Integration 1.0.9 Hotfix. Its own compatibility behavior is left to that mod; this framework does not duplicate it. The detailed API/member audit and exact CurseForge project/file IDs are in docs/INTEGRATION_API_AUDIT.md.
@@ -33,6 +34,7 @@ The pack also contains MCA x MineColonies Integration 1.0.9 Hotfix. Its own comp
 - Separate personal and MineColonies civilisation progress.
 - Shared colony progression available to the owner, or to players with MineColonies PLACE_BLOCKS permission while inside the colony.
 - Approved client objective interface with progress bars, detail panel, skip action, discovery journal, daily messages/contracts and civilisation progress.
+- JEI objective category when JEI 19.76.1.484 is installed; otherwise a small Go Create button is added to the player inventory screen.
 - MineColonies 1.1.1448 bridge and MCA 7.8.8 read-only resident bridge.
 - Structure and Sable sublevel discovery journal.
 - Daily optional contracts with accept/decline and validated progress.

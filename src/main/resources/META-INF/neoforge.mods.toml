@@ -108,3 +108,11 @@ type="optional"
 versionRange="*"
 ordering="AFTER"
 side="BOTH"
+
+
+[[dependencies.${mod_id}]]
+modId="jei"
+type="optional"
+versionRange="[19.76.1.484,19.76.1.485)"
+ordering="AFTER"
+side="CLIENT"

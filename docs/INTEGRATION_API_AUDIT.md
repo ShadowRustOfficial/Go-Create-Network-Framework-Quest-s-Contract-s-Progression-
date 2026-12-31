@@ -139,3 +139,15 @@ The switches in `FrameworkConfig` are enforced:
 - `ENABLE_MILITARY_INTEGRATION`: controls Simple Enemy / Combined Arms commands and their UI state.
 
 Total War and military integrations are independent toggles. Both default off; disabling either prevents military commands from operating.
+
+
+## JEI 19.76.1.484
+
+The pack pins JEI file ID 9882346, runtime mod ID `jei`. The optional plugin uses the JEI 19.76 API:
+- `@JeiPlugin` / `IModPlugin`
+- `IRecipeCategoryRegistration.addRecipeCategories`
+- `IRecipeRegistration.addRecipes`
+- `RecipeType.create`
+
+The `Go Create Objectives` JEI category lists the same objective definitions and client-synced state as the dedicated objective screen. When JEI is absent, the client adds a small `GC` button to the vanilla inventory screen instead.
+Source: https://github.com/mezz/JustEnoughItems/tree/1.21.1

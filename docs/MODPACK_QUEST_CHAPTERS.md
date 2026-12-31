@@ -57,9 +57,11 @@ Source: Create's installed-version documentation and Ponder scenes. No unverifie
 3. **Control a junction.** Install a semaphore at a railway junction and use it as part of the rail network.
 4. **Add a conductor.** Construct a conductor and use its train-summoning whistle.
 5. **Connect rolling stock.** Use the coupling block to connect or separate two trains.
-6. **Plan a journey.** Use Create Railways Navigator to search a route and configure a schedule entry; use its display boards to present route information.
-7. **Build a physics-based train.** With Loconautics installed, build a Create train using its Sable-based carriage system. Explore the bogeys, knuckle couplers, locomotive instrument panel, turntables, hoses, schedules or train mail described by the mod.
-8. **Run a freight connection.** Establish a working rail connection between a settlement and an industrial site.
+6. **Find a route.** Use the Create Railways Navigator to search between two stations and review the departure times, delays and journey details.
+7. **Set up station information.** Use its advanced displays to show platform, line and delay information, or the next stop and terminus on a train display.
+8. **Improve the schedule.** Use a Train Separation Instruction, Prioritized Destination Instruction or Schedule Sections to organise the route.
+9. **Build a physics-based train.** With Loconautics installed, build a Create train using its Sable-based carriage system. Explore the bogeys, knuckle couplers, locomotive instrument panel, turntables, hoses, schedules or train mail described by the mod.
+10. **Run a freight connection.** Establish a working rail connection between a settlement and an industrial site.
 
 Sources: https://modrinth.com/mod/create-steam-n-rails; Loconautics showcase https://modrinth.com/mod/loconautics; Create Railways Navigator JAR description.
 
@@ -94,7 +96,7 @@ Source: https://modrinth.com/project/create-new-age
 3. **Test powered flight.** Operate the vehicle and confirm that its propulsion system moves the contraption as intended.
 4. **Add flight stabilisation.** Install an Aeroworks gyroscope, provide rotational energy and check its status. The mod describes Off, Unstable and Steady states; adjust the number or RPM of gyroscopes until the ship reports a stable configuration.
 5. **Fit pilot controls.** Install a joystick or modular controller and configure a control module supported by the installed Aeroworks version.
-6. **Configure the flight computer.** Use the installed Flight Control addon and its documented controls to set up the aircraft's control system.
+6. **Configure the flight computer.** Place engines and control components so the flight computer can distribute thrust according to each engine's position and orientation. Use the system to keep the craft level, hold a fixed pitch/roll/yaw or altitude, and stabilise it against external disturbances. Check the integrated HUD for real-time flight information.
 7. **Reach the jetstream.** Use Create: Jetstreams' /jetstream status command to check flight mode and entry altitude, then reach the configured jetstream boundary.
 8. **Log the vehicle.** Use the installed Aeronautics tracking/map addon to record the vehicle where its own showcase supports that function.
 
@@ -208,34 +210,44 @@ Sources: https://modrinth.com/mod/waystones; https://modrinth.com/project/tempad
 ## Chapter 16 — Commerce and Industrial Trade
 **Mods:** Create: Numismatics; Create: Trading Floor; Create: Winery | **Era:** Early Industrialisation → Advanced Industry | **Optional**
 
-1. **Establish a trading area.** Build a dedicated market or exchange space.
-2. **Explore the currency system.** Use the installed Numismatics guide and JEI entries to identify the available currency and banking components.
-3. **Build a trading installation.** Use the Create: Trading Floor content shown by the installed version.
-4. **Develop a winery.** Build a winery using Create: Winery's documented blocks and recipes.
-5. **Record trade activity.** Keep a record of the goods produced and exchanged by the settlement.
+1. **Establish a currency supply.** Use the Numismatics coin system and its six denominations: Spur, Bevel, Sprocket, Cog, Crown and Sun.
+2. **Open a bank account.** Use a Bank Terminal to deposit and withdraw coins. Create a Bank Card to access the account through supported blocks.
+3. **Open a player-run shop.** Place and configure a Vendor to buy or sell items. Use an ID Card to give a business partner access to protected business blocks.
+4. **Automate a deposit.** Set a price on a Depositor and connect its redstone pulse to a Create contraption or signal system.
+5. **Automate villager trading.** Build a Create: Trading Floor Trading Depot and use its belts, chutes, filters, goggles and display links to automate trading with villagers over the day.
+6. **Establish a winery.** Find red or white grapes in plains or forest biomes, use a Mechanical Press to make grape pomace or apple must, then use the Wine Cellar to automate wine or cider production.
+7. **Expand the beverage range.** Use the Wine Cellar to produce red wine, white wine, rosé or cider, following the installed recipe information.
+8. **Record trade activity.** Keep a record of the goods produced and exchanged by the settlement.
 
-Source: Create: Winery JAR description ("Build your own winery with Create"); exact Numismatics and Trading Floor transaction steps require their installed-version showcase or guide before becoming fixed objectives.
+Sources: Numismatics showcase https://www.curseforge.com/minecraft/mc-mods/numismatics; Trading Floor showcase https://modrinth.com/project/create-trading-floor; Winery showcase https://www.curseforge.com/minecraft/mc-mods/create-winery.
 
 ## Chapter 17 — Storage and Supply Management
 **Mods:** Sophisticated Backpacks; Sophisticated Storage; Sophisticated Storage Create Integration; Sophisticated Backpacks Create Integration | **Era:** Settlement & Agriculture → Advanced Industry | **Optional**
 
-1. **Establish personal storage.** Craft and use a Sophisticated Backpack.
-2. **Expand the storage network.** Build a Sophisticated Storage installation.
-3. **Connect storage to industry.** Explore the installed Create integration and use its documented interaction with storage.
-4. **Organise supplies.** Maintain separate supplies for building, production and settlement operations.
+1. **Build a portable pack.** Craft a Sophisticated Backpack, choose its main and accent colours, and wear it or place it in the world.
+2. **Expand capacity.** Upgrade the backpack through its available tiers and fit a functional upgrade.
+3. **Automate collection.** Configure a Pickup Upgrade or Magnet Upgrade with a filter, then test the backpack's collection behaviour.
+4. **Establish fixed storage.** Build a Sophisticated Storage block and use a Tier Upgrade by right-clicking the storage block with the upgrade item.
+5. **Customise storage.** Add an upgrade through the storage GUI or by right-clicking the block with the upgrade item. Use the Pickup Upgrade to collect matching items using its filter.
+6. **Connect storage to industry.** Explore the installed Sophisticated Storage/Create integration and use the supported Create interaction shown by that addon.
+7. **Organise supplies.** Maintain separate supplies for building, production and settlement operations.
 
-Exact upgrade tiers, modules and automation steps remain pending the installed version's showcase/description review.
+Sources: Sophisticated Backpacks showcase https://modrinth.com/mod/sophisticated-backpacks; Sophisticated Storage showcase https://www.curseforge.com/minecraft/mc-mods/sophisticated-storage.
 
 ## Chapter 18 — Construction and Civil Engineering
 **Mods:** Quark; Blocks You Need; Copycats; Rechiseled; Rechiseled: Create; FramedBlocks; Create Deco; Create Encased; Design n' Decor; Domum Ornamentum; Refurbished Furniture; Interiors; Dawn of Time Builder; Create Rustic Structures; Create Easy Structures; Create Structures Arise | **Era:** Settlement & Agriculture → Advanced Industry | **Optional**
 
 1. **Design a civic building.** Choose a building project that supports the settlement.
-2. **Use modular block choices.** Use the installed building mods' additional block and decorative variants to complete the structure.
-3. **Add functional Create structures.** Where the installed addon provides functional structures, include one in the build.
-4. **Furnish the interior.** Use the installed furniture and interior mods to complete the rooms.
-5. **Document the finished project.** Record the building in the civilisation's project journal.
+2. **Make custom block variants.** Craft a Rechiseled chisel, right-click to open its screen, place a block in the interface and choose a decorative variant. Use the chisel in-world to exchange placed blocks for variants.
+3. **Use the Architects Cutter.** Craft a Domum Ornamentum Architects Cutter, place the requested materials in it, choose the skinned block type and collect the finished block.
+4. **Expand the palette.** Use Blocks You Need blocks and JEI to find the unique recipes for the industrial, steampunk, sci-fi, vanilla-plus and other available themes.
+5. **Add Create casings.** Use Create Encased to apply casing options to shafts, cogwheels and pipes.
+6. **Add furniture and appliances.** Furnish the interior with Refurbished Furniture blocks. Where the appliance uses the mod's electricity system, provide power through its generators and use the available switches and lights.
+7. **Add civic amenities.** Explore the furniture mod's mailbox item-delivery system and computer block/apps.
+8. **Use Quark's building options.** Explore its configurable building modules, including Japanese and industrial-style blocks, vertical slabs and wood-type variants where enabled.
+9. **Document the finished project.** Record the building in the civilisation's project journal.
 
-Sources: https://www.curseforge.com/minecraft/mc-mods/quark; Blocks You Need and Create Rustic Structures JAR descriptions. Remaining mods are grouped by their installed identities; feature-specific tasks require each mod's showcase before being made mandatory.
+Sources: Rechiseled showcase https://modrinth.com/mod/rechiseled; Domum Ornamentum showcase https://www.curseforge.com/minecraft/mc-mods/domum-ornamentum; Blocks You Need showcase https://www.curseforge.com/minecraft/mc-mods/blocks-you-need; Create Encased showcase https://www.curseforge.com/minecraft/mc-mods/create-encased; Refurbished Furniture showcase https://www.curseforge.com/minecraft/mc-mods/refurbished-furniture; Quark showcase https://www.curseforge.com/minecraft/mc-mods/quark. Other listed building addons remain subject to their own source review.
 
 ## Chapter 19 — Survival, Combat and Night Operations
 **Mods:** UndeadNights; Better Combat; Better Mob Combat: Reimagined; Armor of the Ages; Armour and weapon addons | **Era:** Survival & Exploration → Optional defence branch
@@ -285,3 +297,15 @@ The chapters above are the content specification for the next implementation pas
 - IDAS: https://modrinth.com/project/idas
 - Ancient Structures: https://modrinth.com/mod/ancient-structures
 - Quark: https://www.curseforge.com/minecraft/mc-mods/quark
+- Numismatics: https://www.curseforge.com/minecraft/mc-mods/numismatics
+- Create Trading Floor: https://modrinth.com/project/create-trading-floor
+- Create Winery: https://www.curseforge.com/minecraft/mc-mods/create-winery
+- Sophisticated Backpacks: https://modrinth.com/mod/sophisticated-backpacks
+- Sophisticated Storage: https://www.curseforge.com/minecraft/mc-mods/sophisticated-storage
+- Rechiseled: https://modrinth.com/mod/rechiseled
+- Domum Ornamentum: https://www.curseforge.com/minecraft/mc-mods/domum-ornamentum
+- Blocks You Need: https://www.curseforge.com/minecraft/mc-mods/blocks-you-need
+- Refurbished Furniture: https://www.curseforge.com/minecraft/mc-mods/refurbished-furniture
+- Create Encased: https://www.curseforge.com/minecraft/mc-mods/create-encased
+- Create Railways Navigator: https://www.curseforge.com/minecraft/mc-mods/create-railways-navigator
+- Create Flight Control: https://www.curseforge.com/minecraft/mc-mods/create-flight-control

@@ -168,7 +168,7 @@ public final class ObjectiveScreen extends Screen {
             if (details != null) {
                 g.drawString(font, details.chapter(), detailLeft + 14, y + 160, 0xFFD8B77C, false);
                 g.drawWordWrap(font, Component.literal(selected.description()), detailLeft + 14, y + 176, 266, 0xFFD1D4D8);
-                g.drawString(font, "QUEST STEPS", detailLeft + 14, y + 214, 0xFFD8B77C, false);
+                g.drawString(font, "QUEST STEPS  •  SCROLL TO READ ALL", detailLeft + 14, y + 214, 0xFFD8B77C, false);
                 g.enableScissor(detailLeft + 10, y + 225, x + PANEL_WIDTH - 24, y + 301);
                 int stepY = y + 229 - detailScroll;
                 int stepNumber = 1;

@@ -259,7 +259,68 @@ Sources: Rechiseled showcase https://modrinth.com/mod/rechiseled; Domum Ornament
 
 Detailed encounter rules, enemy waves and item requirements are not authored until the relevant showcases/descriptions are checked.
 
-## Chapter 20 — Source Review Queue
+## Chapter 20 — Riftborne and Gravity Engineering
+**Mod:** Create Riftborne | **Era:** Aeronautics & Advanced Engineering | **Optional advanced branch**
+
+1. **Prepare a Rift-capable aircraft.** Build an Aeronautics ship that can carry the Rift Engine multiblock.
+2. **Install the Rift Engine.** Build the multiblock onto the ship, mark an anchor, charge the engine and perform a jump across the world.
+3. **Develop stress generation.** Use the A.P.E.X. Unit to capture an anomaly and generate stress for the wider Riftborne technology branch.
+4. **Create a stasis field.** Use the Stasis Core to cancel a ship's weight so it can hover.
+5. **Control gravity.** Use the gravity tools to project fields that lift, pin or fling ships, players or mobs in a designated test area.
+6. **Explore the Rift.** Enter the hostile Rift dimension only after the expedition is prepared.
+
+Source: Create Riftborne showcase https://www.curseforge.com/minecraft/mc-mods/create-riftborne. This is an optional branch and does not gate the core aviation or space programme.
+
+## Chapter 21 — Propulsion, Refining and Industrial Utilities
+**Mods:** Create: Simulated Thrusters; Create Diesel Generators; Create: Liquid Fuel; Create Cobblestone; Create: Dragons Plus | **Era:** Advanced Industry → Aeronautics
+
+1. **Install a redstone thruster.** Place a Create: Simulated Thrusters Redstone Thruster on an aircraft, supply rotational force and control it with a redstone signal. Adjust the signal strength and kinetic speed to change its output.
+2. **Test a fuelled thruster.** Install a Blaze Thruster and supply blaze fuel. Compare the low-grade, standard and superheated fuel grades described by the mod.
+3. **Establish oil handling.** Use the Create Diesel Generators content to work with its pumpjacks, oil barrels, canisters and fuels. Follow the installed version's Ponder scenes and JEI recipes for the exact processing sequence.
+4. **Build a generator.** Construct and operate one of the compact diesel engines/generators described by the addon, then explore its available engine upgrades.
+5. **Use liquid fuel with Create.** Feed a supported fluid fuel into a Blaze Burner using Create: Liquid Fuel.
+6. **Build a resource generator.** Craft a Create Cobblestone mechanical generator, set its output type by clicking it with a valid item, connect the required SU and test one of the supported outputs: cobblestone, stone, basalt, limestone or scoria.
+7. **Automate bulk processing.** Use Create: Dragons Plus with an Encased Fan to bulk-colour items using dye fluids, bulk-freeze using Powder Snow, or bulk-end using a Dragon Head or Dragon's Breath fluid.
+
+Sources: Create: Simulated Thrusters https://www.curseforge.com/minecraft/mc-mods/create-simulated-thrusters; Create Diesel Generators https://www.curseforge.com/minecraft/mc-mods/create-diesel-generators; Create: Liquid Fuel https://www.curseforge.com/minecraft/mc-mods/create-liquid-fuel; Create Cobblestone https://www.curseforge.com/minecraft/mc-mods/create-cobblestone; Create: Dragons Plus https://modrinth.com/mod/create-dragons-plus.
+
+## Chapter 22 — Package Delivery and Persistent Logistics
+**Mods:** Create: Mobile Packages; Create: Power Loader | **Era:** Advanced Industry | **Optional logistics branch**
+
+1. **Prepare a package delivery.** Use Create's package system and the Mobile Packages addon to set up delivery of a Create package directly to a player.
+2. **Install a local chunk loader.** Build an Andesite chunk loader and use it to load a single chunk.
+3. **Expand the loading area.** Build a Brass chunk loader and configure its loading range from 1×1 up to 5×5 chunks.
+4. **Load a transport route.** Attach a Power Loader to a Train Station or install it on a train/contraption as supported by the addon.
+5. **Control loading.** Use the server configuration and in-game contraption controls to toggle loading where supported.
+6. **Document the logistics route.** Record which package destinations and industrial sites rely on persistent loading.
+
+Sources: Create: Mobile Packages description https://www.curseforge.com/minecraft/mc-mods/create-mobile-packages; Create: Power Loader showcase https://www.curseforge.com/minecraft/mc-mods/create-power-loader.
+
+## Chapter 23 — Hypertube Transit
+**Mod:** Create: Hypertubes | **Era:** Early Industrialisation → Advanced Industry | **Optional transport branch**
+
+1. **Lay a tube route.** Build a continuous hypertube route between two locations.
+2. **Install an entrance.** Place a Hypertube Entrance at the start of the route.
+3. **Power the entrance.** Supply the entrance with a cogwheel as described by the mod.
+4. **Set the entrance mode.** Use a wrench to select the preferred entrance mode.
+5. **Travel the route.** Enter the tube and ride it to the destination.
+6. **Extend the network.** Add curves or longer straight sections to connect additional sites.
+
+Source: Create: Hypertubes showcase https://modrinth.com/mod/hypertube. The mod is marked as actively developed; treat this as an optional feature and retest after version updates.
+
+## Chapter 24 — Drone Operations
+**Mod:** WarZone Drones | **Era:** Aeronautics & Advanced Engineering | **Optional reconnaissance branch**
+
+1. **Build a drone.** Use the 3D workbench to assemble a drone from the available parts.
+2. **Prepare the pilot equipment.** Equip the FPV goggles and establish a live video link to the drone.
+3. **Configure the fleet.** Explore the five drone types and the effect of different parts on how they fly.
+4. **Prepare recovery.** Set up charging stations and landing pads that can call drones home.
+5. **Test remote flight.** Pilot the drone using the FPV view and monitor the displayed battery, link, speed, height and return information.
+6. **Explore specialist equipment.** Use the available jammers, capture nets and modules where appropriate to the drone being tested.
+
+Source: WarZone Drones showcase https://www.curseforge.com/minecraft/mc-mods/warzone-drones. Any destructive payload or PvP use remains subject to server rules and is not a core progression requirement.
+
+## Chapter 25 — Source Review Queue
 The following installed mods are recognised by the uploaded JAR audit but do not yet have enough showcase/description detail in the first source pass to receive a feature-specific quest without inventing mechanics. They remain available in gameplay; this is a review queue, not a claim that they are unsupported.
 
 - Create: Riftborne; Create: Cobblestone; Create: Mobile Packages; Create: Hypertube; Create: Threaded Trains; Create: Escalated; Create: Dragons Plus; Create: Vibrant Vaults; Create: Enchantment Industry; Create: Power Loader; Create: Diesel Generators; Create: Liquid Fuel; Create: TNT; Create: Dynamic Village; Create: Weather2 compatibility.
@@ -297,6 +358,16 @@ The chapters above are the content specification for the next implementation pas
 - IDAS: https://modrinth.com/project/idas
 - Ancient Structures: https://modrinth.com/mod/ancient-structures
 - Quark: https://www.curseforge.com/minecraft/mc-mods/quark
+- Create Riftborne: https://www.curseforge.com/minecraft/mc-mods/create-riftborne
+- Create Simulated Thrusters: https://www.curseforge.com/minecraft/mc-mods/create-simulated-thrusters
+- Create Diesel Generators: https://www.curseforge.com/minecraft/mc-mods/create-diesel-generators
+- Create Liquid Fuel: https://www.curseforge.com/minecraft/mc-mods/create-liquid-fuel
+- Create Cobblestone: https://www.curseforge.com/minecraft/mc-mods/create-cobblestone
+- Create Dragons Plus: https://modrinth.com/mod/create-dragons-plus
+- Create Mobile Packages: https://www.curseforge.com/minecraft/mc-mods/create-mobile-packages
+- Create Power Loader: https://www.curseforge.com/minecraft/mc-mods/create-power-loader
+- Create Hypertubes: https://modrinth.com/mod/hypertube
+- WarZone Drones: https://www.curseforge.com/minecraft/mc-mods/warzone-drones
 - Numismatics: https://www.curseforge.com/minecraft/mc-mods/numismatics
 - Create Trading Floor: https://modrinth.com/project/create-trading-floor
 - Create Winery: https://www.curseforge.com/minecraft/mc-mods/create-winery

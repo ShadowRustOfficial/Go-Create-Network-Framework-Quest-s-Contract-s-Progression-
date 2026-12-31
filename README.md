@@ -10,17 +10,21 @@ The following exact CurseForge file IDs are pinned as compile-only integration a
 |---|---|
 | MineColonies | 1.1.1448 |
 | MCA Reborn | 7.8.8 |
+| MCA x MineColonies Integration | 1.0.9 Hotfix |
 | Create | 6.0.10 |
-| Create Aeronautics | bundled 1.3.3 (aeronautics_bundled mod ID) |
+| Create Aeronautics | bundled 1.3.3; nested `aeronautics` mod ID |
 | Sable | 2.0.7 |
-| TaCZ | 1.1.8 |
+| Sable Companion | 1.6.0 (exact compatible version) |
+| TaCZ | 1.1.8-hotfix-r7 |
 | Simple Enemy | 0.1.6-hotfix.1 |
 | SBW: Combined Arms | 0.1.9 |
-| Superb Warfare | 0.8.9.2 |
+| Superb Warfare | 0.8.9.2-hotfix |
+| Create Big Cannons | 5.11.7 |
+| Ponder (Create compile API) | 1.0.82 |
 
 The pack also contains MCA x MineColonies Integration 1.0.9 Hotfix. Its own compatibility behavior is left to that mod; this framework does not duplicate it. The detailed API/member audit and exact CurseForge project/file IDs are in docs/INTEGRATION_API_AUDIT.md.
 
-**Known pack incompatibility:** the local cosmonautics-26.12.310-riftborne.jar requires runtime mod IDs dimensional_sable and aeronautics; the supplied pack provides sable and aeronautics_bundled. The local Cosmonautics override must be replaced with a compatible build or its missing dependencies supplied. The framework detects Cosmonautics only if it actually loads.
+**Cosmonautics compatibility verified:** the uploaded `cosmonautics-26.12.310-riftborne.jar` embeds `dimensional_sable` 1.1.0. The Create Aeronautics 1.3.3 bundle embeds a second mod JAR declaring runtime mod ID `aeronautics`. Both dependencies required by the Cosmonautics override are therefore supplied by the actual pack. Its dimension keys are `rocketnautics:moon` and `rocketnautics:deep_space`.
 
 ## Implemented systems
 
@@ -47,15 +51,15 @@ The pack also contains MCA x MineColonies Integration 1.0.9 Hotfix. Its own comp
 - /gocreate character — inspect nearby MCA residents.
 - /gocreate contract, /gocreate contract accept, /gocreate contract decline — view and manage the daily optional contract.
 - /gocreate space — check Cosmonautics dimension presence if that mod loaded.
-- /gocreate military — inspect nearby Simple Enemy units and Combined Arms platoons.
-- /gocreate military order <entityId> <OrderType> — issue an order to a unit you own (or as an operator).
+- /gocreate military — inspect nearby Simple Enemy units and Combined Arms platoons (requires `ENABLE_TOTAL_WAR=true` and `ENABLE_MILITARY_INTEGRATION=true` in the server config).
+- /gocreate military order <entityId> <OrderType> — issue an order to a unit you own (or as an operator), with the same module switches enabled.
 
 ## Build and verification
 
     gradle auditPackMetadata
     gradle build
 
-GitHub Actions audits the pinned Sable/Aeronautics JAR metadata, builds the mod and performs a dedicated-server smoke test for mixin loading. The output JAR is in build/libs/.
+GitHub Actions audits the pinned integration JAR metadata (including nested Aeronautics and Sable Companion JARs), builds the mod and performs a dedicated-server smoke test for mixin loading. The output JAR is in build/libs/.
 
 ## Design rules
 

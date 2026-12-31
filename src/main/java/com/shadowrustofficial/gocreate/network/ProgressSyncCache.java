@@ -14,6 +14,7 @@ public final class ProgressSyncCache {
     private static String contract = "";
     private static boolean contractComplete, contractAccepted, contractDeclined;
     private static int contractProgress, contractTarget;
+    private static boolean totalWarEnabled, militaryIntegrationsEnabled;
 
     private ProgressSyncCache() {}
 
@@ -36,6 +37,9 @@ public final class ProgressSyncCache {
         contractDeclined = data.declined();
         contractProgress = data.progress();
         contractTarget = data.target();
+
+        totalWarEnabled = payload.modules().totalWarEnabled();
+        militaryIntegrationsEnabled = payload.modules().militaryIntegrationEnabled();
     }
 
     private static Map<String, Integer> decodeProgress(Iterable<String> entries) {
@@ -67,4 +71,6 @@ public final class ProgressSyncCache {
     public static boolean contractDeclined() { return contractDeclined; }
     public static int contractProgress() { return contractProgress; }
     public static int contractTarget() { return contractTarget; }
+    public static boolean totalWarEnabled() { return totalWarEnabled; }
+    public static boolean militaryIntegrationsEnabled() { return militaryIntegrationsEnabled; }
 }

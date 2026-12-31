@@ -1,6 +1,7 @@
 package com.shadowrustofficial.gocreate.discovery;
 
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
+import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
 import com.shadowrustofficial.gocreate.network.ProgressSyncService;
 import com.shadowrustofficial.gocreate.persistence.CivilisationProgress;
@@ -19,7 +20,7 @@ public final class DiscoveryService {
 
     /** Structure/location adapters must validate the discovery server-side before calling. */
     public static boolean discover(ServerPlayer player, ResourceLocation id, String displayName) {
-        if (player == null || player.level().isClientSide()) return false;
+        if (player == null || player.level().isClientSide() || !FrameworkConfig.ENABLE_DISCOVERY.get()) return false;
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
         PlayerProgress progress = data.getOrCreate(player.getUUID());
         if (!progress.discover(id.toString())) return false;
@@ -29,10 +30,12 @@ public final class DiscoveryService {
         player.sendSystemMessage(Component.literal("New discovery added to your journal: " + displayName));
         player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.65f, 1.15f);
         DailyContractService.recordProgress(player, "discovery", 1);
-        ObjectiveService.addProgress(data, player, "gocreate.t0.explore_surroundings", 1);
-        ObjectiveService.addProgress(data, player, "gocreate.optional.explorer", 1);
+        if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) {
+            ObjectiveService.addProgress(data, player, "gocreate.t0.explore_surroundings", 1);
+            ObjectiveService.addProgress(data, player, "gocreate.optional.explorer", 1);
+        }
 
-        if (ModList.get().isLoaded("minecolonies")) {
+        if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get() && ModList.get().isLoaded("minecolonies")) {
             MineColoniesBridge.findAccessibleColony(player).ifPresent(colony -> {
                 CivilisationProgress civilisation = data.getOrCreateCivilisation(colony.colonyId());
                 civilisation.discover(id.toString());

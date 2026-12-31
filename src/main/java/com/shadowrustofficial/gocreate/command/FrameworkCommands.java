@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.shadowrustofficial.gocreate.contracts.DailyContract;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
+import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import com.shadowrustofficial.gocreate.integration.combinedarms.CombinedArmsBridge;
 import com.shadowrustofficial.gocreate.integration.cosmonautics.CosmonauticsBridge;
 import com.shadowrustofficial.gocreate.integration.mca.McaBridge;
@@ -57,6 +58,10 @@ public final class FrameworkCommands {
             }))
             .then(Commands.literal("skip").then(Commands.argument("objective", StringArgumentType.word()).executes(context -> {
                 var player = context.getSource().getPlayerOrException();
+                if (!FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) {
+                    context.getSource().sendFailure(Component.literal("Core progression is disabled by the server."));
+                    return 0;
+                }
                 var result = ObjectiveService.skip(GoCreateWorldData.get(player.server),
                     player, StringArgumentType.getString(context, "objective"));
                 if (result.completed()) {
@@ -162,6 +167,10 @@ public final class FrameworkCommands {
                     .then(Commands.argument("entityId", IntegerArgumentType.integer(0))
                         .then(Commands.argument("order", StringArgumentType.word()).executes(context -> {
                             var player = context.getSource().getPlayerOrException();
+                            if (!FrameworkConfig.ENABLE_TOTAL_WAR.get() || !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()) {
+                                context.getSource().sendFailure(Component.literal("Total War or military integrations are disabled by the server."));
+                                return 0;
+                            }
                             if (!ModList.get().isLoaded("simpleenemymod")) {
                                 context.getSource().sendFailure(Component.literal("Simple Enemy is not installed."));
                                 return 0;
@@ -213,6 +222,10 @@ public final class FrameworkCommands {
 
     private static int showContract(net.minecraft.server.level.ServerPlayer player,
                                     net.minecraft.commands.CommandSourceStack source) {
+        if (!FrameworkConfig.ENABLE_DAILY_CONTRACTS.get()) {
+            source.sendFailure(Component.literal("Daily contracts are disabled by the server."));
+            return 0;
+        }
         DailyContract contract = DailyContractService.issueIfDue(player);
         var progress = GoCreateWorldData.get(player.server).getOrCreate(player.getUUID());
         if (contract == null) {
@@ -227,6 +240,10 @@ public final class FrameworkCommands {
 
     private static int showMilitary(net.minecraft.server.level.ServerPlayer player,
                                     net.minecraft.commands.CommandSourceStack source) {
+        if (!FrameworkConfig.ENABLE_TOTAL_WAR.get() || !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()) {
+            source.sendFailure(Component.literal("Total War or military integrations are disabled by the server."));
+            return 0;
+        }
         if (!ModList.get().isLoaded("simpleenemymod")) {
             source.sendFailure(Component.literal("Simple Enemy is not installed."));
             return 0;

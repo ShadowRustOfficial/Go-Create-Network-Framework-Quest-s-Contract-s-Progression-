@@ -33,7 +33,7 @@ public final class ObjectiveScreen extends Screen {
         addNav(x, y, 78, "CHARACTER"); x += 82;
         addNav(x, y, 76, "CONTRACTS"); x += 80;
         addNav(x, y, 92, "ACHIEVEMENTS"); x += 96;
-        addNav(x, y, 78, "TOTAL WAR");
+        if (ClientProgressCache.totalWarEnabled()) addNav(x, y, 78, "TOTAL WAR");
     }
 
     private void addNav(int x, int y, int w, String name) {
@@ -67,8 +67,15 @@ public final class ObjectiveScreen extends Screen {
                 "MCA Reborn supplies resident age, profession, personality and relationship data. Use /gocreate character to inspect nearby residents.");
             case "ACHIEVEMENTS" -> section(g, x, y, "ACHIEVEMENTS",
                 "Milestones, discoveries and optional activities are recorded by server-side validation.");
-            case "TOTAL WAR" -> section(g, x, y, "TOTAL WAR & DOMINATION",
-                "Military progression is a separate optional module. Use /gocreate military to inspect nearby Simple Enemy units and their Combined Arms platoons.");
+            case "TOTAL WAR" -> {
+                if (!ClientProgressCache.totalWarEnabled()) {
+                    section(g, x, y, "TOTAL WAR & DOMINATION", "This optional module is disabled by the server.");
+                } else if (!ClientProgressCache.militaryIntegrationsEnabled()) {
+                    section(g, x, y, "TOTAL WAR & DOMINATION", "The Total War module is enabled, but Simple Enemy / Combined Arms integration is disabled by server configuration.");
+                } else {
+                    section(g, x, y, "TOTAL WAR & DOMINATION", "Military progression is a separate optional module. Use /gocreate military to inspect nearby Simple Enemy units and their Combined Arms platoons.");
+                }
+            }
             default -> renderProfile(g, x, y);
         }
         super.render(g, mouseX, mouseY, partialTick);
@@ -143,7 +150,7 @@ public final class ObjectiveScreen extends Screen {
                 detailLeft + 14, y + 288, 0xFFB6CDAF, false);
             boolean unlocked = selected.prerequisites().stream().allMatch(ClientProgressCache::complete);
             if (selected.skippable() && unlocked && !complete) {
-                int totalXp = Minecraft.getInstance().player == null ? 0 : Minecraft.getInstance().player.totalExperience;
+                int totalXp = Minecraft.getInstance().player == null ? 0 : XpLevelMath.currentTotalXp(Minecraft.getInstance().player);
                 g.fill(detailLeft + 14, y + 302, detailLeft + 280, y + 326, 0xFF59634E);
                 g.drawString(font, "SKIP FOR " + selected.skipExperiencePoints() + " XP (~"
                     + XpLevelMath.formatLevelLoss(totalXp, selected.skipExperiencePoints()) + " lv)",

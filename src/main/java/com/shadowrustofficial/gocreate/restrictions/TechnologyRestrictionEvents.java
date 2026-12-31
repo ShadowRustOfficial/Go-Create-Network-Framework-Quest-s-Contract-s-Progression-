@@ -1,6 +1,7 @@
 package com.shadowrustofficial.gocreate.restrictions;
 
 import com.shadowrustofficial.gocreate.progression.ObjectiveRegistry;
+import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.ICancellableEvent;
@@ -16,7 +17,7 @@ public final class TechnologyRestrictionEvents {
 
     @SubscribeEvent
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.getLevel().isClientSide()) return;
+        if (!FrameworkConfig.ENABLE_CORE_PROGRESSION.get() || !(event.getEntity() instanceof ServerPlayer player) || event.getLevel().isClientSide()) return;
         TechnologyGateRegistry.deniedObjective(player, event.getItemStack()).ifPresent(id -> deny(event, player, id));
     }
 

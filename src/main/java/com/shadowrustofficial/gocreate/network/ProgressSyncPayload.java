@@ -13,7 +13,8 @@ public record ProgressSyncPayload(
     List<String> discoveries,
     List<String> objectiveProgress,
     CivilisationData civilisation,
-    ContractData contract
+    ContractData contract,
+    ModuleData modules
 ) implements CustomPacketPayload {
     public static final Type<ProgressSyncPayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath("gocreate_civilisation", "progress_sync"));
@@ -47,6 +48,15 @@ public record ProgressSyncPayload(
         public static ContractData none() { return new ContractData("", false, false, false, 0, 0); }
     }
 
+    public record ModuleData(boolean totalWarEnabled, boolean militaryIntegrationEnabled) {
+        public static final StreamCodec<ByteBuf, ModuleData> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.BOOL, ModuleData::totalWarEnabled,
+            ByteBufCodecs.BOOL, ModuleData::militaryIntegrationEnabled,
+            ModuleData::new
+        );
+        public static ModuleData none() { return new ModuleData(false, false); }
+    }
+
     public static final StreamCodec<ByteBuf, ProgressSyncPayload> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.VAR_INT, ProgressSyncPayload::eraTier,
         ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ProgressSyncPayload::completed,
@@ -54,6 +64,7 @@ public record ProgressSyncPayload(
         ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ProgressSyncPayload::objectiveProgress,
         CivilisationData.STREAM_CODEC, ProgressSyncPayload::civilisation,
         ContractData.STREAM_CODEC, ProgressSyncPayload::contract,
+        ModuleData.STREAM_CODEC, ProgressSyncPayload::modules,
         ProgressSyncPayload::new
     );
 
@@ -63,6 +74,7 @@ public record ProgressSyncPayload(
         objectiveProgress = List.copyOf(objectiveProgress);
         civilisation = civilisation == null ? CivilisationData.none() : civilisation;
         contract = contract == null ? ContractData.none() : contract;
+        modules = modules == null ? ModuleData.none() : modules;
     }
 
     @Override

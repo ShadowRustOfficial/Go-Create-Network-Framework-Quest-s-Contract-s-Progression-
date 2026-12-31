@@ -1,6 +1,7 @@
 package com.shadowrustofficial.gocreate.event;
 
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
+import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import com.shadowrustofficial.gocreate.discovery.StructureDiscoveryDetector;
 import com.shadowrustofficial.gocreate.network.ProgressSyncService;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
@@ -20,8 +21,10 @@ public final class PlayerProgressEvents {
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
-        ObjectiveService.completeWithReward(data, player, "gocreate.t0.first_steps");
-        DailyContractService.issueIfDue(player);
+        if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) {
+            ObjectiveService.completeWithReward(data, player, "gocreate.t0.first_steps");
+        }
+        if (FrameworkConfig.ENABLE_DAILY_CONTRACTS.get()) DailyContractService.issueIfDue(player);
         data.markDirtyData();
         ProgressSyncService.sync(player);
     }
@@ -29,7 +32,7 @@ public final class PlayerProgressEvents {
     @SubscribeEvent
     public static void dimensionChanged(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
-        if (ModList.get().isLoaded("rocketnautics")) {
+        if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get() && ModList.get().isLoaded("rocketnautics")) {
             com.shadowrustofficial.gocreate.integration.cosmonautics.CosmonauticsBridge.refreshProgress(player);
         }
     }
@@ -37,14 +40,16 @@ public final class PlayerProgressEvents {
     @SubscribeEvent
     public static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
-        if (player.tickCount % 40 == 0) {
+        if (FrameworkConfig.ENABLE_DISCOVERY.get() && player.tickCount % 40 == 0) {
             StructureDiscoveryDetector.check(player);
             if (ModList.get().isLoaded("sablecompanion")) {
                 com.shadowrustofficial.gocreate.integration.sable.SableBridge.detectAndDiscover(player);
             }
         }
-        if (player.tickCount % 1200 == 0) DailyContractService.issueIfDue(player);
-        if (player.tickCount % 100 == 0) {
+        if (FrameworkConfig.ENABLE_DAILY_CONTRACTS.get() && player.tickCount % 1200 == 0) {
+            DailyContractService.issueIfDue(player);
+        }
+        if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get() && player.tickCount % 100 == 0) {
             if (ModList.get().isLoaded("minecolonies")) {
                 com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge.refreshProgress(player);
             }

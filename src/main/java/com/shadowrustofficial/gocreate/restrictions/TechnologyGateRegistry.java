@@ -1,6 +1,7 @@
 package com.shadowrustofficial.gocreate.restrictions;
 
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
+import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
 import net.neoforged.fml.ModList;
 import com.shadowrustofficial.gocreate.progression.ObjectiveRegistry;
@@ -57,6 +58,7 @@ public final class TechnologyGateRegistry {
     }
 
     public static boolean hasUnlocked(ServerPlayer player, String objectiveId) {
+        if (!FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) return true;
         if (ObjectiveRegistry.get(objectiveId).isEmpty()) return false;
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
         if (data.getOrCreate(player.getUUID()).isComplete(objectiveId)) return true;

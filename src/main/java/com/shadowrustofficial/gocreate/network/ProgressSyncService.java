@@ -1,5 +1,6 @@
 package com.shadowrustofficial.gocreate.network;
 
+import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import com.shadowrustofficial.gocreate.contracts.DailyContract;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
 import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
@@ -44,7 +45,11 @@ public final class ProgressSyncService {
             List.copyOf(progress.discoveries()),
             objectiveProgress,
             civilisationData,
-            contractData
+            contractData,
+            new ProgressSyncPayload.ModuleData(
+                FrameworkConfig.ENABLE_TOTAL_WAR.get(),
+                FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()
+            )
         ));
     }
 

@@ -1,5 +1,6 @@
 package com.shadowrustofficial.gocreate.contracts;
 
+import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import com.shadowrustofficial.gocreate.network.ProgressSyncService;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
 import com.shadowrustofficial.gocreate.persistence.PlayerProgress;
@@ -25,6 +26,7 @@ public final class DailyContractService {
     }
 
     public static DailyContract issueIfDue(ServerPlayer player) {
+        if (player == null || !FrameworkConfig.ENABLE_DAILY_CONTRACTS.get()) return null;
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
         PlayerProgress progress = data.getOrCreate(player.getUUID());
         long day = player.server.overworld().getDayTime() / 24000L;
@@ -42,6 +44,7 @@ public final class DailyContractService {
     }
 
     public static boolean accept(ServerPlayer player) {
+        if (player == null || !FrameworkConfig.ENABLE_DAILY_CONTRACTS.get()) return false;
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
         PlayerProgress progress = data.getOrCreate(player.getUUID());
         DailyContract contract = get(progress.activeContract());
@@ -53,6 +56,7 @@ public final class DailyContractService {
     }
 
     public static boolean decline(ServerPlayer player) {
+        if (player == null || !FrameworkConfig.ENABLE_DAILY_CONTRACTS.get()) return false;
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
         PlayerProgress progress = data.getOrCreate(player.getUUID());
         DailyContract contract = get(progress.activeContract());
@@ -65,7 +69,7 @@ public final class DailyContractService {
 
     /** Progress is accepted only from a matching server-side event source. */
     public static boolean recordProgress(ServerPlayer player, String objectiveType, int amount) {
-        if (player == null || amount <= 0) return false;
+        if (player == null || amount <= 0 || !FrameworkConfig.ENABLE_DAILY_CONTRACTS.get()) return false;
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
         PlayerProgress progress = data.getOrCreate(player.getUUID());
         DailyContract contract = get(progress.activeContract());

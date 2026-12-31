@@ -1,5 +1,6 @@
 package com.shadowrustofficial.gocreate.production;
 
+import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
 import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
 import com.shadowrustofficial.gocreate.persistence.CivilisationProgress;
@@ -16,7 +17,7 @@ public final class ProductionTracker {
     private ProductionTracker() {}
 
     public static void record(ServerPlayer player, ResourceLocation item, int amount, Source source) {
-        if (player == null || item == null || amount <= 0) return;
+        if (player == null || item == null || amount <= 0 || !FrameworkConfig.ENABLE_MANUFACTURING.get()) return;
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
         data.getOrCreate(player.getUUID()).recordProduction(item.toString(), amount);
         data.markDirtyData();
@@ -27,7 +28,7 @@ public final class ProductionTracker {
 
     public static void recordCreateMachineOutput(ServerLevel level, BlockPos machinePos,
                                                  ResourceLocation item, int amount) {
-        if (level == null || machinePos == null || item == null || amount <= 0) return;
+        if (level == null || machinePos == null || item == null || amount <= 0 || !FrameworkConfig.ENABLE_MANUFACTURING.get()) return;
         Integer colonyId = null;
         if (ModList.get().isLoaded("minecolonies")) {
             colonyId = MineColoniesBridge.findColonyAt(level, machinePos)
@@ -36,7 +37,7 @@ public final class ProductionTracker {
         }
         GoCreateWorldData data = GoCreateWorldData.get(level.getServer());
         data.recordMachineProduction(item.toString(), amount, colonyId);
-        if (colonyId == null) return;
+        if (colonyId == null || !FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) return;
 
         CivilisationProgress civilisation = data.getOrCreateCivilisation(colonyId);
         if (!civilisation.isComplete("gocreate.t1.establish_settlement")) return;

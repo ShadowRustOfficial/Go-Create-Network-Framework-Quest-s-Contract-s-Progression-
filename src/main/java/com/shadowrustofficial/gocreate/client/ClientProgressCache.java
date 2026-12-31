@@ -22,4 +22,6 @@ public final class ClientProgressCache {
     public static boolean contractDeclined() { return ProgressSyncCache.contractDeclined(); }
     public static int contractProgress() { return ProgressSyncCache.contractProgress(); }
     public static int contractTarget() { return ProgressSyncCache.contractTarget(); }
+    public static boolean totalWarEnabled() { return ProgressSyncCache.totalWarEnabled(); }
+    public static boolean militaryIntegrationsEnabled() { return ProgressSyncCache.militaryIntegrationsEnabled(); }
 }

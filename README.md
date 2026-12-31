@@ -73,3 +73,12 @@ GitHub Actions audits the pinned integration JAR metadata (including nested Aero
 - No progression is granted from client-reported state.
 - Objective IDs are stable for save compatibility.
 - PvP, warfare and domination remain optional and do not gate core civilisation progression.
+
+
+## Server Test 2027 modpack expansion
+
+The uploaded mod archives have now been inspected recursively, including nested Jar-in-Jar metadata. The first source-grounded quest chapter catalogue is in [docs/MODPACK_QUEST_CHAPTERS.md](docs/MODPACK_QUEST_CHAPTERS.md). The uploaded binary and dependency audit is in [docs/MODPACK_JAR_AUDIT.md](docs/MODPACK_JAR_AUDIT.md).
+
+The chapter catalogue covers settlement building, MCA social progression, Create industry, railways, heavy industry, electricity, aircraft, submarines, spaceflight, artillery, optional military systems, food/cooking, exploration, wayfinding, commerce, storage and construction. It preserves the existing progression systems and explicitly marks chapters that still need a server-side completion validator.
+
+**Do not enable quests for missing dependencies.** The six uploaded archives are missing the required runtime mod IDs `farmersdelight`, `superbwarfare` and `kotlinforforge`. See the JAR audit for affected mods and the next steps. The full modpack still needs a live client/server launch test after those dependencies are restored.

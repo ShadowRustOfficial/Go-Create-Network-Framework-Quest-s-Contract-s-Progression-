@@ -2,6 +2,7 @@ package com.shadowrustofficial.gocreate.integration;
 
 import com.shadowrustofficial.gocreate.progression.ObjectiveRegistry;
 import com.shadowrustofficial.gocreate.progression.QuestContentRegistry;
+import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import net.neoforged.fml.ModList;
 
 import java.util.*;
@@ -23,7 +24,10 @@ public final class ModpackChapterStatus {
                 .filter(id -> !ModList.get().isLoaded(id))
                 .collect(Collectors.toCollection(TreeSet::new));
             boolean anyAvailable = entry.getValue().stream().anyMatch(QuestContentRegistry::available);
-            String state = missing.isEmpty() ? "AVAILABLE" : anyAvailable ? "PARTIAL" : "UNAVAILABLE";
+            boolean moduleDisabled = entry.getValue().stream().allMatch(QuestContentRegistry.Details::totalWar)
+                && (!FrameworkConfig.ENABLE_TOTAL_WAR.get() || !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get());
+            String state = moduleDisabled ? "DISABLED"
+                : missing.isEmpty() ? "AVAILABLE" : anyAvailable ? "PARTIAL" : "UNAVAILABLE";
             return entry.getKey() + "=" + state
                 + (missing.isEmpty() ? "" : " (missing: " + String.join(",", missing) + ")");
         }).collect(Collectors.joining("; "));
@@ -31,8 +35,12 @@ public final class ModpackChapterStatus {
 
     public static boolean isAvailable(String chapterName) {
         ObjectiveRegistry.bootstrapDefaults();
-        return QuestContentRegistry.all().stream()
+        var chapterTasks = QuestContentRegistry.all().stream()
             .filter(entry -> entry.getValue().chapter().equals(chapterName))
-            .anyMatch(entry -> QuestContentRegistry.available(entry.getValue()));
+            .map(Map.Entry::getValue).toList();
+        if (chapterTasks.isEmpty()) return false;
+        if (chapterTasks.stream().allMatch(QuestContentRegistry.Details::totalWar)
+            && (!FrameworkConfig.ENABLE_TOTAL_WAR.get() || !FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get())) return false;
+        return chapterTasks.stream().anyMatch(QuestContentRegistry::available);
     }
 }

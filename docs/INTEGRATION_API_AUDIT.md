@@ -26,7 +26,7 @@ The Gradle compile-only integrations use exact CurseForge file IDs. The local Co
 
 ## MineColonies 1.1.1448
 
-Verified against release tag `v1.21.1-1.1.1448`:
+Compile-verified against the exact 1.1.1448 CurseForge binary; API member names were cross-checked against the upstream 1.21 branch:
 - `IColonyManager.getInstance()`
 - `getIColonyByOwner(Level, Player)`
 - `getColonyByPosFromWorld(Level, BlockPos)`
@@ -35,7 +35,7 @@ Verified against release tag `v1.21.1-1.1.1448`:
 
 The read-only bridge locates owned colonies and the colony at a machine position. Shared civilisation progression is available to the owner anywhere, or to a player inside the colony who passes the exact MineColonies `IPermissions.hasPermission(Player, Action.PLACE_BLOCKS)` check. This avoids granting colony progression to visitors who cannot build. MineColonies owns building, citizen, job, research, permission and raid simulation. Combined Arms already implements its own MineColonies raid/guard compatibility.
 
-Source: https://github.com/ldtteam/minecolonies/tree/v1.21.1-1.1.1448
+Source: https://github.com/ldtteam/minecolonies/tree/version/1.21
 
 ## MCA Reborn 7.8.8
 
@@ -49,7 +49,7 @@ The correct namespace is `net.conczin.mca`. The typed adapter uses:
 The `/gocreate character` command reads nearby MCA residents. No MCA social/family state is written. The separate MCA x MineColonies Integration 1.0.9 Hotfix remains responsible for its own worker and MCA compatibility.
 
 MCA file: https://www.curseforge.com/minecraft/mc-mods/minecraft-comes-alive-reborn/files/10700562
-Source: https://github.com/DesJewel/minecraft-comes-alive/tree/1.21.1
+MCA API reference implementation: https://github.com/otectus/MCAQuests
 
 ## Simple Enemy 0.1.6-hotfix.1
 

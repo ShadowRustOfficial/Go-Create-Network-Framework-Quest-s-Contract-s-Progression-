@@ -87,7 +87,7 @@ public final class ObjectiveScreen extends Screen {
     private List<ObjectiveDefinition> visibleObjectives() {
         return ObjectiveRegistry.all().stream()
             .filter(o -> (o.category() == ObjectiveCategory.OPTIONAL) == optionalObjectives)
-            .filter(o -> QuestContentRegistry.available(o.id()))
+            .filter(o -> ClientProgressCache.questAvailable(o.id()))
             .filter(o -> QuestContentRegistry.details(o.id())
                 .map(details -> !details.totalWar() || ClientProgressCache.totalWarEnabled())
                 .orElse(true))
@@ -156,7 +156,7 @@ public final class ObjectiveScreen extends Screen {
             left, y + 365, 0xFF9299A3, false);
         g.fill(detailLeft, y + 130, x + PANEL_WIDTH - 24, y + 362, 0xFF303740);
         if (selected == null || ((selected.category() == ObjectiveCategory.OPTIONAL) != optionalObjectives)
-            || !QuestContentRegistry.available(selected.id())
+            || !ClientProgressCache.questAvailable(selected.id())
             || QuestContentRegistry.details(selected.id()).map(details -> details.totalWar()
                 && !ClientProgressCache.totalWarEnabled()).orElse(false)
             || (QuestContentRegistry.requiresMilitaryIntegration(selected.id())

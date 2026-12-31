@@ -89,9 +89,10 @@ public final class ObjectiveScreen extends Screen {
             .filter(o -> (o.category() == ObjectiveCategory.OPTIONAL) == optionalObjectives)
             .filter(o -> QuestContentRegistry.available(o.id()))
             .filter(o -> QuestContentRegistry.details(o.id())
-                .map(details -> !details.totalWar() || (ClientProgressCache.totalWarEnabled()
-                    && ClientProgressCache.militaryIntegrationsEnabled()))
+                .map(details -> !details.totalWar() || ClientProgressCache.totalWarEnabled())
                 .orElse(true))
+            .filter(o -> !QuestContentRegistry.requiresMilitaryIntegration(o.id())
+                || ClientProgressCache.militaryIntegrationsEnabled())
             .sorted(java.util.Comparator
                 .comparingInt((ObjectiveDefinition o) -> o.era().tier())
                 .thenComparing(o -> chapterLabel(o)))
@@ -157,7 +158,9 @@ public final class ObjectiveScreen extends Screen {
         if (selected == null || ((selected.category() == ObjectiveCategory.OPTIONAL) != optionalObjectives)
             || !QuestContentRegistry.available(selected.id())
             || QuestContentRegistry.details(selected.id()).map(details -> details.totalWar()
-                && (!ClientProgressCache.totalWarEnabled() || !ClientProgressCache.militaryIntegrationsEnabled())).orElse(false)) {
+                && !ClientProgressCache.totalWarEnabled()).orElse(false)
+            || (QuestContentRegistry.requiresMilitaryIntegration(selected.id())
+                && !ClientProgressCache.militaryIntegrationsEnabled())) {
             g.drawString(font, "OBJECTIVE DETAILS", detailLeft + 14, y + 146, 0xFFE6D5B8, false);
             g.drawWordWrap(font, Component.literal("Choose an objective from the chapter list. Its description, prerequisites, reward and skip rules will appear here."),
                 detailLeft + 14, y + 171, 266, 0xFFD1D4D8);

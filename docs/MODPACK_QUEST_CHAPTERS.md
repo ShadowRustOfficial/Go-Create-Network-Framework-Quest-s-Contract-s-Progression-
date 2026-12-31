@@ -384,7 +384,7 @@ The chapters above are the content specification for the next implementation pas
 
 ## In-game implementation — current development branch
 
-The chapter catalogue is now registered as **93 individual in-game quest objectives** in `QuestContentRegistry`. The existing J-key screen groups objectives by chapter in the Optional Activities list, shows the practical task steps, completion method, reward and progress, and supports scrolling through the full catalogue.
+The chapter catalogue is now registered as **93 individual in-game quest objectives** in `QuestContentRegistry`. The existing J-key screen groups objectives by chapter in the Optional Activities list, shows the practical task steps, completion method, reward and progress, and supports scrolling through the full catalogue. Of these, **18 are automatically validated by server events or mod APIs** and **75 use explicit staff verification** for complex builds and multi-step outcomes that cannot be reliably inferred from generic block/item events.
 
 Server-side automatic validators currently cover:
 - MineColonies colony detection and the existing MineColonies API integration.

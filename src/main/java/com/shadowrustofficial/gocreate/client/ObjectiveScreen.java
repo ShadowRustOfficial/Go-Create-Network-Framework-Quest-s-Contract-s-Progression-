@@ -153,7 +153,10 @@ public final class ObjectiveScreen extends Screen {
         g.drawString(font, "Select an objective to inspect its requirements and rewards.",
             left, y + 365, 0xFF9299A3, false);
         g.fill(detailLeft, y + 130, x + PANEL_WIDTH - 24, y + 362, 0xFF303740);
-        if (selected == null || ((selected.category() == ObjectiveCategory.OPTIONAL) != optionalObjectives)) {
+        if (selected == null || ((selected.category() == ObjectiveCategory.OPTIONAL) != optionalObjectives)
+            || !QuestContentRegistry.available(selected.id())
+            || QuestContentRegistry.details(selected.id()).map(details -> details.totalWar()
+                && (!ClientProgressCache.totalWarEnabled() || !ClientProgressCache.militaryIntegrationsEnabled())).orElse(false)) {
             g.drawString(font, "OBJECTIVE DETAILS", detailLeft + 14, y + 146, 0xFFE6D5B8, false);
             g.drawWordWrap(font, Component.literal("Choose an objective from the chapter list. Its description, prerequisites, reward and skip rules will appear here."),
                 detailLeft + 14, y + 171, 266, 0xFFD1D4D8);
@@ -168,10 +171,10 @@ public final class ObjectiveScreen extends Screen {
                 int stepY = y + 229;
                 int stepNumber = 1;
                 for (String step : details.steps()) {
-                    if (stepY > y + 304) break;
+                    if (stepY > y + 298) break;
                     var lines = font.split(Component.literal(stepNumber + ". " + step), 266);
                     for (var line : lines) {
-                        if (stepY > y + 306) break;
+                        if (stepY > y + 300) break;
                         g.drawString(font, line, detailLeft + 14, stepY, 0xFFD1D4D8, false);
                         stepY += 10;
                     }
@@ -179,7 +182,9 @@ public final class ObjectiveScreen extends Screen {
                     stepY += 2;
                 }
                 String method = details.staffVerification() ? "COMPLETION: STAFF VERIFIED" : "COMPLETION: SERVER TRACKED";
-                g.drawString(font, method, detailLeft + 14, y + 316, 0xFF9299A3, false);
+                g.drawString(font, method, detailLeft + 14, y + 307, 0xFF9299A3, false);
+                g.drawString(font, "REWARD  •  " + selected.reward().experiencePoints() + " XP",
+                    detailLeft + 14, y + 319, 0xFFB6CDAF, false);
             } else {
                 g.drawWordWrap(font, Component.literal(selected.description()), detailLeft + 14, y + 165, 266, 0xFFD1D4D8);
                 g.drawString(font, "PREREQUISITES", detailLeft + 14, y + 224, 0xFFD8B77C, false);

@@ -67,6 +67,21 @@ public final class ObjectiveService {
         return completeWithReward(data, player, id).completed();
     }
 
+    /** Sets progress from a live inventory snapshot without consuming the player's items. */
+    public static boolean setInventoryProgress(GoCreateWorldData data, ServerPlayer player, String id, int amount) {
+        ObjectiveDefinition objective = ObjectiveRegistry.get(id).orElse(null);
+        if (objective == null || objective.category() != ObjectiveCategory.OPTIONAL) return false;
+        PlayerProgress progress = data.getOrCreate(player.getUUID());
+        if (progress.isComplete(id)) return false;
+        int before = progress.objectiveProgress(id);
+        int current = Math.max(0, Math.min(objective.targetCount(), amount));
+        if (before == current) return false;
+        progress.setObjectiveProgress(id, current, objective.targetCount());
+        data.markDirtyData();
+        if (current >= objective.targetCount()) completeWithReward(data, player, id);
+        return true;
+    }
+
     /** Adds validated colony-side progress; colony milestones never grant personal XP directly. */
     public static boolean addCivilisationProgress(GoCreateWorldData data, CivilisationProgress progress,
                                                    String id, int amount) {

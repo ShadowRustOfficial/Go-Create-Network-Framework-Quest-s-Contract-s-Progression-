@@ -31,4 +31,9 @@ public final class ClientProgressCache {
     public static int contractTarget() { return ProgressSyncCache.contractTarget(); }
     public static boolean totalWarEnabled() { return ProgressSyncCache.totalWarEnabled(); }
     public static boolean militaryIntegrationsEnabled() { return ProgressSyncCache.militaryIntegrationsEnabled(); }
+    public static boolean coreProgressionEnabled() { return ProgressSyncCache.coreProgressionEnabled(); }
+    public static boolean discoveryEnabled() { return ProgressSyncCache.discoveryEnabled(); }
+    public static boolean dailyContractsEnabled() { return ProgressSyncCache.dailyContractsEnabled(); }
+    public static boolean manufacturingEnabled() { return ProgressSyncCache.manufacturingEnabled(); }
+    public static boolean canManageConfig() { return ProgressSyncCache.canManageConfig(); }
 }

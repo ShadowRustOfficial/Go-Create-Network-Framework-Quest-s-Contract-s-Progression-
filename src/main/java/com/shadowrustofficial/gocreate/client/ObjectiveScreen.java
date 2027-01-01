@@ -240,6 +240,7 @@ public final class ObjectiveScreen extends Screen {
         int left = x + 28, right = x + PANEL_WIDTH - 28;
         int rowY = y + 160 - scroll;
         int shown = 0;
+        g.enableScissor(left, y + 151, right, y + 356);
         for (ObjectiveDefinition objective : ObjectiveRegistry.all().stream()
             .filter(o -> o.category() != ObjectiveCategory.OPTIONAL)
             .filter(o -> ClientProgressCache.questAvailable(o.id()))
@@ -267,6 +268,7 @@ public final class ObjectiveScreen extends Screen {
             g.drawWordWrap(font, Component.literal("There are no currently unlocked core quests awaiting completion. Complete earlier objectives to unlock the next chapter, or check Messages for today's trader offer."),
                 left, y + 170, 650, 0xFFECEDE5);
         }
+        g.disableScissor();
         g.drawString(font, "Trader offers and replies remain in MESSAGES.", left, y + 365, 0xFFB8C2B4, false);
     }
 
@@ -368,9 +370,8 @@ public final class ObjectiveScreen extends Screen {
         boolean declined = ClientProgressCache.contractDeclined();
         boolean complete = ClientProgressCache.contractComplete();
         if (accepted || declined || complete) {
-            String reply = complete ? "Deal completed. Pleasure doing business."
-                : declined ? "I'm not interested in this offer."
-                : "I'll take the deal. I'll get the requested goods to you.";
+            String reply = complete ? contract.completedReply()
+                : declined ? contract.declinedReply() : contract.acceptedReply();
             g.fill(right - 330, y + 228, right - 14, y + 270, 0xFF24564F);
             g.fill(right - 18, y + 228, right - 14, y + 270, 0xFFB88952);
             g.drawString(font, "YOU", right - 314, y + 235, 0xFFE8C58A, false);

@@ -86,7 +86,8 @@ public record ProgressSyncPayload(
             contract = contract == null ? ContractData.none() : contract;
             modules = modules == null ? ModuleData.none() : modules;
             availableQuests = availableQuests == null ? List.of() : List.copyOf(availableQuests);
-            nearbyResidents = nearbyResidents == null ? List.of() : List.copyOf(nearbyResidents);\n            claims = claims == null ? ClaimData.none() : claims;
+            nearbyResidents = nearbyResidents == null ? List.of() : List.copyOf(nearbyResidents);
+            claims = claims == null ? ClaimData.none() : claims;
         }
         public static ClientStateData none() {
             return new ClientStateData(ContractData.none(), ModuleData.none(), List.of(), List.of(), ClaimData.none());

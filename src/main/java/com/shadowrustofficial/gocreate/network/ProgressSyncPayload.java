@@ -47,20 +47,19 @@ public record ProgressSyncPayload(
         public static ContractData none() { return new ContractData("", false, false, false, 0, 0); }
     }
 
-    public record ModuleData(boolean totalWarEnabled, boolean militaryIntegrationEnabled,
-                              boolean coreProgression, boolean discovery, boolean dailyContracts,
-                              boolean manufacturing, boolean canManageConfig) {
+    public record ModuleData(int flags, boolean canManageConfig) {
         public static final StreamCodec<ByteBuf, ModuleData> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL, ModuleData::totalWarEnabled,
-            ByteBufCodecs.BOOL, ModuleData::militaryIntegrationEnabled,
-            ByteBufCodecs.BOOL, ModuleData::coreProgression,
-            ByteBufCodecs.BOOL, ModuleData::discovery,
-            ByteBufCodecs.BOOL, ModuleData::dailyContracts,
-            ByteBufCodecs.BOOL, ModuleData::manufacturing,
+            ByteBufCodecs.VAR_INT, ModuleData::flags,
             ByteBufCodecs.BOOL, ModuleData::canManageConfig,
             ModuleData::new
         );
-        public static ModuleData none() { return new ModuleData(false, false, true, true, true, true, false); }
+        public boolean totalWarEnabled() { return (flags & 1) != 0; }
+        public boolean militaryIntegrationEnabled() { return (flags & 2) != 0; }
+        public boolean coreProgression() { return (flags & 4) != 0; }
+        public boolean discovery() { return (flags & 8) != 0; }
+        public boolean dailyContracts() { return (flags & 16) != 0; }
+        public boolean manufacturing() { return (flags & 32) != 0; }
+        public static ModuleData none() { return new ModuleData(60, false); }
     }
 
     public record ClientStateData(ContractData contract, ModuleData modules, List<String> availableQuests, List<String> nearbyResidents) {

@@ -64,7 +64,12 @@ public final class ProgressSyncService {
                 contractData,
                 new ProgressSyncPayload.ModuleData(
                     FrameworkConfig.ENABLE_TOTAL_WAR.get(),
-                    FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()
+                    FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get(),
+                    FrameworkConfig.ENABLE_CORE_PROGRESSION.get(),
+                    FrameworkConfig.ENABLE_DISCOVERY.get(),
+                    FrameworkConfig.ENABLE_DAILY_CONTRACTS.get(),
+                    FrameworkConfig.ENABLE_MANUFACTURING.get(),
+                    player.hasPermissions(2)
                 ),
                 availableQuests,
                 nearbyResidents

@@ -194,14 +194,16 @@ public final class ObjectiveScreen extends Screen {
                     stepY += 2;
                 }
                 g.disableScissor();
-                String method = "COMPLETION: AUTOMATIC SERVER TRACKED";
+                String method = details.trigger() == QuestContentRegistry.Trigger.INVENTORY_NAMESPACE
+                    ? "COMPLETION: INVENTORY TRACKED" : "COMPLETION: AUTOMATIC SERVER TRACKED";
                 g.drawString(font, method, detailLeft + 14, y + 307, 0xFFB8C2B4, false);
                 g.drawString(font, "REWARD  •  " + selected.reward().experiencePoints() + " XP",
                     detailLeft + 14, y + 319, 0xFFB6CDAF, false);
             } else {
                 g.drawWordWrap(font, Component.literal(selected.description()), detailLeft + 14, y + 165, 300, 0xFFECEDE5);
                 g.drawString(font, "PREREQUISITES", detailLeft + 14, y + 224, 0xFF65D6C4, false);
-                String prereqs = selected.prerequisites().isEmpty() ? "None" : String.join(", ", selected.prerequisites());
+                String prereqs = selected.category() == ObjectiveCategory.OPTIONAL ? "None — optional objectives are always available"
+                    : selected.prerequisites().isEmpty() ? "None" : String.join(", ", selected.prerequisites());
                 g.drawWordWrap(font, Component.literal(prereqs), detailLeft + 14, y + 239, 300, 0xFFECEDE5);
                 g.drawString(font, "REWARD  •  " + selected.reward().experiencePoints() + " XP",
                     detailLeft + 14, y + 288, 0xFFB6CDAF, false);

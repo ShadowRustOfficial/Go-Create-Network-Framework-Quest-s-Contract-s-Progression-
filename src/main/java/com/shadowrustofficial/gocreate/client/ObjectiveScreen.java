@@ -54,7 +54,7 @@ public final class ObjectiveScreen extends Screen {
         if (ClientProgressCache.totalWarEnabled()) addNav(x, y, 78, "TOTAL WAR");
         if (ClientProgressCache.canManageConfig()) {
             int configX = (virtualWidth - PANEL_WIDTH) / 2 + PANEL_WIDTH - 142;
-            addNav(configX, (virtualHeight - PANEL_HEIGHT) / 2 + 9, 124, "ADMIN CONFIG");
+            addNav(configX, (virtualHeight - PANEL_HEIGHT) / 2 + 28, 124, "ADMIN CONFIG");
         }
     }
 

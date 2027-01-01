@@ -173,7 +173,7 @@ public final class QuestContentRegistry {
                 .orElseThrow(() -> new IllegalStateException("Quest objective not registered: " + id));
             if (details.steps().isEmpty()) throw new IllegalStateException("Quest has no steps: " + id);
             if (details.requiredMods().isEmpty()) throw new IllegalStateException("Quest has no dependency gate: " + id);
-            if (details.staffVerification() || details.trigger() == Trigger.MOD_ACTIVITY) {
+            if (details.staffVerification()) {
                 throw new IllegalStateException("Staff-verified quests are not supported: " + id);
             }
             if (details.trigger() == Trigger.DIMENSION && details.dimension().isBlank()) {

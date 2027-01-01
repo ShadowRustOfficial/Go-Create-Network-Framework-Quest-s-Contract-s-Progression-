@@ -62,7 +62,19 @@ public record ProgressSyncPayload(
         public static ModuleData none() { return new ModuleData(60, false); }
     }
 
-    public record ClientStateData(ContractData contract, ModuleData modules, List<String> availableQuests, List<String> nearbyResidents) {
+    public record ClaimData(int subLevels, long totalArea, int rank, String owner) {
+        public static final StreamCodec<ByteBuf, ClaimData> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, ClaimData::subLevels,
+            ByteBufCodecs.VAR_LONG, ClaimData::totalArea,
+            ByteBufCodecs.VAR_INT, ClaimData::rank,
+            ByteBufCodecs.STRING_UTF8, ClaimData::owner,
+            ClaimData::new
+        );
+        public ClaimData { owner = owner == null ? "" : owner; }
+        public static ClaimData none() { return new ClaimData(0, 0L, 0, ""); }
+    }
+
+    public record ClientStateData(ContractData contract, ModuleData modules, List<String> availableQuests, List<String> nearbyResidents, ClaimData claims) {
         public static final StreamCodec<ByteBuf, ClientStateData> STREAM_CODEC = StreamCodec.composite(
             ContractData.STREAM_CODEC, ClientStateData::contract,
             ModuleData.STREAM_CODEC, ClientStateData::modules,
@@ -74,10 +86,10 @@ public record ProgressSyncPayload(
             contract = contract == null ? ContractData.none() : contract;
             modules = modules == null ? ModuleData.none() : modules;
             availableQuests = availableQuests == null ? List.of() : List.copyOf(availableQuests);
-            nearbyResidents = nearbyResidents == null ? List.of() : List.copyOf(nearbyResidents);
+            nearbyResidents = nearbyResidents == null ? List.of() : List.copyOf(nearbyResidents);\n            claims = claims == null ? ClaimData.none() : claims;
         }
         public static ClientStateData none() {
-            return new ClientStateData(ContractData.none(), ModuleData.none(), List.of(), List.of());
+            return new ClientStateData(ContractData.none(), ModuleData.none(), List.of(), List.of(), ClaimData.none());
         }
     }
 

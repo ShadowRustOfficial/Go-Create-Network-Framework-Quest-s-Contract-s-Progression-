@@ -405,8 +405,8 @@ public final class ObjectiveScreen extends Screen {
         }
         var stats = player.getStats();
         int left = x + 30, right = x + 410, top = y + 151;
-        g.fill(left - 8, top - 8, x + 398, y + 294, 0xFF2E4035);
-        g.fill(right - 8, top - 8, x + PANEL_WIDTH - 28, y + 294, 0xFF2E4035);
+        g.fill(left - 8, top - 8, x + 398, y + 300, 0xFF2E4035);
+        g.fill(right - 8, top - 8, x + PANEL_WIDTH - 28, y + 300, 0xFF2E4035);
         g.drawString(font, "VITALS & STATUS", left, top, 0xFF65D6C4, false);
         g.drawString(font, "LIFETIME STATISTICS", right, top, 0xFF65D6C4, false);
         String[] status = {
@@ -415,12 +415,14 @@ public final class ObjectiveScreen extends Screen {
             "Armour: " + player.getArmorValue(),
             "Experience level: " + player.experienceLevel,
             "Era: " + ClientProgressCache.eraTier() + " • " + Era.byTier(ClientProgressCache.eraTier()).displayName(),
-            "Objectives: " + ObjectiveRegistry.all().stream().filter(o -> ClientProgressCache.complete(o.id())).count()
+            "Objectives: " + ObjectiveRegistry.all().stream().filter(o -> ClientProgressCache.complete(o.id())).count(),
+            "Score: " + player.getScore(),
+            "Game mode: " + (Minecraft.getInstance().gameMode == null ? "Unknown" : Minecraft.getInstance().gameMode.getPlayerMode().getName())
         };
-        int lineY = top + 22;
+        int lineY = top + 18;
         for (String line : status) {
             g.drawString(font, line, left, lineY, 0xFFECEDE5, false);
-            lineY += 19;
+            lineY += 16;
         }
         long seconds = stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.PLAY_TIME) / 20L;
         String[] lifetime = {
@@ -429,12 +431,14 @@ public final class ObjectiveScreen extends Screen {
             "Sprinted: " + String.format(java.util.Locale.ROOT, "%.2f km", stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.SPRINT_ONE_CM) / 100000.0),
             "Jumps: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.JUMP),
             "Mob kills: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.MOB_KILLS),
-            "Deaths: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.DEATHS)
+            "Player kills: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.PLAYER_KILLS),
+            "Deaths: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.DEATHS),
+            "Damage dealt: " + String.format(java.util.Locale.ROOT, "%.1f", stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.DAMAGE_DEALT) / 10.0)
         };
-        lineY = top + 22;
+        lineY = top + 18;
         for (String line : lifetime) {
             g.drawString(font, line, right, lineY, 0xFFECEDE5, false);
-            lineY += 19;
+            lineY += 16;
         }
         int residentY = y + 307;
         g.drawString(font, "NEARBY MCA RESIDENTS", x + 30, residentY, 0xFF65D6C4, false);

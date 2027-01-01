@@ -47,13 +47,20 @@ public record ProgressSyncPayload(
         public static ContractData none() { return new ContractData("", false, false, false, 0, 0); }
     }
 
-    public record ModuleData(boolean totalWarEnabled, boolean militaryIntegrationEnabled) {
+    public record ModuleData(boolean totalWarEnabled, boolean militaryIntegrationEnabled,
+                              boolean coreProgression, boolean discovery, boolean dailyContracts,
+                              boolean manufacturing, boolean canManageConfig) {
         public static final StreamCodec<ByteBuf, ModuleData> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, ModuleData::totalWarEnabled,
             ByteBufCodecs.BOOL, ModuleData::militaryIntegrationEnabled,
+            ByteBufCodecs.BOOL, ModuleData::coreProgression,
+            ByteBufCodecs.BOOL, ModuleData::discovery,
+            ByteBufCodecs.BOOL, ModuleData::dailyContracts,
+            ByteBufCodecs.BOOL, ModuleData::manufacturing,
+            ByteBufCodecs.BOOL, ModuleData::canManageConfig,
             ModuleData::new
         );
-        public static ModuleData none() { return new ModuleData(false, false); }
+        public static ModuleData none() { return new ModuleData(false, false, true, true, true, true, false); }
     }
 
     public record ClientStateData(ContractData contract, ModuleData modules, List<String> availableQuests, List<String> nearbyResidents) {

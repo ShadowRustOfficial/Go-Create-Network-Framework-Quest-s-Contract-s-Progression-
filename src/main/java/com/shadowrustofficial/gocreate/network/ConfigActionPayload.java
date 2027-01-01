@@ -43,7 +43,9 @@ public record ConfigActionPayload(String key, boolean enabled) implements Custom
             FrameworkConfig.SPEC.save();
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                 "Framework setting " + payload.key() + " set to " + payload.enabled() + "."));
-            com.shadowrustofficial.gocreate.network.ProgressSyncService.sync(player);
+            for (ServerPlayer online : player.server.getPlayerList().getPlayers()) {
+                ProgressSyncService.sync(online);
+            }
         });
     }
 }

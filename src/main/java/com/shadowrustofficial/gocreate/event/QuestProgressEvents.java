@@ -142,14 +142,14 @@ public final class QuestProgressEvents {
             QuestContentRegistry.Details details = entry.getValue();
             if (details.trigger() != trigger || details.staffVerification()
                 || !QuestContentRegistry.enabled(id)) continue;
-            if (!details.namespace().isBlank() && !namespaces.contains(details.namespace())) continue;
+            if (trigger == QuestContentRegistry.Trigger.MOD_ACTIVITY && genericActivityAssigned) continue;\n            if (!details.namespace().isBlank() && !namespaces.contains(details.namespace())) continue;
             if (trigger == QuestContentRegistry.Trigger.DIMENSION
                 && !details.dimension().isBlank() && !namespaces.contains(details.dimension())) continue;
 
             int before = progress.objectiveProgress(id);
             boolean justCompleted = ObjectiveService.addProgress(data, player, id, amount);
             int after = progress.objectiveProgress(id);
-            if (after > before) changed = true;
+            if (after > before) {\n                changed = true;\n                if (trigger == QuestContentRegistry.Trigger.MOD_ACTIVITY) genericActivityAssigned = true;\n            }
             if (justCompleted) completed = true;
         }
 

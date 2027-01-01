@@ -37,7 +37,10 @@ public final class DailyContractService {
       && !p.contractComplete() && !p.contractDeclined();
   if(!p.hasContractFor(day) && !unfinishedAccepted){
    if(available.isEmpty()){
-    player.sendSystemMessage(Component.literal("No daily offer is available: all contract categories are disabled or their required integrations are unavailable."));
+    p.issueContract(day, "");
+    data.markDirtyData();
+    player.sendSystemMessage(Component.literal("No daily offer is available today: all contract categories are disabled or their required integrations are unavailable."));
+    ProgressSyncService.sync(player);
     return null;
    }
    long seed=player.getUUID().getMostSignificantBits()^player.getUUID().getLeastSignificantBits()^(day*0x9E3779B97F4A7C15L);

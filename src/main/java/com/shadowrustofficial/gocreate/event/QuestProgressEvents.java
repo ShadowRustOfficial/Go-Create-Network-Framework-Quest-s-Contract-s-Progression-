@@ -136,6 +136,7 @@ public final class QuestProgressEvents {
         var progress = data.getOrCreate(player.getUUID());
         boolean changed = false;
         boolean completed = false;
+        boolean genericActivityAssigned = false;
 
         for (var entry : QuestContentRegistry.all()) {
             String id = entry.getKey();
@@ -150,7 +151,10 @@ public final class QuestProgressEvents {
             int before = progress.objectiveProgress(id);
             boolean justCompleted = ObjectiveService.addProgress(data, player, id, amount);
             int after = progress.objectiveProgress(id);
-            if (after > before) {\n                changed = true;\n                if (trigger == QuestContentRegistry.Trigger.MOD_ACTIVITY) genericActivityAssigned = true;\n            }
+            if (after > before) {
+                changed = true;
+                if (trigger == QuestContentRegistry.Trigger.MOD_ACTIVITY) genericActivityAssigned = true;
+            }
             if (justCompleted) completed = true;
         }
 

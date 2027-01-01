@@ -24,16 +24,22 @@ public final class ObjectiveScreen extends Screen {
 
     public ObjectiveScreen() { super(Component.literal("Go Create Civilisation")); }
 
+    private float uiScale() {
+        return Math.max(0.5F, Math.min(1.0F, Math.min((width - 16.0F) / PANEL_WIDTH, (height - 16.0F) / PANEL_HEIGHT)));
+    }
+
     @Override
     protected void init() {
-        int x = (width - PANEL_WIDTH) / 2 + 18, y = (height - PANEL_HEIGHT) / 2 + 53;
+        float scale = uiScale();
+        int virtualWidth = (int) (width / scale), virtualHeight = (int) (height / scale);
+        int x = (virtualWidth - PANEL_WIDTH) / 2 + 18, y = (virtualHeight - PANEL_HEIGHT) / 2 + 53;
         addNav(x, y, 60, "PROFILE"); x += 64;
         addNav(x, y, 82, "OBJECTIVES"); x += 86;
         addNav(x, y, 80, "DISCOVERIES"); x += 84;
         addNav(x, y, 72, "MESSAGES"); x += 76;
         addNav(x, y, 94, "CIVILISATION"); x += 98;
         addNav(x, y, 68, "INDUSTRY");
-        x = (width - PANEL_WIDTH) / 2 + 18; y += 27;
+        x = (virtualWidth - PANEL_WIDTH) / 2 + 18; y += 27;
         addNav(x, y, 80, "TECHNOLOGY"); x += 84;
         addNav(x, y, 78, "CHARACTER"); x += 82;
         addNav(x, y, 104, "ACTIVE QUESTS"); x += 108;
@@ -55,8 +61,14 @@ public final class ObjectiveScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, 0x99050B12);
-        int x = (width - PANEL_WIDTH) / 2, y = (height - PANEL_HEIGHT) / 2, right = x + PANEL_WIDTH;
+        float scale = uiScale();
+        g.pose().pushPose();
+        g.pose().scale(scale, scale, 1.0F);
+        mouseX = (int) (mouseX / scale);
+        mouseY = (int) (mouseY / scale);
+        int virtualWidth = (int) (width / scale), virtualHeight = (int) (height / scale);
+        g.fill(0, 0, virtualWidth, virtualHeight, 0x99050B12);
+        int x = (virtualWidth - PANEL_WIDTH) / 2, y = (virtualHeight - PANEL_HEIGHT) / 2, right = x + PANEL_WIDTH;
         g.fill(x - 1, y - 1, right + 1, y + PANEL_HEIGHT + 1, 0xFF526B55);
         g.fill(x, y, right, y + PANEL_HEIGHT, 0xFF18231D);
         g.fill(x, y, right, y + 4, 0xFF4EC6B0);
@@ -90,6 +102,7 @@ public final class ObjectiveScreen extends Screen {
             default -> renderProfile(g, x, y);
         }
         super.render(g, mouseX, mouseY, partialTick);
+        g.pose().popPose();
     }
 
     private List<ObjectiveDefinition> visibleObjectives() {
@@ -581,8 +594,11 @@ public final class ObjectiveScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        float scale = uiScale();
+        mouseX /= scale; mouseY /= scale;
         if (super.mouseClicked(mouseX, mouseY, button)) return true;
-        int panelX = (width - PANEL_WIDTH) / 2, panelY = (height - PANEL_HEIGHT) / 2;
+        int virtualWidth = (int) (width / scale), virtualHeight = (int) (height / scale);
+        int panelX = (virtualWidth - PANEL_WIDTH) / 2, panelY = (virtualHeight - PANEL_HEIGHT) / 2;
         if ("MESSAGES".equals(tab)) {
             if (!ClientProgressCache.contractAccepted() && !ClientProgressCache.contractDeclined()
                 && !ClientProgressCache.contractComplete() && !ClientProgressCache.contractId().isBlank()) {
@@ -645,6 +661,9 @@ public final class ObjectiveScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
+        float scale = uiScale();
+        mouseX /= scale; mouseY /= scale; deltaY /= scale;
+        int virtualWidth = (int) (width / scale), virtualHeight = (int) (height / scale);
         if ("ACTIVE QUESTS".equals(tab)) {
             int contentHeight = ObjectiveRegistry.all().stream()
                 .filter(o -> o.category() != ObjectiveCategory.OPTIONAL)
@@ -657,7 +676,7 @@ public final class ObjectiveScreen extends Screen {
             return true;
         }
         if ("OBJECTIVES".equals(tab)) {
-            int panelX = (width - PANEL_WIDTH) / 2, panelY = (height - PANEL_HEIGHT) / 2;
+            int panelX = (virtualWidth - PANEL_WIDTH) / 2, panelY = (virtualHeight - PANEL_HEIGHT) / 2;
             int detailLeft = panelX + 454;
             var details = selected == null ? null : QuestContentRegistry.details(selected.id()).orElse(null);
             if (details != null && mouseX >= detailLeft && mouseX <= panelX + PANEL_WIDTH - 24

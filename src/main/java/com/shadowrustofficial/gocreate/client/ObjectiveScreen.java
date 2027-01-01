@@ -362,6 +362,11 @@ public final class ObjectiveScreen extends Screen {
 
     private void renderAdminConfig(GuiGraphics g, int x, int y) {
         g.drawString(font, "SERVER CONFIGURATION", x + 28, y + 119, 0xFFE8C58A, false);
+        if (!ClientProgressCache.canManageConfig()) {
+            g.drawWordWrap(font, Component.literal("Connect to the server as an operator (permission level 2) to view and change its settings. Client-only changes are not permitted."),
+                x + 28, y + 153, 690, 0xFFECEDE5);
+            return;
+        }
         g.drawString(font, "Changes are applied and saved by the server. Operator permission required.",
             x + 28, y + 140, 0xFFB8C2B4, false);
         String[][] settings = {

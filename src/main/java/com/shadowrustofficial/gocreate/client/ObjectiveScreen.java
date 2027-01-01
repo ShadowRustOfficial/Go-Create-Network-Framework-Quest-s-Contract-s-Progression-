@@ -549,6 +549,8 @@ public final class ObjectiveScreen extends Screen {
                 .filter(o -> ClientProgressCache.questAvailable(o.id()))
                 .filter(o -> !ClientProgressCache.complete(o.id()))
                 .filter(o -> o.prerequisites().stream().allMatch(ClientProgressCache::complete)).toList().size() * 47;
+            if (ClientProgressCache.contractAccepted() && !ClientProgressCache.contractComplete()
+                && DailyContractService.get(ClientProgressCache.contractId()) != null) contentHeight += 47;
             scroll = Math.max(0, Math.min(Math.max(0, contentHeight - 205), scroll - (int)(deltaY * 24)));
             return true;
         }

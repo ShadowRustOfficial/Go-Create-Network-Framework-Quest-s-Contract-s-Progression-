@@ -84,6 +84,14 @@ public final class ProgressSyncService {
 
     private static String safe(String value) { return value == null ? "" : value.replace("|", "/").replace("\n", " "); }
 
+    private static List<String> encodeProduction(java.util.Map<String, Long> values) {
+        return values.entrySet().stream()
+            .sorted(java.util.Map.Entry.<String, Long>comparingByValue().reversed())
+            .limit(12)
+            .map(entry -> entry.getKey() + "=" + entry.getValue())
+            .toList();
+    }
+
     private static List<String> encodeProgress(java.util.Map<String, Integer> values) {
         return values.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toList();
     }

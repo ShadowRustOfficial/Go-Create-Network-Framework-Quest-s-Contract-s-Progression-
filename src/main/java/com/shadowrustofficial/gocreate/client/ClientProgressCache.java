@@ -18,6 +18,8 @@ public final class ClientProgressCache {
         return QuestContentRegistry.details(id).isEmpty();
     }
     public static java.util.List<String> nearbyResidents() { return ProgressSyncCache.nearbyResidents(); }\n    public static com.shadowrustofficial.gocreate.network.ProgressSyncPayload.ClaimData claims() { return ProgressSyncCache.claims(); }
+    public static java.util.List<String> machineProduction() { return ProgressSyncCache.machineProduction(); }
+    public static java.util.List<String> colonyProduction() { return ProgressSyncCache.colonyProduction(); }
     public static int civilisationId() { return ProgressSyncCache.civilisationId(); }
     public static int civilisationTier() { return ProgressSyncCache.civilisationTier(); }
     public static Set<String> civilisationCompleted() { return ProgressSyncCache.civilisationCompleted(); }

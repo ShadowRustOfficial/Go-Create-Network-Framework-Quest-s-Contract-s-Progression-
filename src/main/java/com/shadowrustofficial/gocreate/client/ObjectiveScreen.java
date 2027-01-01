@@ -240,6 +240,25 @@ public final class ObjectiveScreen extends Screen {
         int rowY = y + 160 - scroll;
         int shown = 0;
         g.enableScissor(left, y + 151, right, y + 356);
+        DailyContract activeContract = DailyContractService.get(ClientProgressCache.contractId());
+        if (activeContract != null && ClientProgressCache.contractAccepted()
+            && !ClientProgressCache.contractComplete()) {
+            shown++;
+            if (rowY + 43 > y + 151 && rowY < y + 356) {
+                g.fill(left, rowY, right, rowY + 40, 0xFF354238);
+                g.drawString(font, activeContract.title() + "  •  " + activeContract.persona(),
+                    left + 12, rowY + 7, 0xFFE8C58A, false);
+                String progress = Math.min(ClientProgressCache.contractProgress(), activeContract.targetCount())
+                    + "/" + activeContract.targetCount();
+                g.drawString(font, progress, right - font.width(progress) - 12, rowY + 7, 0xFFECEDE5, false);
+                g.drawString(font, "DAILY CONTRACT", left + 12, rowY + 23, 0xFF65D6C4, false);
+                int barX = right - 112, barY = rowY + 27;
+                g.fill(barX, barY, barX + 100, barY + 5, 0xFF101812);
+                int fill = (int)(100.0 * Math.min(ClientProgressCache.contractProgress(), activeContract.targetCount()) / activeContract.targetCount());
+                if (fill > 0) g.fill(barX, barY, barX + fill, barY + 5, 0xFF49C7A5);
+            }
+            rowY += 47;
+        }
         for (ObjectiveDefinition objective : ObjectiveRegistry.all().stream()
             .filter(o -> o.category() != ObjectiveCategory.OPTIONAL)
             .filter(o -> ClientProgressCache.questAvailable(o.id()))

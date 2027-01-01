@@ -341,8 +341,38 @@ public final class ObjectiveScreen extends Screen {
             if (fill > 0) g.fill(barX, barY, barX + fill, barY + 5, 0xFF49C7A5);
             lineY += 29;
         }
+        // Civilisation statistics follow the shared objective list and use server-synchronised,
+        // persistent colony data rather than client-side estimates.
+        int statsY = lineY + 12;
+        g.drawString(font, "CIVILISATION STATISTICS", x + 28, statsY, 0xFFE8C58A, false);
+        statsY += 22;
+        int completed = ClientProgressCache.civilisationCompleted().size();
+        var claims = ClientProgressCache.claims();
+        g.drawString(font, "SHARED MILESTONES", x + 30, statsY, 0xFFB8C2B4, false);
+        g.drawString(font, Integer.toString(completed), x + 205, statsY, 0xFFFFFFFF, false);
+        g.drawString(font, "DISCOVERIES", x + 270, statsY, 0xFFB8C2B4, false);
+        g.drawString(font, Integer.toString(ClientProgressCache.discoveryCount()), x + 370, statsY, 0xFFFFFFFF, false);
+        statsY += 20;
+        g.drawString(font, "CLAIMED SUBLEVELS", x + 30, statsY, 0xFFB8C2B4, false);
+        g.drawString(font, Integer.toString(claims.subLevels()), x + 205, statsY, 0xFFFFFFFF, false);
+        g.drawString(font, "CLAIMED AREA", x + 270, statsY, 0xFFB8C2B4, false);
+        g.drawString(font, Long.toString(claims.totalArea()), x + 370, statsY, 0xFFFFFFFF, false);
+        statsY += 20;
+        g.drawString(font, "CLAIM RANK", x + 30, statsY, 0xFFB8C2B4, false);
+        g.drawString(font, claims.rank() > 0 ? "#" + claims.rank() : "Unranked", x + 205, statsY, 0xFFFFFFFF, false);
+        statsY += 24;
+        g.drawString(font, "TOP COLONY PRODUCTION", x + 30, statsY, 0xFFE8C58A, false);
+        statsY += 17;
+        if (ClientProgressCache.colonyProduction().isEmpty()) {
+            g.drawString(font, "No colony machine output recorded yet.", x + 30, statsY, 0xFFB8C2B4, false);
+        } else {
+            for (String entry : ClientProgressCache.colonyProduction().stream().limit(8).toList()) {
+                g.drawString(font, entry.replace("=", "  •  "), x + 30, statsY, 0xFFECEDE5, false);
+                statsY += 15;
+            }
+        }
         g.disableScissor();
-        g.drawString(font, "Personal objectives remain separate from these shared colony milestones.",
+        g.drawString(font, "Statistics are shared colony records; personal objectives remain separate.",
             x + 28, y + 365, 0xFFB8C2B4, false);
     }
 
@@ -772,7 +802,7 @@ public final class ObjectiveScreen extends Screen {
                 case "TECHNOLOGY" -> (int) ObjectiveRegistry.all().stream()
                     .filter(o -> o.category() != ObjectiveCategory.OPTIONAL && ClientProgressCache.questAvailable(o.id())).count() * 31;
                 case "ACHIEVEMENTS" -> (int) ObjectiveRegistry.all().stream().filter(o -> ClientProgressCache.complete(o.id())).count() * 25;
-                case "CIVILISATION" -> (int) ObjectiveRegistry.all().stream().filter(o -> o.category() != ObjectiveCategory.OPTIONAL).count() * 29;
+                case "CIVILISATION" -> (int) ObjectiveRegistry.all().stream().filter(o -> o.category() != ObjectiveCategory.OPTIONAL).count() * 29 + 190;
                 case "DISCOVERIES" -> ClientProgressCache.discoveryCount() * 16;
                 default -> 0;
             };

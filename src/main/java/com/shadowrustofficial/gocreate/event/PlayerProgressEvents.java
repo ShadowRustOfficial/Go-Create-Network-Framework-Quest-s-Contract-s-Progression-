@@ -52,7 +52,7 @@ public final class PlayerProgressEvents {
         if (FrameworkConfig.ENABLE_DAILY_CONTRACTS.get() && player.tickCount % 1200 == 0) {
             DailyContractService.issueIfDue(player);
         }
-        if (player.tickCount % 200 == 0) ProgressSyncService.sync(player);
+        if (player.tickCount % 1200 == 0) {\n            com.shadowrustofficial.gocreate.integration.aeronautics.AeronauticsClaimsBridge.refreshIfDue(player.server);\n            ProgressSyncService.sync(player);\n        } else if (player.tickCount % 200 == 0) ProgressSyncService.sync(player);
         if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get() && player.tickCount % 100 == 0) {
             QuestProgressEvents.scanInventory(player);
             if (ModList.get().isLoaded("minecolonies")) {

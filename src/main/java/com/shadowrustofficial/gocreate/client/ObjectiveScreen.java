@@ -78,8 +78,7 @@ public final class ObjectiveScreen extends Screen {
                 "Create basin processing output is tracked separately from player crafting and inventory transfers. Colony production is attributed by the MineColonies colony containing the machine.");
             case "TECHNOLOGY" -> section(g, x, y, "TECHNOLOGY",
                 "Technology gates are server-authoritative. Items in restricted tier tags cannot be operated or placed until the matching objective is complete.");
-            case "CHARACTER" -> section(g, x, y, "CHARACTER",
-                "MCA Reborn supplies resident age, profession, personality and relationship data. Use /gocreate character to inspect nearby residents.");
+            case "CHARACTER" -> renderCharacter(g, x, y);
             case "ACHIEVEMENTS" -> section(g, x, y, "ACHIEVEMENTS",
                 "Milestones, discoveries and optional activities are recorded by server-side validation.");
             case "TOTAL WAR" -> {
@@ -317,6 +316,56 @@ public final class ObjectiveScreen extends Screen {
         g.drawWordWrap(font, Component.literal(ClientProgressCache.contractId().isBlank()
             ? "No daily message recorded." : "Active contact: " + ClientProgressCache.contractId().replace('_', ' ')),
             x + 400, y + 173, 324, 0xFFECEDE5);
+    }
+
+    private void renderCharacter(GuiGraphics g, int x, int y) {
+        var player = Minecraft.getInstance().player;
+        g.drawString(font, "CHARACTER RECORD", x + 28, y + 119, 0xFFE8C58A, false);
+        if (player == null) {
+            g.drawString(font, "Player data is unavailable.", x + 28, y + 153, 0xFFECEDE5, false);
+            return;
+        }
+        var stats = player.getStats();
+        int left = x + 30, right = x + 390, top = y + 151;
+        g.fill(left - 8, top - 8, x + 390, y + 358, 0xFF2E4035);
+        g.fill(right - 8, top - 8, x + PANEL_WIDTH - 28, y + 358, 0xFF2E4035);
+        g.drawString(font, "VITALS & STATUS", left, top, 0xFF65D6C4, false);
+        g.drawString(font, "LIFETIME STATISTICS", right, top, 0xFF65D6C4, false);
+        String[] status = {
+            "Health: " + String.format(java.util.Locale.ROOT, "%.1f / %.1f", player.getHealth(), player.getMaxHealth()),
+            "Hunger: " + player.getFoodData().getFoodLevel() + " / 20",
+            "Armour: " + player.getArmorValue(),
+            "Experience level: " + player.experienceLevel,
+            "Score: " + player.getScore(),
+            "Game mode: " + (Minecraft.getInstance().gameMode == null ? "Unknown" : Minecraft.getInstance().gameMode.getPlayerMode().getName()),
+            "Era tier: " + ClientProgressCache.eraTier() + " • " + Era.byTier(ClientProgressCache.eraTier()).displayName(),
+            "Objectives completed: " + ObjectiveRegistry.all().stream().filter(o -> ClientProgressCache.complete(o.id())).count()
+        };
+        int lineY = top + 20;
+        for (String line : status) {
+            g.drawString(font, line, left, lineY, 0xFFECEDE5, false);
+            lineY += 21;
+        }
+        long playTicks = stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.PLAY_TIME);
+        long seconds = playTicks / 20L;
+        String playtime = (seconds / 86400) + "d " + ((seconds / 3600) % 24) + "h " + ((seconds / 60) % 60) + "m";
+        String[] lifetime = {
+            "Playtime: " + playtime,
+            "Distance walked: " + String.format(java.util.Locale.ROOT, "%.2f km", stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.WALK_ONE_CM) / 100000.0),
+            "Distance sprinted: " + String.format(java.util.Locale.ROOT, "%.2f km", stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.SPRINT_ONE_CM) / 100000.0),
+            "Jumps: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.JUMP),
+            "Mobs defeated: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.MOB_KILLS),
+            "Player kills: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.PLAYER_KILLS),
+            "Deaths: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.DEATHS),
+            "Damage dealt: " + String.format(java.util.Locale.ROOT, "%.1f", stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.DAMAGE_DEALT) / 10.0)
+        };
+        lineY = top + 20;
+        for (String line : lifetime) {
+            g.drawString(font, line, right, lineY, 0xFFECEDE5, false);
+            lineY += 21;
+        }
+        g.drawString(font, "MCA resident records: use /gocreate character near a settlement.",
+            x + 28, y + 369, 0xFFB8C2B4, false);
     }
 
     private void renderDiscoveries(GuiGraphics g, int x, int y) {

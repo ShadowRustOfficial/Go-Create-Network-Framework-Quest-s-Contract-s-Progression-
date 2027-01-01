@@ -74,16 +74,33 @@ public record ProgressSyncPayload(
         public static ClaimData none() { return new ClaimData(0, 0L, 0, ""); }
     }
 
-    public record ClientStateData(ContractData contract, ModuleData modules, List<String> availableQuests, List<String> nearbyResidents, ClaimData claims, List<String> machineProduction, List<String> colonyProduction) {
+    public record ClaimProductionData(ClaimData claims, List<String> machineProduction, List<String> colonyProduction) {
+        public static final StreamCodec<ByteBuf, ClaimProductionData> STREAM_CODEC = StreamCodec.composite(
+            ClaimData.STREAM_CODEC, ClaimProductionData::claims,
+            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ClaimProductionData::machineProduction,
+            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ClaimProductionData::colonyProduction,
+            ClaimProductionData::new
+        );
+        public ClaimProductionData {
+            claims = claims == null ? ClaimData.none() : claims;
+            machineProduction = machineProduction == null ? List.of() : List.copyOf(machineProduction);
+            colonyProduction = colonyProduction == null ? List.of() : List.copyOf(colonyProduction);
+        }
+    }
+
+    public record ClientStateData(ContractData contract, ModuleData modules, List<String> availableQuests,
+                                  List<String> nearbyResidents, ClaimData claims,
+                                  List<String> machineProduction, List<String> colonyProduction) {
         public static final StreamCodec<ByteBuf, ClientStateData> STREAM_CODEC = StreamCodec.composite(
             ContractData.STREAM_CODEC, ClientStateData::contract,
             ModuleData.STREAM_CODEC, ClientStateData::modules,
             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ClientStateData::availableQuests,
             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ClientStateData::nearbyResidents,
-            ClaimData.STREAM_CODEC, ClientStateData::claims,
-            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ClientStateData::machineProduction,
-            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ClientStateData::colonyProduction,
-            ClientStateData::new
+            ClaimProductionData.STREAM_CODEC,
+            state -> new ClaimProductionData(state.claims(), state.machineProduction(), state.colonyProduction()),
+            (contract, modules, quests, residents, production) -> new ClientStateData(
+                contract, modules, quests, residents, production.claims(),
+                production.machineProduction(), production.colonyProduction())
         );
         public ClientStateData {
             contract = contract == null ? ContractData.none() : contract;
@@ -95,7 +112,8 @@ public record ProgressSyncPayload(
             colonyProduction = colonyProduction == null ? List.of() : List.copyOf(colonyProduction);
         }
         public static ClientStateData none() {
-            return new ClientStateData(ContractData.none(), ModuleData.none(), List.of(), List.of(), ClaimData.none(), List.of(), List.of());
+            return new ClientStateData(ContractData.none(), ModuleData.none(), List.of(), List.of(),
+                ClaimData.none(), List.of(), List.of());
         }
     }
 

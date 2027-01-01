@@ -17,7 +17,8 @@ public final class ClientProgressCache {
         // Wait for the server's authoritative dependency/config list before showing pack quests.
         return QuestContentRegistry.details(id).isEmpty();
     }
-    public static java.util.List<String> nearbyResidents() { return ProgressSyncCache.nearbyResidents(); }\n    public static com.shadowrustofficial.gocreate.network.ProgressSyncPayload.ClaimData claims() { return ProgressSyncCache.claims(); }
+    public static java.util.List<String> nearbyResidents() { return ProgressSyncCache.nearbyResidents(); }
+    public static com.shadowrustofficial.gocreate.network.ProgressSyncPayload.ClaimData claims() { return ProgressSyncCache.claims(); }
     public static java.util.List<String> machineProduction() { return ProgressSyncCache.machineProduction(); }
     public static java.util.List<String> colonyProduction() { return ProgressSyncCache.colonyProduction(); }
     public static int civilisationId() { return ProgressSyncCache.civilisationId(); }

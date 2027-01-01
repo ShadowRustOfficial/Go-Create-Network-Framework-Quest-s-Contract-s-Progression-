@@ -74,7 +74,7 @@ public record ProgressSyncPayload(
         public static ClaimData none() { return new ClaimData(0, 0L, 0, ""); }
     }
 
-    public record ClientStateData(ContractData contract, ModuleData modules, List<String> availableQuests, List<String> nearbyResidents, ClaimData claims) {
+    public record ClientStateData(ContractData contract, ModuleData modules, List<String> availableQuests, List<String> nearbyResidents, ClaimData claims, List<String> machineProduction, List<String> colonyProduction) {
         public static final StreamCodec<ByteBuf, ClientStateData> STREAM_CODEC = StreamCodec.composite(
             ContractData.STREAM_CODEC, ClientStateData::contract,
             ModuleData.STREAM_CODEC, ClientStateData::modules,
@@ -87,10 +87,10 @@ public record ProgressSyncPayload(
             modules = modules == null ? ModuleData.none() : modules;
             availableQuests = availableQuests == null ? List.of() : List.copyOf(availableQuests);
             nearbyResidents = nearbyResidents == null ? List.of() : List.copyOf(nearbyResidents);
-            claims = claims == null ? ClaimData.none() : claims;
+            claims = claims == null ? ClaimData.none() : claims;\n            machineProduction = machineProduction == null ? List.of() : List.copyOf(machineProduction);\n            colonyProduction = colonyProduction == null ? List.of() : List.copyOf(colonyProduction);
         }
         public static ClientStateData none() {
-            return new ClientStateData(ContractData.none(), ModuleData.none(), List.of(), List.of(), ClaimData.none());
+            return new ClientStateData(ContractData.none(), ModuleData.none(), List.of(), List.of(), ClaimData.none(), List.of(), List.of());
         }
     }
 

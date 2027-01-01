@@ -53,7 +53,7 @@ public final class ObjectiveScreen extends Screen {
         g.fill(x, y, right, y + PANEL_HEIGHT, 0xFF18231D);
         g.fill(x, y, right, y + 4, 0xFF4EC6B0);
         g.fill(x + 1, y + 4, right - 1, y + 5, 0xFFB88952);
-        g.drawString(font, "GO CREATE  /  CIVILISATION FRAMEWORK", x + 18, y + 12, 0xFFE8C58A, false);
+        g.drawString(font, "GO CREATE NETWORK  /  QUESTS & INTEGRATIONS", x + 18, y + 12, 0xFFE8C58A, false);
         g.drawString(font, "TIER " + ClientProgressCache.eraTier() + "  •  " + Era.byTier(ClientProgressCache.eraTier()).displayName(),
             x + 18, y + 29, 0xFFE0E3D8, false);
         g.drawString(font, "SERVER-SYNCHRONISED PROGRESSION", right - 222, y + 16, 0xFFB8C2B4, false);

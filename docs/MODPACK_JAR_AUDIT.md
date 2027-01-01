@@ -1,4 +1,4 @@
-# Uploaded Modpack JAR Audit — 31 December 2026
+# Uploaded Modpack JAR Audit — 1 January 2027
 
 ## Archive coverage
 
@@ -20,19 +20,18 @@ Target environment remains Minecraft 1.21.1, NeoForge 21.1.269 and Java 21, as e
 
 ## Required dependency gaps
 
-The recursive NeoForge metadata audit inspected the outer JARs and nested Jar-in-Jar mods. The following required runtime mod IDs were not found anywhere in the six uploaded archives:
+The recursive NeoForge metadata audit initially found three dependency gaps in the six archives. The user has since supplied all three dependencies. They have been validated and added to the staged pack:
 
-| Dependent mod | Missing required mod ID | Impact |
-|---|---|---|
-| Hands-On Delight | farmersdelight | Hands-On Delight cannot load |
-| Apocalypse Delight | farmersdelight | Apocalypse Delight cannot load |
-| Jade Farmer's Delight Compat | farmersdelight | Compatibility addon cannot load |
-| SBW: Combined Arms | superbwarfare | Combined Arms cannot load |
-| Tempad | kotlinforforge | Tempad cannot load |
+| Added JAR | Declared mod/loader | Version | Compatibility check |
+|---|---|---:|---|
+| `FarmersDelight-1.21.1-1.3.4.jar` | `farmersdelight` | 1.3.4 | Requires NeoForge `[21.1.219,)` and Minecraft 1.21.1; target is NeoForge 21.1.269 |
+| `superbwarfare-0.8.9.2-hotfix-mc1.21.1-e0c2b27f.jar` | `superbwarfare` | 0.8.9.2 | Requires NeoForge `[21.1.203,)`, Minecraft 1.21.1 and Kotlin for Forge loader `[5.8.0,)` |
+| `kotlinforforge-5.14.0-all.jar` | Kotlin for Forge loader/library | 5.14.0 | Satisfies Superb Warfare's `[5.8.0,)` loader range and Tempad's `[5.3.0,)` dependency range |
 
-Please supply compatible JARs for Farmer's Delight, Superb Warfare and Kotlin for Forge before treating those features as available. The earlier manifest-based lock identified Superb Warfare 0.8.9.2, but that JAR is not present in the six newly uploaded archives.
+The dependency closure audit now passes: no missing mandatory NeoForge mod IDs remain in the staged 254-JAR set (250 pack JARs, these three supplied dependencies, and the Go Create framework JAR). The recursive scan parses 341 metadata entries and identifies 304 distinct mod IDs. It reports no duplicate outer mod IDs.
 
-The 93-quest catalogue declares 88 distinct required mod IDs. A comparison against the recursively parsed metadata found 85 present and exactly three missing: `farmersdelight`, `superbwarfare` and `kotlinforforge`. No other quest dependency IDs were absent from the uploaded archives.
+The Kotlin for Forge artifact is a library/loader JAR and declares `FMLModType: LIBRARY`, rather than a normal `mods.toml` mod ID. Its version compatibility is therefore checked against the actual loader ranges declared by Superb Warfare and Tempad, not by expecting a separate `kotlinforforge` mod ID in the normal metadata table.
+
 
 ## Nested dependencies verified as present
 
@@ -53,7 +52,7 @@ The existing integration work remains pinned to the prior exact API versions:
 - Create Aeronautics 1.3.3
 - Sable 2.0.7 and Sable Companion 1.6.0
 - Simple Enemy 1.21.1-0.1.6-hotfix.1
-- SBW: Combined Arms 0.1.9 (its required Superb Warfare dependency is absent from the new upload set)
+- SBW: Combined Arms 0.1.9 (Superb Warfare 0.8.9.2 is now supplied and present)
 - TaCZ 1.1.8-hotfix-r7
 - Create Big Cannons 5.11.7
 - JEI 19.76.1.484
@@ -74,4 +73,4 @@ The new chapter catalogue is in docs/MODPACK_QUEST_CHAPTERS.md. It preserves the
 
 The GitHub Actions workflow builds against the pinned pack API JARs, runs the metadata audit, and starts the NeoForge development dedicated server to smoke-test framework/mixin loading. This validates the framework build and its dedicated-server startup path, but it is **not** a complete launch of the full 250-JAR modpack.
 
-The six uploaded mod archives are conversation attachments in the development workspace and are not available as inputs to the GitHub Actions runner. The full pack launch test therefore remains an explicit final validation step on a machine with the complete Server Test 2027 instance installed. Do not describe the CI smoke test as a full modpack launch.
+The six uploaded mod archives and three subsequently supplied dependency JARs are available in the local validation workspace. The dependency closure audit now passes. The full pack launch test still requires the NeoForge 21.1.269 dedicated-server distribution and the complete pack runtime; the existing GitHub Actions run only launches the framework development server. Do not describe that CI smoke test as a full modpack launch.

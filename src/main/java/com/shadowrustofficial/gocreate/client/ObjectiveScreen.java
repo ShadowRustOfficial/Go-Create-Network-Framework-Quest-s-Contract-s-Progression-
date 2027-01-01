@@ -22,8 +22,14 @@ public final class ObjectiveScreen extends Screen {
     private int scroll;
     private int detailScroll;
     private ObjectiveDefinition selected;
+    private final Screen parentScreen;
 
-    public ObjectiveScreen() { super(Component.literal("Go Create Civilisation")); }
+    public ObjectiveScreen() { this(null, "PROFILE"); }
+    public ObjectiveScreen(Screen parent, String initialTab) {
+        super(Component.literal("Go Create Civilisation"));
+        this.parentScreen = parent;
+        this.tab = initialTab == null ? "PROFILE" : initialTab;
+    }
 
     private float uiScale() {
         return Math.max(0.5F, Math.min(1.0F, Math.min((width - 16.0F) / PANEL_WIDTH, (height - 16.0F) / PANEL_HEIGHT)));
@@ -777,6 +783,12 @@ public final class ObjectiveScreen extends Screen {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
+    }
+
+    @Override
+    public void onClose() {
+        if (parentScreen != null) Minecraft.getInstance().setScreen(parentScreen);
+        else super.onClose();
     }
 
     @Override

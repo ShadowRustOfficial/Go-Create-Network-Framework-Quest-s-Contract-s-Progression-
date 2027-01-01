@@ -36,7 +36,7 @@ public final class ObjectiveScreen extends Screen {
         x = (width - PANEL_WIDTH) / 2 + 18; y += 27;
         addNav(x, y, 80, "TECHNOLOGY"); x += 84;
         addNav(x, y, 78, "CHARACTER"); x += 82;
-        addNav(x, y, 76, "CONTRACTS"); x += 80;
+        addNav(x, y, 104, "ACTIVE QUESTS"); x += 108;
         addNav(x, y, 92, "ACHIEVEMENTS"); x += 96;
         if (ClientProgressCache.totalWarEnabled()) addNav(x, y, 78, "TOTAL WAR");
     }
@@ -71,7 +71,8 @@ public final class ObjectiveScreen extends Screen {
         switch (tab) {
             case "OBJECTIVES" -> renderObjectives(g, x, y);
             case "DISCOVERIES" -> renderDiscoveries(g, x, y);
-            case "MESSAGES", "CONTRACTS" -> renderMessages(g, x, y);
+            case "MESSAGES" -> renderMessages(g, x, y);
+            case "ACTIVE QUESTS" -> renderActiveQuests(g, x, y);
             case "CIVILISATION" -> renderCivilisation(g, x, y);
             case "INDUSTRY" -> section(g, x, y, "INDUSTRY",
                 "Create basin processing output is tracked separately from player crafting and inventory transfers. Colony production is attributed by the MineColonies colony containing the machine.");
@@ -233,6 +234,42 @@ public final class ObjectiveScreen extends Screen {
         }
     }
 
+    private void renderActiveQuests(GuiGraphics g, int x, int y) {
+        g.drawString(font, "ACTIVE QUEST LOG", x + 28, y + 119, 0xFFE8C58A, false);
+        g.drawString(font, "Unlocked objectives that are not yet complete", x + 28, y + 137, 0xFFB8C2B4, false);
+        int left = x + 28, right = x + PANEL_WIDTH - 28;
+        int rowY = y + 160 - scroll;
+        int shown = 0;
+        for (ObjectiveDefinition objective : ObjectiveRegistry.all().stream()
+            .filter(o -> o.category() != ObjectiveCategory.OPTIONAL)
+            .filter(o -> ClientProgressCache.questAvailable(o.id()))
+            .filter(o -> !ClientProgressCache.complete(o.id()))
+            .filter(o -> o.prerequisites().stream().allMatch(ClientProgressCache::complete))
+            .sorted(java.util.Comparator.comparingInt((ObjectiveDefinition o) -> o.era().tier())
+                .thenComparing(ObjectiveDefinition::title)).toList()) {
+            shown++;
+            if (rowY + 43 > y + 151 && rowY < y + 356) {
+                g.fill(left, rowY, right, rowY + 40, 0xFF2E4035);
+                g.drawString(font, objective.title(), left + 12, rowY + 7, 0xFFF1F0EA, false);
+                String chapter = chapterLabel(objective);
+                g.drawString(font, chapter, left + 12, rowY + 23, 0xFF65D6C4, false);
+                int current = Math.min(objective.targetCount(), ClientProgressCache.objectiveProgress(objective.id()));
+                String progress = current + "/" + objective.targetCount();
+                g.drawString(font, progress, right - font.width(progress) - 12, rowY + 7, 0xFFECEDE5, false);
+                int barX = right - 112, barY = rowY + 27;
+                g.fill(barX, barY, barX + 100, barY + 5, 0xFF101812);
+                int fill = (int)(100.0 * current / objective.targetCount());
+                if (fill > 0) g.fill(barX, barY, barX + fill, barY + 5, 0xFF49C7A5);
+            }
+            rowY += 47;
+        }
+        if (shown == 0) {
+            g.drawWordWrap(font, Component.literal("There are no currently unlocked core quests awaiting completion. Complete earlier objectives to unlock the next chapter, or check Messages for today's trader offer."),
+                left, y + 170, 650, 0xFFECEDE5);
+        }
+        g.drawString(font, "Trader offers and replies remain in MESSAGES.", left, y + 365, 0xFFB8C2B4, false);
+    }
+
     private void renderCivilisation(GuiGraphics g, int x, int y) {
         g.drawString(font, "SHARED CIVILISATION PROGRESSION", x + 28, y + 119, 0xFFE8C58A, false);
         if (ClientProgressCache.civilisationId() < 0) {
@@ -375,7 +412,7 @@ public final class ObjectiveScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (super.mouseClicked(mouseX, mouseY, button)) return true;
         int panelX = (width - PANEL_WIDTH) / 2, panelY = (height - PANEL_HEIGHT) / 2;
-        if ("MESSAGES".equals(tab) || "CONTRACTS".equals(tab)) {
+        if ("MESSAGES".equals(tab)) {
             if (!ClientProgressCache.contractAccepted() && !ClientProgressCache.contractDeclined()
                 && !ClientProgressCache.contractComplete() && !ClientProgressCache.contractId().isBlank()) {
                 if (mouseX >= panelX + 38 && mouseX <= panelX + 190
@@ -397,7 +434,7 @@ public final class ObjectiveScreen extends Screen {
             }
             return false;
         }
-        if (!"OBJECTIVES".equals(tab)) return false;
+        if (!"OBJECTIVES".equals(tab) && !"ACTIVE QUESTS".equals(tab)) return false;
         if (selected != null && selected.skippable() && !ClientProgressCache.complete(selected.id())
             && selected.prerequisites().stream().allMatch(ClientProgressCache::complete)) {
             int detailLeft = panelX + 454;
@@ -407,6 +444,7 @@ public final class ObjectiveScreen extends Screen {
                 return true;
             }
         }
+        if ("ACTIVE QUESTS".equals(tab)) return true;
         int x = panelX + 24, y = panelY;
         if (mouseY >= y + 130 && mouseY <= y + 151) {
             if (mouseX >= x && mouseX <= x + 90) { optionalObjectives = false; selected = null; scroll = 0; detailScroll = 0; return true; }
@@ -436,6 +474,15 @@ public final class ObjectiveScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
+        if ("ACTIVE QUESTS".equals(tab)) {
+            int contentHeight = ObjectiveRegistry.all().stream()
+                .filter(o -> o.category() != ObjectiveCategory.OPTIONAL)
+                .filter(o -> ClientProgressCache.questAvailable(o.id()))
+                .filter(o -> !ClientProgressCache.complete(o.id()))
+                .filter(o -> o.prerequisites().stream().allMatch(ClientProgressCache::complete)).toList().size() * 47;
+            scroll = Math.max(0, Math.min(Math.max(0, contentHeight - 205), scroll - (int)(deltaY * 24)));
+            return true;
+        }
         if ("OBJECTIVES".equals(tab)) {
             int panelX = (width - PANEL_WIDTH) / 2, panelY = (height - PANEL_HEIGHT) / 2;
             int detailLeft = panelX + 454;

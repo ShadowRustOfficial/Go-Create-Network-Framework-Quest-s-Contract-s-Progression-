@@ -77,7 +77,11 @@ public final class ProgressSyncService {
                     player.hasPermissions(2)
                 ),
                 availableQuests,
-                nearbyResidents
+                nearbyResidents,
+                claimData,
+                encodeProduction(worldData.machineProduction()),
+                civilisationData.colonyId() < 0 ? List.of() :
+                    encodeProduction(worldData.colonyMachineProduction(civilisationData.colonyId()))
             )
         ));
     }

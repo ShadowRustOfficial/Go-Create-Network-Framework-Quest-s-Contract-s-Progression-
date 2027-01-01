@@ -63,12 +63,12 @@ public final class ProgressSyncService {
             new ProgressSyncPayload.ClientStateData(
                 contractData,
                 new ProgressSyncPayload.ModuleData(
-                    FrameworkConfig.ENABLE_TOTAL_WAR.get(),
-                    FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get(),
-                    FrameworkConfig.ENABLE_CORE_PROGRESSION.get(),
-                    FrameworkConfig.ENABLE_DISCOVERY.get(),
-                    FrameworkConfig.ENABLE_DAILY_CONTRACTS.get(),
-                    FrameworkConfig.ENABLE_MANUFACTURING.get(),
+                    (FrameworkConfig.ENABLE_TOTAL_WAR.get() ? 1 : 0)
+                        | (FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get() ? 2 : 0)
+                        | (FrameworkConfig.ENABLE_CORE_PROGRESSION.get() ? 4 : 0)
+                        | (FrameworkConfig.ENABLE_DISCOVERY.get() ? 8 : 0)
+                        | (FrameworkConfig.ENABLE_DAILY_CONTRACTS.get() ? 16 : 0)
+                        | (FrameworkConfig.ENABLE_MANUFACTURING.get() ? 32 : 0),
                     player.hasPermissions(2)
                 ),
                 availableQuests,

@@ -311,7 +311,8 @@ public final class ObjectiveScreen extends Screen {
             + "  •  TIER " + ClientProgressCache.civilisationTier()
             + "  •  " + Era.byTier(ClientProgressCache.civilisationTier()).displayName(),
             x + 28, y + 143, 0xFFFFFFFF, false);
-        int lineY = y + 165;
+        int lineY = y + 165 - scroll;
+        g.enableScissor(x + 24, y + 158, x + PANEL_WIDTH - 24, y + 356);
         for (ObjectiveDefinition objective : ObjectiveRegistry.all().stream()
             .filter(o -> o.category() != ObjectiveCategory.OPTIONAL).toList()) {
             boolean complete = ClientProgressCache.civilisationComplete(objective.id());
@@ -325,8 +326,8 @@ public final class ObjectiveScreen extends Screen {
             int fill = (int) (barWidth * (double) current / objective.targetCount());
             if (fill > 0) g.fill(barX, barY, barX + fill, barY + 5, 0xFF49C7A5);
             lineY += 29;
-            if (lineY > y + 357) break;
         }
+        g.disableScissor();
         g.drawString(font, "Personal objectives remain separate from these shared colony milestones.",
             x + 28, y + 365, 0xFFB8C2B4, false);
     }
@@ -505,14 +506,19 @@ public final class ObjectiveScreen extends Screen {
     private void renderDiscoveries(GuiGraphics g, int x, int y) {
         g.drawString(font, "DISCOVERY JOURNAL", x + 28, y + 119, 0xFFE8C58A, false);
         g.drawString(font, "Recorded discoveries: " + ClientProgressCache.discoveryCount(), x + 28, y + 153, 0xFFFFFFFF, false);
-        int lineY = y + 180;
-        for (String id : ClientProgressCache.discoveries().stream().sorted().limit(12).toList()) {
-            String display = id.replace(':', '/').replace('_', ' ').replace('-', ' ');
-            g.drawString(font, "•  " + display, x + 34, lineY, 0xFFECEDE5, false);
+        int lineY = y + 180 - scroll;
+        g.enableScissor(x + 24, y + 170, x + PANEL_WIDTH - 24, y + 356);
+        for (String id : ClientProgressCache.discoveries().stream().sorted().toList()) {
+            if (lineY + 14 > y + 170 && lineY < y + 356) {
+                String display = id.replace(':', '/').replace('_', ' ').replace('-', ' ');
+                g.drawString(font, "•  " + font.plainSubstrByWidth(display, PANEL_WIDTH - 80),
+                    x + 34, lineY, 0xFFECEDE5, false);
+            }
             lineY += 16;
         }
+        g.disableScissor();
         if (ClientProgressCache.discoveryCount() == 0) {
-            g.drawString(font, "No discoveries recorded yet.", x + 28, lineY, 0xFFB8C2B4, false);
+            g.drawString(font, "No discoveries recorded yet.", x + 28, y + 180, 0xFFB8C2B4, false);
         }
     }
 

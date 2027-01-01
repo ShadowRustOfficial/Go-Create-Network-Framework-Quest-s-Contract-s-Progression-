@@ -20,10 +20,12 @@ public final class ObjectiveService {
 
     private static ObjectiveState state(java.util.function.Predicate<String> completed, ObjectiveDefinition objective) {
         if (completed.test(objective.id())) return ObjectiveState.COMPLETE;
+        // Optional activities are always available; only core progression follows prerequisite chains.
+        if (objective.category() == ObjectiveCategory.OPTIONAL) return ObjectiveState.OPTIONAL;
         for (String prerequisite : objective.prerequisites()) {
             if (!completed.test(prerequisite)) return ObjectiveState.LOCKED;
         }
-        return objective.category() == ObjectiveCategory.OPTIONAL ? ObjectiveState.OPTIONAL : ObjectiveState.ACTIVE;
+        return ObjectiveState.ACTIVE;
     }
 
     public static CompletionResult complete(GoCreateWorldData data, PlayerProgress progress, String id) {
@@ -106,6 +108,7 @@ public final class ObjectiveService {
     }
 
     private static List<String> missing(java.util.function.Predicate<String> completed, ObjectiveDefinition objective) {
+        if (objective.category() == ObjectiveCategory.OPTIONAL) return List.of();
         List<String> missing = new ArrayList<>();
         for (String prerequisite : objective.prerequisites()) {
             if (!completed.test(prerequisite)) missing.add(prerequisite);

@@ -223,6 +223,10 @@ public final class QuestContentRegistry {
         // Every catalogue activity is automatic. Legacy staff-verified definitions become mod-activity
         // checks, while inventory-focused objectives are explicitly polled against the player's items.
         Trigger automaticTrigger = trigger == Trigger.STAFF_VERIFY ? Trigger.MOD_ACTIVITY : trigger;
+        String automaticNamespace = namespace;
+        if (trigger == Trigger.STAFF_VERIFY && automaticNamespace.isBlank() && !requiredMods.isEmpty()) {
+            automaticNamespace = requiredMods.get(0);
+        }
         List<String> automaticSteps = steps.stream()
             .map(step -> step.replace("ask staff to verify", "the framework automatically records")
                 .replace("Ask staff to verify", "The framework automatically records")
@@ -232,7 +236,7 @@ public final class QuestContentRegistry {
             ObjectiveCategory.OPTIONAL, List.of(), false, 0,
             new ObjectiveReward(rewardXp, "Quest completed: " + title), target));
         TASKS.put(id, new Details(chapter, automaticSteps, requiredMods, automaticTrigger,
-            namespace, dimension, false, totalWar));
+            automaticNamespace, dimension, false, totalWar));
     }
 
     public static Optional<Details> details(String objectiveId) {

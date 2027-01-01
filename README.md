@@ -73,3 +73,33 @@ GitHub Actions audits the pinned integration JAR metadata (including nested Aero
 - No progression is granted from client-reported state.
 - Objective IDs are stable for save compatibility.
 - PvP, warfare and domination remain optional and do not gate core civilisation progression.
+
+
+## Server Test 2027 modpack expansion
+
+The uploaded mod archives have now been inspected recursively, including nested Jar-in-Jar metadata. The first source-grounded quest chapter catalogue is in [docs/MODPACK_QUEST_CHAPTERS.md](docs/MODPACK_QUEST_CHAPTERS.md). The uploaded binary and dependency audit is in [docs/MODPACK_JAR_AUDIT.md](docs/MODPACK_JAR_AUDIT.md).
+
+The chapter catalogue covers settlement building, MCA social progression, Create industry, railways, heavy industry, electricity, aircraft, submarines, spaceflight, artillery, optional military systems, food/cooking, exploration, wayfinding, commerce, storage and construction. It preserves the existing progression systems and explicitly marks chapters that still need a server-side completion validator.
+
+**Do not enable quests for missing dependencies.** The six uploaded archives are missing the required runtime mod IDs `farmersdelight`, `superbwarfare` and `kotlinforforge`. See the JAR audit for affected mods and the next steps. The full modpack still needs a live client/server launch test after those dependencies are restored.
+
+
+## In-game quest expansion
+
+The modpack expansion now registers 93 additional quest objectives across the installed gameplay chapters. Open the framework with **J**, select **Optional Activities**, and browse the chapter headings. Selecting a quest shows its practical steps, completion method, reward and progress.
+
+Server-side validation includes MineColonies ownership, MCA resident interaction, actual Create Basin output, Aeronautics/Sable activity, Cosmonautics dimension entry, namespaced structure discoveries, UndeadNights kills and owner-checked Simple Enemy orders. Broad item/block event hooks are available, but complex quests use staff verification rather than completing on a single incidental interaction.
+
+For complex constructions and features that do not expose a dependable server-side API, authorised staff use:
+
+`/gocreate admin verify <player> <objective_id>`
+
+This only accepts staff-verifiable quests, checks prerequisites and required mod availability, then persists and synchronises completion. The quest list and validators hide quests whose optional mod dependencies are not loaded. Total War objectives remain gated by the server's optional module settings.
+
+See [docs/MODPACK_QUEST_CHAPTERS.md](docs/MODPACK_QUEST_CHAPTERS.md) for the full task catalogue, validation rules, mod dependency gaps and source references.
+
+
+To enable the optional military chapters, set `totalWarAndDomination = true` in the framework's `[modules]` server config. Set `militaryIntegrations = true` as well only if you want the Simple Enemy and SBW: Combined Arms API bridges. The two switches are independent; the rest of the optional Total War content does not require the military API bridge.
+
+
+The current catalogue contains 93 additional quests: 18 use automatic server-side event/API validation, while 75 complex construction or multi-step objectives require explicit staff verification through the command above. This is deliberate: the framework avoids completing a functional-build objective merely because a player placed or clicked one block.

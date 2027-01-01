@@ -20,10 +20,12 @@ public final class ObjectiveService {
 
     private static ObjectiveState state(java.util.function.Predicate<String> completed, ObjectiveDefinition objective) {
         if (completed.test(objective.id())) return ObjectiveState.COMPLETE;
+        // Optional activities are always available; only core progression follows prerequisite chains.
+        if (objective.category() == ObjectiveCategory.OPTIONAL) return ObjectiveState.OPTIONAL;
         for (String prerequisite : objective.prerequisites()) {
             if (!completed.test(prerequisite)) return ObjectiveState.LOCKED;
         }
-        return objective.category() == ObjectiveCategory.OPTIONAL ? ObjectiveState.OPTIONAL : ObjectiveState.ACTIVE;
+        return ObjectiveState.ACTIVE;
     }
 
     public static CompletionResult complete(GoCreateWorldData data, PlayerProgress progress, String id) {
@@ -63,6 +65,21 @@ public final class ObjectiveService {
         data.markDirtyData();
         if (current < objective.targetCount()) return false;
         return completeWithReward(data, player, id).completed();
+    }
+
+    /** Sets progress from a live inventory snapshot without consuming the player's items. */
+    public static boolean setInventoryProgress(GoCreateWorldData data, ServerPlayer player, String id, int amount) {
+        ObjectiveDefinition objective = ObjectiveRegistry.get(id).orElse(null);
+        if (objective == null || objective.category() != ObjectiveCategory.OPTIONAL) return false;
+        PlayerProgress progress = data.getOrCreate(player.getUUID());
+        if (progress.isComplete(id)) return false;
+        int before = progress.objectiveProgress(id);
+        int current = Math.max(0, Math.min(objective.targetCount(), amount));
+        if (before == current) return false;
+        progress.setObjectiveProgress(id, current, objective.targetCount());
+        data.markDirtyData();
+        if (current >= objective.targetCount()) completeWithReward(data, player, id);
+        return true;
     }
 
     /** Adds validated colony-side progress; colony milestones never grant personal XP directly. */
@@ -106,6 +123,7 @@ public final class ObjectiveService {
     }
 
     private static List<String> missing(java.util.function.Predicate<String> completed, ObjectiveDefinition objective) {
+        if (objective.category() == ObjectiveCategory.OPTIONAL) return List.of();
         List<String> missing = new ArrayList<>();
         for (String prerequisite : objective.prerequisites()) {
             if (!completed.test(prerequisite)) missing.add(prerequisite);

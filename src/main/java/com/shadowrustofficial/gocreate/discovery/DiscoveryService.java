@@ -8,7 +8,11 @@ import com.shadowrustofficial.gocreate.persistence.CivilisationProgress;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
 import com.shadowrustofficial.gocreate.persistence.PlayerProgress;
 import com.shadowrustofficial.gocreate.progression.ObjectiveService;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -25,10 +29,17 @@ public final class DiscoveryService {
         PlayerProgress progress = data.getOrCreate(player.getUUID());
         if (!progress.discover(id.toString())) return false;
         data.markDirtyData();
+        com.shadowrustofficial.gocreate.event.QuestProgressEvents.recordDiscovery(player, id.getNamespace());
 
-        player.displayClientMessage(Component.literal("✦ Discovery recorded: " + displayName), true);
-        player.sendSystemMessage(Component.literal("New discovery added to your journal: " + displayName));
-        player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.65f, 1.15f);
+        // Present discoveries as a styled vanilla title overlay rather than chat spam.
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 65, 20));
+        player.connection.send(new ClientboundSetTitleTextPacket(
+            Component.literal("✦  DISCOVERY UNLOCKED  ✦")
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(
+            Component.literal(displayName == null || displayName.isBlank() ? "Unknown Location" : displayName)
+                .withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC)));
+        player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8f, 1.1f);
         DailyContractService.recordProgress(player, "discovery", 1);
         if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) {
             ObjectiveService.addProgress(data, player, "gocreate.t0.explore_surroundings", 1);

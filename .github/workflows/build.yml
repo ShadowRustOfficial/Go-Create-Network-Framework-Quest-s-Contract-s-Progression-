@@ -33,16 +33,37 @@ jobs:
         shell: bash
         run: |
           set +e
-          timeout 90s gradle runServer --no-daemon > server-smoke.log 2>&1
-          status=$?
+          gradle runServer --no-daemon > server-smoke.log 2>&1 &
+          gradle_pid=$!
+          ready=0
+          for attempt in $(seq 1 120); do
+            if grep -qE "Done \(" server-smoke.log; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$gradle_pid" 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
           cat server-smoke.log
-          if grep -E "Mixin apply failed|Critical injection failure|InvalidInjectionException|MixinTransformerError" server-smoke.log; then
+          if [ "$ready" -ne 1 ]; then
+            echo "Dedicated server did not reach the ready state."
+            pkill -f 'net.neoforged.devlaunch.Main' 2>/dev/null || true
+            kill "$gradle_pid" 2>/dev/null || true
+            wait "$gradle_pid" 2>/dev/null || true
             exit 1
           fi
-          if [ "$status" -eq 124 ]; then
-            exit 0
+          if grep -E "Mixin apply failed|Critical injection failure|InvalidInjectionException|MixinTransformerError|Couldn't load tag gocreate_civilisation:restricted" server-smoke.log; then
+            pkill -f 'net.neoforged.devlaunch.Main' 2>/dev/null || true
+            kill "$gradle_pid" 2>/dev/null || true
+            wait "$gradle_pid" 2>/dev/null || true
+            exit 1
           fi
-          exit "$status"
+          pkill -f 'net.neoforged.devlaunch.Main' 2>/dev/null || true
+          kill "$gradle_pid" 2>/dev/null || true
+          wait "$gradle_pid" 2>/dev/null || true
+          exit 0
       - name: Upload build artifacts
         if: success()
         uses: actions/upload-artifact@v4

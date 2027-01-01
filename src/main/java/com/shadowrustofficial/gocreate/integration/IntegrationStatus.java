@@ -15,12 +15,16 @@ public final class IntegrationStatus {
             + ", Aeronautics bundle=" + loaded("aeronautics_bundled")
             + ", Sable=" + loaded("sable")
             + ", Sable Companion=" + loaded("sablecompanion")
+            + ", Farmer's Delight=" + loaded("farmersdelight")
+            + ", Hands-On Delight=" + loaded("handson_delight")
+            + ", Apocalypse Delight=" + loaded("apocalypsedelight")
             + ", MCA-MineColonies bridge=" + loaded("mcaminecolonies")
             + ", Cosmonautics=" + loaded("rocketnautics")
             + ", Simple Enemy=" + loaded("simpleenemymod")
             + ", Combined Arms=" + CombinedArmsBridge.isCombinedArmsLoaded()
             + ", Superb Warfare=" + CombinedArmsBridge.isSuperbWarfareLoaded()
-            + ", TaCZ=" + CombinedArmsBridge.isTaCZLoaded();
+            + ", TaCZ=" + CombinedArmsBridge.isTaCZLoaded()
+            + ", Modpack chapters={" + ModpackChapterStatus.report() + "}";
     }
 
     private static boolean loaded(String modId) { return ModList.get().isLoaded(modId); }

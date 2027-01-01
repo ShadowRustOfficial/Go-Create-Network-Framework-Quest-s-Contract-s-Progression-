@@ -44,7 +44,7 @@ public final class PlayerProgress {
         return production.merge(item, (long) amount, Long::sum);
     }
     public long produced(String item) { return production.getOrDefault(item, 0L); }
-    public boolean hasContractFor(long day) { return contractDay == day && !activeContract.isBlank(); }
+    public boolean hasContractFor(long day) { return contractDay == day; }
     public void issueContract(long day, String id) {
         contractDay = day; activeContract = id; contractComplete = false;
         contractAccepted = false; contractDeclined = false; contractProgress = 0;

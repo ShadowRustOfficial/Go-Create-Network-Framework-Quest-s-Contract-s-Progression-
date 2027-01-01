@@ -83,6 +83,7 @@ public final class AeronauticsBridge {
     /** Completes the aeronautics milestone only after industrial prerequisites and active craft presence. */
     public static boolean refreshProgress(ServerPlayer player) {
         if (!isOnActiveAircraft(player)) return false;
+        com.shadowrustofficial.gocreate.event.QuestProgressEvents.recordAeronauticsActive(player);
         var data = GoCreateWorldData.get(player.server);
         var progress = data.getOrCreate(player.getUUID());
         if (!progress.isComplete("gocreate.t3.advanced_industry")) return false;

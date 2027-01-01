@@ -20,6 +20,7 @@ public final class PlayerProgressEvents {
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
+        com.shadowrustofficial.gocreate.integration.aeronautics.AeronauticsClaimsBridge.refreshIfDue(player.server);
         GoCreateWorldData data = GoCreateWorldData.get(player.server);
         if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) {
             ObjectiveService.completeWithReward(data, player, "gocreate.t0.first_steps");
@@ -32,8 +33,11 @@ public final class PlayerProgressEvents {
     @SubscribeEvent
     public static void dimensionChanged(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
-        if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get() && ModList.get().isLoaded("rocketnautics")) {
-            com.shadowrustofficial.gocreate.integration.cosmonautics.CosmonauticsBridge.refreshProgress(player);
+        if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) {
+            QuestProgressEvents.recordDimension(player, event.getTo().location().toString());
+            if (ModList.get().isLoaded("rocketnautics")) {
+                com.shadowrustofficial.gocreate.integration.cosmonautics.CosmonauticsBridge.refreshProgress(player);
+            }
         }
     }
 
@@ -49,7 +53,12 @@ public final class PlayerProgressEvents {
         if (FrameworkConfig.ENABLE_DAILY_CONTRACTS.get() && player.tickCount % 1200 == 0) {
             DailyContractService.issueIfDue(player);
         }
+        if (player.tickCount % 1200 == 0) {
+            com.shadowrustofficial.gocreate.integration.aeronautics.AeronauticsClaimsBridge.refreshIfDue(player.server);
+            ProgressSyncService.sync(player);
+        } else if (player.tickCount % 200 == 0) ProgressSyncService.sync(player);
         if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get() && player.tickCount % 100 == 0) {
+            QuestProgressEvents.scanInventory(player);
             if (ModList.get().isLoaded("minecolonies")) {
                 com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge.refreshProgress(player);
             }

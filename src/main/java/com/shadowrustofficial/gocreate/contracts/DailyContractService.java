@@ -26,7 +26,30 @@ public final class DailyContractService {
  public static DailyContract issueIfDue(ServerPlayer player){
   if(player==null||!FrameworkConfig.ENABLE_DAILY_CONTRACTS.get())return null;
   GoCreateWorldData data=GoCreateWorldData.get(player.server);PlayerProgress p=data.getOrCreate(player.getUUID());long day=player.server.overworld().getDayTime()/24000L;
-  if(!p.hasContractFor(day)){List<DailyContract> available=availableContracts(p);if(available.isEmpty())return null;long seed=player.getUUID().getMostSignificantBits()^player.getUUID().getLeastSignificantBits()^(day*0x9E3779B97F4A7C15L);DailyContract c=available.get(new Random(seed).nextInt(available.size()));p.issueContract(day,c.id());data.markDirtyData();player.sendSystemMessage(Component.literal("A message has arrived from "+c.persona()+": "+c.title()+". Use /gocreate contract accept to take the contract."));ProgressSyncService.sync(player);}
+  List<DailyContract> available=availableContracts(p);
+  DailyContract existing=get(p.activeContract());
+  if(existing!=null && !available.contains(existing)){
+   p.issueContract(Long.MIN_VALUE, "");
+   data.markDirtyData();
+   player.sendSystemMessage(Component.literal("A previous offer was withdrawn because its required integration is no longer available. Your core progression is unaffected."));
+  }
+  boolean unfinishedAccepted = !p.activeContract().isBlank() && p.contractAccepted()
+      && !p.contractComplete() && !p.contractDeclined();
+  if(!p.hasContractFor(day) && !unfinishedAccepted){
+   if(available.isEmpty()){
+    p.issueContract(day, "");
+    data.markDirtyData();
+    player.sendSystemMessage(Component.literal("No daily offer is available today: all contract categories are disabled or their required integrations are unavailable."));
+    ProgressSyncService.sync(player);
+    return null;
+   }
+   long seed=player.getUUID().getMostSignificantBits()^player.getUUID().getLeastSignificantBits()^(day*0x9E3779B97F4A7C15L);
+   DailyContract c=available.get(new Random(seed).nextInt(available.size()));
+   p.issueContract(day,c.id());
+   data.markDirtyData();
+   player.sendSystemMessage(Component.literal("A message has arrived from "+c.persona()+": "+c.title()+". Open Messages to review the offer."));
+   ProgressSyncService.sync(player);
+  }
   return get(p.activeContract());
  }
  public static boolean accept(ServerPlayer player){if(player==null||!FrameworkConfig.ENABLE_DAILY_CONTRACTS.get())return false;GoCreateWorldData d=GoCreateWorldData.get(player.server);PlayerProgress p=d.getOrCreate(player.getUUID());DailyContract c=get(p.activeContract());if(c==null||!p.acceptContract())return false;d.markDirtyData();player.sendSystemMessage(Component.literal("Contract accepted: "+c.title()));ProgressSyncService.sync(player);return true;}

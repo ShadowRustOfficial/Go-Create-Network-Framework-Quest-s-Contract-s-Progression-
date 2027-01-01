@@ -675,6 +675,20 @@ public final class ObjectiveScreen extends Screen {
             scroll = Math.max(0, Math.min(Math.max(0, contentHeight - 205), scroll - (int)(deltaY * 24)));
             return true;
         }
+        if ("INDUSTRY".equals(tab) || "TECHNOLOGY".equals(tab) || "ACHIEVEMENTS".equals(tab)
+            || "CIVILISATION".equals(tab) || "DISCOVERIES".equals(tab)) {
+            int contentHeight = switch (tab) {
+                case "INDUSTRY" -> 12 * 26;
+                case "TECHNOLOGY" -> (int) ObjectiveRegistry.all().stream()
+                    .filter(o -> o.category() != ObjectiveCategory.OPTIONAL && ClientProgressCache.questAvailable(o.id())).count() * 31;
+                case "ACHIEVEMENTS" -> (int) ObjectiveRegistry.all().stream().filter(o -> ClientProgressCache.complete(o.id())).count() * 25;
+                case "CIVILISATION" -> (int) ObjectiveRegistry.all().stream().filter(o -> o.category() != ObjectiveCategory.OPTIONAL).count() * 29;
+                case "DISCOVERIES" -> ClientProgressCache.discoveryCount() * 16;
+                default -> 0;
+            };
+            scroll = Math.max(0, Math.min(Math.max(0, contentHeight - 160), scroll - (int)(deltaY * 24)));
+            return true;
+        }
         if ("OBJECTIVES".equals(tab)) {
             int panelX = (virtualWidth - PANEL_WIDTH) / 2, panelY = (virtualHeight - PANEL_HEIGHT) / 2;
             int detailLeft = panelX + 454;

@@ -425,7 +425,11 @@ public final class ObjectiveScreen extends Screen {
         return false;
     }
 
-    private void sendContractAction(ContractActionPayload.Action action) {\n        PacketDistributor.sendToServer(new ContractActionPayload(action));\n    }\n\n    private void issueCommand(String command) {
+    private void sendContractAction(ContractActionPayload.Action action) {
+        PacketDistributor.sendToServer(new ContractActionPayload(action));
+    }
+
+    private void issueCommand(String command) {
         var connection = Minecraft.getInstance().getConnection();
         if (connection != null) connection.sendCommand(command);
     }

@@ -127,7 +127,7 @@ public final class GoCreateWorldData extends SavedData {
         setDirty();
     }
 
-    public long machineProduced(String itemId) { return machineProduction.getOrDefault(itemId, 0L); }
+    public long machineProduced(String itemId) { return machineProduction.getOrDefault(itemId, 0L); }\n    public Map<String, Long> machineProduction() { return Collections.unmodifiableMap(machineProduction); }
     public long colonyMachineProduced(int colonyId, String itemId) {
         return colonyMachineProduction.getOrDefault(colonyId, Map.of()).getOrDefault(itemId, 0L);
     }

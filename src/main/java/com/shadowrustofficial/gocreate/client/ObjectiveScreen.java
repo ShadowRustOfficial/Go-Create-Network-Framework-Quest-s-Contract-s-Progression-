@@ -4,6 +4,7 @@ import com.shadowrustofficial.gocreate.progression.*;
 import com.shadowrustofficial.gocreate.contracts.DailyContract;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
 import com.shadowrustofficial.gocreate.network.ContractActionPayload;
+import com.shadowrustofficial.gocreate.network.ConfigActionPayload;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -45,6 +46,10 @@ public final class ObjectiveScreen extends Screen {
         addNav(x, y, 104, "ACTIVE QUESTS"); x += 108;
         addNav(x, y, 92, "ACHIEVEMENTS"); x += 96;
         if (ClientProgressCache.totalWarEnabled()) addNav(x, y, 78, "TOTAL WAR");
+        if (ClientProgressCache.canManageConfig()) {
+            int configX = (virtualWidth - PANEL_WIDTH) / 2 + PANEL_WIDTH - 142;
+            addNav(configX, (virtualHeight - PANEL_HEIGHT) / 2 + 9, 124, "ADMIN CONFIG");
+        }
     }
 
     private void addNav(int x, int y, int w, String name) {
@@ -89,6 +94,7 @@ public final class ObjectiveScreen extends Screen {
             case "INDUSTRY" -> renderIndustry(g, x, y);
             case "TECHNOLOGY" -> renderTechnology(g, x, y);
             case "CHARACTER" -> renderCharacter(g, x, y);
+            case "ADMIN CONFIG" -> renderAdminConfig(g, x, y);
             case "ACHIEVEMENTS" -> renderAchievements(g, x, y);
             case "TOTAL WAR" -> {
                 if (!ClientProgressCache.totalWarEnabled()) {
@@ -346,6 +352,35 @@ public final class ObjectiveScreen extends Screen {
         g.drawWordWrap(font, Component.literal(ClientProgressCache.contractId().isBlank()
             ? "No daily message recorded." : "Active contact: " + ClientProgressCache.contractId().replace('_', ' ')),
             x + 400, y + 173, 324, 0xFFECEDE5);
+    }
+
+    private void renderAdminConfig(GuiGraphics g, int x, int y) {
+        g.drawString(font, "SERVER CONFIGURATION", x + 28, y + 119, 0xFFE8C58A, false);
+        g.drawString(font, "Changes are applied and saved by the server. Operator permission required.",
+            x + 28, y + 140, 0xFFB8C2B4, false);
+        String[][] settings = {
+            {"coreProgression", "Core civilisation progression", Boolean.toString(ClientProgressCache.coreProgressionEnabled())},
+            {"discovery", "Exploration and discovery system", Boolean.toString(ClientProgressCache.discoveryEnabled())},
+            {"dailyContracts", "Daily trader messages and contracts", Boolean.toString(ClientProgressCache.dailyContractsEnabled())},
+            {"manufacturing", "Manufacturing and production tracking", Boolean.toString(ClientProgressCache.manufacturingEnabled())},
+            {"totalWarAndDomination", "Optional Total War & Domination", Boolean.toString(ClientProgressCache.totalWarEnabled())},
+            {"militaryIntegrations", "Simple Enemy / Combined Arms integration", Boolean.toString(ClientProgressCache.militaryIntegrationsEnabled())}
+        };
+        int rowY = y + 166;
+        for (String[] setting : settings) {
+            boolean enabled = Boolean.parseBoolean(setting[2]);
+            g.fill(x + 28, rowY, x + PANEL_WIDTH - 28, rowY + 30, 0xFF2E4035);
+            g.drawString(font, setting[1], x + 42, rowY + 11, 0xFFECEDE5, false);
+            int buttonLeft = x + PANEL_WIDTH - 132;
+            g.fill(buttonLeft, rowY + 4, x + PANEL_WIDTH - 42, rowY + 26,
+                enabled ? 0xFF24564F : 0xFF354238);
+            String state = enabled ? "ENABLED" : "DISABLED";
+            g.drawCenteredString(font, state, buttonLeft + 45, rowY + 11,
+                enabled ? 0xFF8FE3C2 : 0xFFB8C2B4);
+            rowY += 34;
+        }
+        g.drawWordWrap(font, Component.literal("Settings are validated on the server. Disabling a module hides its quests and stops its tracking; it does not erase saved player progress."),
+            x + 28, y + 375, 720, 0xFFB8C2B4);
     }
 
     private void renderCharacter(GuiGraphics g, int x, int y) {

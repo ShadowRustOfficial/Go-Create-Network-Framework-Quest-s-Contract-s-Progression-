@@ -49,13 +49,16 @@ public final class ObjectiveScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, width, height, 0x99050B12);
         int x = (width - PANEL_WIDTH) / 2, y = (height - PANEL_HEIGHT) / 2, right = x + PANEL_WIDTH;
-        g.fill(x - 1, y - 1, right + 1, y + PANEL_HEIGHT + 1, 0xFF526B55);\n        g.fill(x, y, right, y + PANEL_HEIGHT, 0xFF18231D);
-        g.fill(x, y, right, y + 4, 0xFF4EC6B0);\n        g.fill(x + 1, y + 4, right - 1, y + 5, 0xFFB88952);
+        g.fill(x - 1, y - 1, right + 1, y + PANEL_HEIGHT + 1, 0xFF526B55);
+        g.fill(x, y, right, y + PANEL_HEIGHT, 0xFF18231D);
+        g.fill(x, y, right, y + 4, 0xFF4EC6B0);
+        g.fill(x + 1, y + 4, right - 1, y + 5, 0xFFB88952);
         g.drawString(font, "GO CREATE  /  CIVILISATION FRAMEWORK", x + 18, y + 12, 0xFFE8C58A, false);
         g.drawString(font, "TIER " + ClientProgressCache.eraTier() + "  •  " + Era.byTier(ClientProgressCache.eraTier()).displayName(),
             x + 18, y + 29, 0xFFE0E3D8, false);
         g.drawString(font, "SERVER-SYNCHRONISED PROGRESSION", right - 222, y + 16, 0xFFB8C2B4, false);
-        g.fill(x + 16, y + 104, right - 16, y + 396, 0xFF25342B);\n        g.fill(x + 16, y + 104, right - 16, y + 105, 0xFF3D5844);
+        g.fill(x + 16, y + 104, right - 16, y + 396, 0xFF25342B);
+        g.fill(x + 16, y + 104, right - 16, y + 105, 0xFF3D5844);
 
         switch (tab) {
             case "OBJECTIVES" -> renderObjectives(g, x, y);

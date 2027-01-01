@@ -17,7 +17,7 @@ public final class ProgressSyncCache {
     private static String contract = "";
     private static boolean contractComplete, contractAccepted, contractDeclined;
     private static int contractProgress, contractTarget;
-    private static boolean totalWarEnabled, militaryIntegrationsEnabled;
+    private static boolean totalWarEnabled, militaryIntegrationsEnabled, coreProgression = true, discoveryEnabled = true, dailyContractsEnabled = true, manufacturingEnabled = true, canManageConfig;
 
     private ProgressSyncCache() {}
 
@@ -46,6 +46,11 @@ public final class ProgressSyncCache {
 
         totalWarEnabled = payload.clientState().modules().totalWarEnabled();
         militaryIntegrationsEnabled = payload.clientState().modules().militaryIntegrationEnabled();
+        coreProgression = payload.clientState().modules().coreProgression();
+        discoveryEnabled = payload.clientState().modules().discovery();
+        dailyContractsEnabled = payload.clientState().modules().dailyContracts();
+        manufacturingEnabled = payload.clientState().modules().manufacturing();
+        canManageConfig = payload.clientState().modules().canManageConfig();
     }
 
     private static Map<String, Integer> decodeProgress(Iterable<String> entries) {
@@ -82,4 +87,9 @@ public final class ProgressSyncCache {
     public static int contractTarget() { return contractTarget; }
     public static boolean totalWarEnabled() { return totalWarEnabled; }
     public static boolean militaryIntegrationsEnabled() { return militaryIntegrationsEnabled; }
+    public static boolean coreProgressionEnabled() { return coreProgression; }
+    public static boolean discoveryEnabled() { return discoveryEnabled; }
+    public static boolean dailyContractsEnabled() { return dailyContractsEnabled; }
+    public static boolean manufacturingEnabled() { return manufacturingEnabled; }
+    public static boolean canManageConfig() { return canManageConfig; }
 }

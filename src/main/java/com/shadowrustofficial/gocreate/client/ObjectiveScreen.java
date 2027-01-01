@@ -345,9 +345,9 @@ public final class ObjectiveScreen extends Screen {
             return;
         }
         var stats = player.getStats();
-        int left = x + 30, right = x + 390, top = y + 151;
-        g.fill(left - 8, top - 8, x + 390, y + 358, 0xFF2E4035);
-        g.fill(right - 8, top - 8, x + PANEL_WIDTH - 28, y + 358, 0xFF2E4035);
+        int left = x + 30, right = x + 410, top = y + 151;
+        g.fill(left - 8, top - 8, x + 398, y + 294, 0xFF2E4035);
+        g.fill(right - 8, top - 8, x + PANEL_WIDTH - 28, y + 294, 0xFF2E4035);
         g.drawString(font, "VITALS & STATUS", left, top, 0xFF65D6C4, false);
         g.drawString(font, "LIFETIME STATISTICS", right, top, 0xFF65D6C4, false);
         String[] status = {
@@ -355,36 +355,48 @@ public final class ObjectiveScreen extends Screen {
             "Hunger: " + player.getFoodData().getFoodLevel() + " / 20",
             "Armour: " + player.getArmorValue(),
             "Experience level: " + player.experienceLevel,
-            "Score: " + player.getScore(),
-            "Game mode: " + (Minecraft.getInstance().gameMode == null ? "Unknown" : Minecraft.getInstance().gameMode.getPlayerMode().getName()),
-            "Era tier: " + ClientProgressCache.eraTier() + " • " + Era.byTier(ClientProgressCache.eraTier()).displayName(),
-            "Objectives completed: " + ObjectiveRegistry.all().stream().filter(o -> ClientProgressCache.complete(o.id())).count()
+            "Era: " + ClientProgressCache.eraTier() + " • " + Era.byTier(ClientProgressCache.eraTier()).displayName(),
+            "Objectives: " + ObjectiveRegistry.all().stream().filter(o -> ClientProgressCache.complete(o.id())).count()
         };
-        int lineY = top + 20;
+        int lineY = top + 22;
         for (String line : status) {
             g.drawString(font, line, left, lineY, 0xFFECEDE5, false);
-            lineY += 21;
+            lineY += 19;
         }
-        long playTicks = stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.PLAY_TIME);
-        long seconds = playTicks / 20L;
-        String playtime = (seconds / 86400) + "d " + ((seconds / 3600) % 24) + "h " + ((seconds / 60) % 60) + "m";
+        long seconds = stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.PLAY_TIME) / 20L;
         String[] lifetime = {
-            "Playtime: " + playtime,
-            "Distance walked: " + String.format(java.util.Locale.ROOT, "%.2f km", stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.WALK_ONE_CM) / 100000.0),
-            "Distance sprinted: " + String.format(java.util.Locale.ROOT, "%.2f km", stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.SPRINT_ONE_CM) / 100000.0),
+            "Playtime: " + (seconds / 86400) + "d " + ((seconds / 3600) % 24) + "h " + ((seconds / 60) % 60) + "m",
+            "Walked: " + String.format(java.util.Locale.ROOT, "%.2f km", stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.WALK_ONE_CM) / 100000.0),
+            "Sprinted: " + String.format(java.util.Locale.ROOT, "%.2f km", stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.SPRINT_ONE_CM) / 100000.0),
             "Jumps: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.JUMP),
-            "Mobs defeated: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.MOB_KILLS),
-            "Player kills: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.PLAYER_KILLS),
-            "Deaths: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.DEATHS),
-            "Damage dealt: " + String.format(java.util.Locale.ROOT, "%.1f", stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.DAMAGE_DEALT) / 10.0)
+            "Mob kills: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.MOB_KILLS),
+            "Deaths: " + stats.getValue(net.minecraft.stats.Stats.CUSTOM, net.minecraft.stats.Stats.DEATHS)
         };
-        lineY = top + 20;
+        lineY = top + 22;
         for (String line : lifetime) {
             g.drawString(font, line, right, lineY, 0xFFECEDE5, false);
-            lineY += 21;
+            lineY += 19;
         }
-        g.drawString(font, "MCA resident records: use /gocreate character near a settlement.",
-            x + 28, y + 369, 0xFFB8C2B4, false);
+        int residentY = y + 307;
+        g.drawString(font, "NEARBY MCA RESIDENTS", x + 30, residentY, 0xFF65D6C4, false);
+        var residents = ClientProgressCache.nearbyResidents();
+        if (residents.isEmpty()) {
+            String message = "No MCA residents nearby, or MCA is not installed.";
+            g.drawString(font, message, x + 30, residentY + 17, 0xFFB8C2B4, false);
+        } else {
+            int shown = 0;
+            for (String resident : residents.stream().limit(3).toList()) {
+                String[] fields = resident.split("\\|", -1);
+                String name = fields.length > 0 ? fields[0] : "Unknown";
+                String profession = fields.length > 1 ? fields[1] : "Unknown profession";
+                String age = fields.length > 2 ? fields[2] : "Unknown age";
+                String personality = fields.length > 3 ? fields[3] : "";
+                String married = fields.length > 4 && Boolean.parseBoolean(fields[4]) ? " • Married" : "";
+                String summary = name + " • " + profession + " • " + age + (personality.isBlank() ? "" : " • " + personality) + married;
+                g.drawString(font, font.plainSubstrByWidth(summary, PANEL_WIDTH - 64), x + 30, residentY + 17 + shown * 13, 0xFFECEDE5, false);
+                shown++;
+            }
+        }
     }
 
     private void renderDiscoveries(GuiGraphics g, int x, int y) {

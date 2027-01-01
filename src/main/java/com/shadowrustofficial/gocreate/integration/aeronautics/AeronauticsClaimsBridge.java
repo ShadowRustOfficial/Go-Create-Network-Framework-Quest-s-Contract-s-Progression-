@@ -67,7 +67,7 @@ public final class AeronauticsClaimsBridge {
                 return;
             }
             List<ClaimSummary> sorted = new ArrayList<>(totals.values());
-            sorted.sort(Comparator.comparingInt(ClaimSummary::subLevelCount).reversed()
+            sorted.sort(Comparator.comparingInt(ClaimSummary::subLevelCount).reversed().thenComparing(Comparator.comparingLong(ClaimSummary::totalSize).reversed()));
                 .thenComparingLong(ClaimSummary::totalSize).reversed());
             summaries = Map.copyOf(totals);
             leaderboard = List.copyOf(sorted);

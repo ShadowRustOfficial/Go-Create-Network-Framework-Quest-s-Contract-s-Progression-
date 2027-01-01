@@ -56,7 +56,7 @@ public final class AeronauticsClaimsBridge {
                 long size = firstLong(entry, "blocksUsed", "size", "blocks", "blockCount", "claimSize");
                 ClaimSummary previous = totals.get(key);
                 totals.put(key, new ClaimSummary(owner != null ? owner : previous == null ? "Unknown" : previous.owner(),
-                    uuid, previous == null ? 1 : previous.subLevelCount() + 1,
+                    key, previous == null ? 1 : previous.subLevelCount() + 1,
                     size + (previous == null ? 0 : previous.totalSize())));
                 recognised = true;
             }
@@ -85,9 +85,11 @@ public final class AeronauticsClaimsBridge {
         return summaries.getOrDefault(playerId, new ClaimSummary("", playerId, 0, 0));
     }
     public static int rank(UUID playerId) {
+        ClaimSummary summary = summaries.get(playerId);
+        if (summary == null || summary.subLevelCount() == 0) return 0;
         for (int i = 0; i < leaderboard.size(); i++)
             if (playerId.equals(leaderboard.get(i).ownerUuid())) return i + 1;
-        return leaderboard.size() + 1;
+        return 0;
     }
     public static List<ClaimSummary> leaderboard() { return leaderboard; }
 

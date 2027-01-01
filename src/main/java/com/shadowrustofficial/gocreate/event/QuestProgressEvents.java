@@ -153,6 +153,9 @@ public final class QuestProgressEvents {
             if (justCompleted) completed = true;
         }
 
+        if (trigger != QuestContentRegistry.Trigger.MOD_ACTIVITY) {
+            record(player, QuestContentRegistry.Trigger.MOD_ACTIVITY, namespaces, amount);
+        }
         if (changed) {
             int last = LAST_SYNC_TICK.getOrDefault(player.getUUID(), Integer.MIN_VALUE / 2);
             if (completed || player.tickCount - last >= 10) {
@@ -160,5 +163,30 @@ public final class QuestProgressEvents {
                 ProgressSyncService.sync(player);
             }
         }
+    }
+
+    /** Inventory objectives count matching mod items in the player's inventory without consuming them. */
+    public static void scanInventory(ServerPlayer player) {
+        if (player == null || player.level().isClientSide() || !FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) return;
+        var data = GoCreateWorldData.get(player.server);
+        boolean changed = false;
+        for (var entry : QuestContentRegistry.all()) {
+            String id = entry.getKey();
+            QuestContentRegistry.Details details = entry.getValue();
+            if (details.trigger() != QuestContentRegistry.Trigger.INVENTORY_NAMESPACE
+                || !QuestContentRegistry.enabled(id)) continue;
+            String namespace = details.namespace();
+            if (namespace.isBlank()) continue;
+            int count = 0;
+            for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+                ItemStack stack = player.getInventory().getItem(slot);
+                if (stack.isEmpty()) continue;
+                if (namespace.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())) {
+                    count += stack.getCount();
+                }
+            }
+            changed |= ObjectiveService.setInventoryProgress(data, player, id, count);
+        }
+        if (changed) ProgressSyncService.sync(player);
     }
 }

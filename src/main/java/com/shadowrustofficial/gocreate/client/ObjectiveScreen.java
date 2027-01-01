@@ -32,7 +32,7 @@ public final class ObjectiveScreen extends Screen {
     }
 
     private float uiScale() {
-        return Math.max(0.5F, Math.min(1.0F, Math.min((width - 16.0F) / PANEL_WIDTH, (height - 16.0F) / PANEL_HEIGHT)));
+        return Math.max(0.25F, Math.min(1.0F, Math.min((width - 16.0F) / PANEL_WIDTH, (height - 16.0F) / PANEL_HEIGHT)));
     }
 
     @Override

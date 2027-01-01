@@ -137,7 +137,7 @@ public final class ObjectiveScreen extends Screen {
             }
             if (rowY + 42 > y + 151 && rowY < y + 365) {
                 boolean complete = ClientProgressCache.complete(objective.id());
-                boolean unlocked = objective.prerequisites().stream().allMatch(ClientProgressCache::complete);
+                boolean unlocked = objective.category() == ObjectiveCategory.OPTIONAL || objective.prerequisites().stream().allMatch(ClientProgressCache::complete);
                 g.fill(left, rowY, listRight, rowY + 41, selected == objective ? 0xFF24564F : 0xFF2E4035);
                 g.drawString(font, objective.title(), left + 10, rowY + 7, 0xFFF1F0EA, false);
                 String state = complete ? "COMPLETE" : !unlocked ? "LOCKED" :
@@ -205,7 +205,7 @@ public final class ObjectiveScreen extends Screen {
                 g.drawWordWrap(font, Component.literal(prereqs), detailLeft + 14, y + 239, 300, 0xFFECEDE5);
                 g.drawString(font, "REWARD  •  " + selected.reward().experiencePoints() + " XP",
                     detailLeft + 14, y + 288, 0xFFB6CDAF, false);
-                boolean unlocked = selected.prerequisites().stream().allMatch(ClientProgressCache::complete);
+                boolean unlocked = selected.category() == ObjectiveCategory.OPTIONAL || selected.prerequisites().stream().allMatch(ClientProgressCache::complete);
                 if (selected.skippable() && unlocked && !complete) {
                     int totalXp = Minecraft.getInstance().player == null ? 0 : XpLevelMath.currentTotalXp(Minecraft.getInstance().player);
                     g.fill(detailLeft + 14, y + 302, detailLeft + 324, y + 326, 0xFF24564F);
@@ -291,51 +291,75 @@ public final class ObjectiveScreen extends Screen {
     }
 
     private void renderMessages(GuiGraphics g, int x, int y) {
-        g.drawString(font, "DAILY CONTACT", x + 28, y + 119, 0xFFE8C58A, false);
+        g.drawString(font, "INCOMING TRANSMISSION", x + 28, y + 119, 0xFFE8C58A, false);
         String id = ClientProgressCache.contractId();
         DailyContract contract = DailyContractService.get(id);
+        int left = x + 24, right = x + PANEL_WIDTH - 24;
+        g.fill(left, y + 130, right, y + 362, 0xFF182820);
+        g.fill(left + 1, y + 131, right - 1, y + 132, 0xFF526B55);
         if (contract == null) {
-            g.drawWordWrap(font, Component.literal("No daily message has been issued yet."), x + 28, y + 153, 650, 0xFFECEDE5);
+            g.fill(left + 14, y + 146, right - 14, y + 205, 0xFF2E4035);
+            g.drawString(font, "CONTACT NETWORK", left + 26, y + 157, 0xFF65D6C4, false);
+            g.drawWordWrap(font, Component.literal("No trader or dealer has contacted you yet. New offers will appear here when a contact becomes available."),
+                left + 26, y + 174, 610, 0xFFECEDE5);
             return;
         }
-        g.drawString(font, contract.persona() + "  •  " + contract.title(), x + 28, y + 153, 0xFFFFFFFF, false);
-        g.drawWordWrap(font, Component.literal(contract.description()), x + 28, y + 176, 650, 0xFFECEDE5);
-        g.drawString(font, "REWARD  •  " + contract.rewardExperience() + " XP", x + 28, y + 217, 0xFFB6CDAF, false);
+
+        // Incoming trader/dealer message bubble.
+        g.fill(left + 14, y + 143, left + 430, y + 218, 0xFF2E4035);
+        g.fill(left + 14, y + 143, left + 18, y + 218, 0xFF49C7A5);
+        g.drawString(font, contract.persona() + "  •  " + contract.title(),
+            left + 28, y + 153, 0xFFE8C58A, false);
+        g.drawWordWrap(font, Component.literal(contract.description()),
+            left + 28, y + 171, 382, 0xFFECEDE5);
+        g.drawString(font, "OFFER  •  " + contract.rewardExperience() + " XP",
+            left + 28, y + 204, 0xFF65D6C4, false);
         if (contract.requiredItemId() != null) {
             var itemId = ResourceLocation.tryParse(contract.requiredItemId());
             String itemName = itemId == null ? contract.requiredItemId()
                 : BuiltInRegistries.ITEM.get(itemId).getDescription().getString();
-            g.drawString(font, "DELIVER  •  " + contract.targetCount() + " × " + itemName,
-                x + 28, y + 238, 0xFF65D6C4, false);
+            g.drawString(font, "REQUEST  •  " + contract.targetCount() + " × " + itemName,
+                left + 448, y + 153, 0xFFB8C2B4, false);
         }
 
-        String status = ClientProgressCache.contractComplete() ? "COMPLETE"
-            : ClientProgressCache.contractDeclined() ? "DECLINED"
-            : !ClientProgressCache.contractAccepted() ? "AWAITING ACCEPTANCE" : "IN PROGRESS";
-        g.drawString(font, "CONTRACT STATUS  •  " + status, x + 28, y + (contract.requiredItemId() == null ? 241 : 257),
-            ClientProgressCache.contractComplete() ? 0xFF63D9A8 : 0xFF65D6C4, false);
+        // Player's predetermined response appears as a separate outgoing bubble.
+        boolean accepted = ClientProgressCache.contractAccepted();
+        boolean declined = ClientProgressCache.contractDeclined();
+        boolean complete = ClientProgressCache.contractComplete();
+        if (accepted || declined || complete) {
+            String reply = complete ? "Deal completed. Pleasure doing business."
+                : declined ? "I'm not interested in this offer."
+                : "I'll take the deal. I'll get the requested goods to you.";
+            g.fill(right - 330, y + 228, right - 14, y + 270, 0xFF24564F);
+            g.fill(right - 18, y + 228, right - 14, y + 270, 0xFFB88952);
+            g.drawString(font, "YOU", right - 314, y + 235, 0xFFE8C58A, false);
+            g.drawWordWrap(font, Component.literal(reply), right - 314, y + 248, 280, 0xFFFFFFFF);
+        } else {
+            g.drawString(font, "YOUR RESPONSE", left + 14, y + 239, 0xFFB8C2B4, false);
+            g.fill(left + 14, y + 258, left + 166, y + 284, 0xFF24564F);
+            g.drawString(font, "ACCEPT OFFER", left + 29, y + 267, 0xFFFFFFFF, false);
+            g.fill(left + 176, y + 258, left + 328, y + 284, 0xFF354238);
+            g.drawString(font, "DECLINE", left + 218, y + 267, 0xFFECEDE5, false);
+        }
 
-        if (ClientProgressCache.contractAccepted() && contract.targetCount() > 0) {
-            int barX = x + 28, barY = y + (contract.requiredItemId() == null ? 263 : 279), barW = 420;
-            g.fill(barX, barY, barX + barW, barY + 8, 0xFF101812);
-            int fill = Math.min(barW, (int) (barW * (double) ClientProgressCache.contractProgress()
-                / contract.targetCount()));
-            if (fill > 0) g.fill(barX, barY, barX + fill, barY + 8, 0xFF49C7A5);
+        String status = complete ? "DEAL COMPLETED"
+            : declined ? "OFFER DECLINED" : accepted ? "DELIVERY IN PROGRESS" : "AWAITING YOUR REPLY";
+        g.drawString(font, status, left + 14, y + 309, complete ? 0xFF63D9A8 : 0xFF65D6C4, false);
+        if (accepted && !complete) {
+            int barX = left + 190, barY = y + 310, barW = 300;
+            g.fill(barX, barY, barX + barW, barY + 7, 0xFF101812);
+            int fill = contract.targetCount() <= 0 ? 0 : Math.min(barW,
+                (int) (barW * (double) ClientProgressCache.contractProgress() / contract.targetCount()));
+            if (fill > 0) g.fill(barX, barY, barX + fill, barY + 7, 0xFF49C7A5);
             g.drawString(font, ClientProgressCache.contractProgress() + "/" + contract.targetCount(),
-                barX, barY + 14, 0xFFECEDE5, false);
-            if (contract.requiredItemId() != null && !ClientProgressCache.contractComplete()) {
-                g.fill(x + 28, y + 307, x + 180, y + 333, 0xFF24564F);
-                g.drawString(font, "DELIVER ITEMS", x + 49, y + 316, 0xFFFFFFFF, false);
+                barX + barW + 10, barY - 3, 0xFFECEDE5, false);
+            if (contract.requiredItemId() != null) {
+                g.fill(right - 166, y + 330, right - 14, y + 354, 0xFF24564F);
+                g.drawString(font, "SEND THE GOODS", right - 151, y + 337, 0xFFFFFFFF, false);
             }
-        } else if (!ClientProgressCache.contractAccepted() && !ClientProgressCache.contractDeclined()
-            && !ClientProgressCache.contractComplete()) {
-            g.fill(x + 28, y + 270, x + 180, y + 296, 0xFF24564F);
-            g.drawString(font, "ACCEPT CONTRACT", x + 39, y + 279, 0xFFFFFFFF, false);
-            g.fill(x + 190, y + 270, x + 342, y + 296, 0xFF354238);
-            g.drawString(font, "DECLINE", x + 232, y + 279, 0xFFECEDE5, false);
         }
-        g.drawWordWrap(font, Component.literal("Contracts are optional. Declining or ignoring a message never affects core civilisation progression."),
-            x + 28, y + 348, 650, 0xFFB8C2B4);
+        g.drawString(font, "Optional trade • Your core civilisation progression is unaffected.",
+            left + 14, y + 348, 0xFFB8C2B4, false);
     }
 
     private void section(GuiGraphics g, int x, int y, String title, String body) {

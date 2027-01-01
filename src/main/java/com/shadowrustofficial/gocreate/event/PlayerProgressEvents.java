@@ -53,6 +53,7 @@ public final class PlayerProgressEvents {
             DailyContractService.issueIfDue(player);
         }
         if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get() && player.tickCount % 100 == 0) {
+            QuestProgressEvents.scanInventory(player);
             if (ModList.get().isLoaded("minecolonies")) {
                 com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge.refreshProgress(player);
             }

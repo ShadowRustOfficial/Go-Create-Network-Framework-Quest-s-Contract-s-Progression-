@@ -49,13 +49,13 @@ public final class ObjectiveScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, width, height, 0x99050B12);
         int x = (width - PANEL_WIDTH) / 2, y = (height - PANEL_HEIGHT) / 2, right = x + PANEL_WIDTH;
-        g.fill(x - 1, y - 1, right + 1, y + PANEL_HEIGHT + 1, 0xFF3B5960);\n        g.fill(x, y, right, y + PANEL_HEIGHT, 0xF00D1721);
+        g.fill(x - 1, y - 1, right + 1, y + PANEL_HEIGHT + 1, 0xFF526B55);\n        g.fill(x, y, right, y + PANEL_HEIGHT, 0xFF18231D);
         g.fill(x, y, right, y + 4, 0xFF4EC6B0);\n        g.fill(x + 1, y + 4, right - 1, y + 5, 0xFFB88952);
         g.drawString(font, "GO CREATE  /  CIVILISATION FRAMEWORK", x + 18, y + 12, 0xFFE8C58A, false);
         g.drawString(font, "TIER " + ClientProgressCache.eraTier() + "  •  " + Era.byTier(ClientProgressCache.eraTier()).displayName(),
-            x + 18, y + 29, 0xFFC0CFD5, false);
-        g.drawString(font, "SERVER-SYNCHRONISED PROGRESSION", right - 222, y + 16, 0xFF9AAEB9, false);
-        g.fill(x + 16, y + 104, right - 16, y + 396, 0xFF14222D);\n        g.fill(x + 16, y + 104, right - 16, y + 105, 0xFF2B4853);
+            x + 18, y + 29, 0xFFE0E3D8, false);
+        g.drawString(font, "SERVER-SYNCHRONISED PROGRESSION", right - 222, y + 16, 0xFFB8C2B4, false);
+        g.fill(x + 16, y + 104, right - 16, y + 396, 0xFF25342B);\n        g.fill(x + 16, y + 104, right - 16, y + 105, 0xFF3D5844);
 
         switch (tab) {
             case "OBJECTIVES" -> renderObjectives(g, x, y);
@@ -110,10 +110,10 @@ public final class ObjectiveScreen extends Screen {
         g.drawString(font, "OBJECTIVE CHAPTERS", left, y + 113, 0xFFE8C58A, false);
         g.drawString(font, optionalObjectives ? "OPTIONAL ACTIVITIES" : "CORE PROGRESSION",
             detailLeft, y + 113, 0xFFE8C58A, false);
-        g.fill(left, y + 130, left + 90, y + 151, optionalObjectives ? 0xFF243440 : 0xFF24564F);
-        g.drawString(font, "CORE", left + 18, y + 137, optionalObjectives ? 0xFFC0CFD5 : 0xFFFFFFFF, false);
-        g.fill(left + 96, y + 130, left + 196, y + 151, optionalObjectives ? 0xFF24564F : 0xFF243440);
-        g.drawString(font, "OPTIONAL", left + 108, y + 137, optionalObjectives ? 0xFFFFFFFF : 0xFFC0CFD5, false);
+        g.fill(left, y + 130, left + 90, y + 151, optionalObjectives ? 0xFF354238 : 0xFF24564F);
+        g.drawString(font, "CORE", left + 18, y + 137, optionalObjectives ? 0xFFE0E3D8 : 0xFFFFFFFF, false);
+        g.fill(left + 96, y + 130, left + 196, y + 151, optionalObjectives ? 0xFF24564F : 0xFF354238);
+        g.drawString(font, "OPTIONAL", left + 108, y + 137, optionalObjectives ? 0xFFFFFFFF : 0xFFE0E3D8, false);
 
         int rowY = y + 160 - scroll;
         String lastChapter = "";
@@ -129,11 +129,11 @@ public final class ObjectiveScreen extends Screen {
             if (rowY + 42 > y + 151 && rowY < y + 365) {
                 boolean complete = ClientProgressCache.complete(objective.id());
                 boolean unlocked = objective.prerequisites().stream().allMatch(ClientProgressCache::complete);
-                g.fill(left, rowY, listRight, rowY + 41, selected == objective ? 0xFF24564F : 0xFF1C2C38);
+                g.fill(left, rowY, listRight, rowY + 41, selected == objective ? 0xFF24564F : 0xFF2E4035);
                 g.drawString(font, objective.title(), left + 10, rowY + 7, 0xFFF1F0EA, false);
                 String state = complete ? "COMPLETE" : !unlocked ? "LOCKED" :
                     objective.category() == ObjectiveCategory.OPTIONAL ? "OPTIONAL" : "ACTIVE";
-                int stateColor = complete ? 0xFF63D9A8 : !unlocked ? 0xFF9AAEB9 : 0xFF65D6C4;
+                int stateColor = complete ? 0xFF63D9A8 : !unlocked ? 0xFFB8C2B4 : 0xFF65D6C4;
                 g.drawString(font, state, left + 10, rowY + 24, stateColor, false);
                 if (objective.skippable()) {
                     int totalXp = Minecraft.getInstance().player == null ? 0 : XpLevelMath.currentTotalXp(Minecraft.getInstance().player);
@@ -144,17 +144,17 @@ public final class ObjectiveScreen extends Screen {
                 int current = complete ? objective.targetCount()
                     : Math.min(objective.targetCount(), ClientProgressCache.objectiveProgress(objective.id()));
                 int barX = left + 10, barY = rowY + 35, barWidth = 132;
-                g.fill(barX, barY, barX + barWidth, barY + 4, 0xFF0A121A);
+                g.fill(barX, barY, barX + barWidth, barY + 4, 0xFF101812);
                 int fillWidth = (int) (barWidth * (double) current / objective.targetCount());
                 if (fillWidth > 0) g.fill(barX, barY, barX + fillWidth, barY + 4, 0xFF49C7A5);
                 g.drawString(font, current + "/" + objective.targetCount(), barX + barWidth + 8,
-                    rowY + 31, 0xFFC0CFD5, false);
+                    rowY + 31, 0xFFE0E3D8, false);
             }
             rowY += ROW_HEIGHT;
         }
         g.drawString(font, "Select an objective to inspect its requirements and rewards.",
-            left, y + 365, 0xFF9AAEB9, false);
-        g.fill(detailLeft, y + 130, x + PANEL_WIDTH - 24, y + 362, 0xFF1C2C38);
+            left, y + 365, 0xFFB8C2B4, false);
+        g.fill(detailLeft, y + 130, x + PANEL_WIDTH - 24, y + 362, 0xFF2E4035);
         if (selected == null || ((selected.category() == ObjectiveCategory.OPTIONAL) != optionalObjectives)
             || !ClientProgressCache.questAvailable(selected.id())
             || QuestContentRegistry.details(selected.id()).map(details -> details.totalWar()
@@ -163,14 +163,14 @@ public final class ObjectiveScreen extends Screen {
                 && !ClientProgressCache.militaryIntegrationsEnabled())) {
             g.drawString(font, "OBJECTIVE DETAILS", detailLeft + 14, y + 146, 0xFFE8C58A, false);
             g.drawWordWrap(font, Component.literal("Choose an objective from the chapter list. Its description, prerequisites, reward and skip rules will appear here."),
-                detailLeft + 14, y + 171, 300, 0xFFDCE6E9);
+                detailLeft + 14, y + 171, 300, 0xFFECEDE5);
         } else {
             boolean complete = ClientProgressCache.complete(selected.id());
             g.drawString(font, selected.title(), detailLeft + 14, y + 145, 0xFFFFFFFF, false);
             var details = QuestContentRegistry.details(selected.id()).orElse(null);
             if (details != null) {
                 g.drawString(font, details.chapter(), detailLeft + 14, y + 160, 0xFF65D6C4, false);
-                g.drawWordWrap(font, Component.literal(selected.description()), detailLeft + 14, y + 176, 300, 0xFFDCE6E9);
+                g.drawWordWrap(font, Component.literal(selected.description()), detailLeft + 14, y + 176, 300, 0xFFECEDE5);
                 g.drawString(font, "QUEST STEPS  •  SCROLL TO READ ALL", detailLeft + 14, y + 214, 0xFF65D6C4, false);
                 g.enableScissor(detailLeft + 10, y + 225, x + PANEL_WIDTH - 24, y + 301);
                 int stepY = y + 229 - detailScroll;
@@ -178,7 +178,7 @@ public final class ObjectiveScreen extends Screen {
                 for (String step : details.steps()) {
                     var lines = font.split(Component.literal(stepNumber + ". " + step), 300);
                     for (var line : lines) {
-                        g.drawString(font, line, detailLeft + 14, stepY, 0xFFDCE6E9, false);
+                        g.drawString(font, line, detailLeft + 14, stepY, 0xFFECEDE5, false);
                         stepY += 10;
                     }
                     stepNumber++;
@@ -186,14 +186,14 @@ public final class ObjectiveScreen extends Screen {
                 }
                 g.disableScissor();
                 String method = details.staffVerification() ? "COMPLETION: STAFF VERIFIED" : "COMPLETION: SERVER TRACKED";
-                g.drawString(font, method, detailLeft + 14, y + 307, 0xFF9AAEB9, false);
+                g.drawString(font, method, detailLeft + 14, y + 307, 0xFFB8C2B4, false);
                 g.drawString(font, "REWARD  •  " + selected.reward().experiencePoints() + " XP",
                     detailLeft + 14, y + 319, 0xFFB6CDAF, false);
             } else {
-                g.drawWordWrap(font, Component.literal(selected.description()), detailLeft + 14, y + 165, 300, 0xFFDCE6E9);
+                g.drawWordWrap(font, Component.literal(selected.description()), detailLeft + 14, y + 165, 300, 0xFFECEDE5);
                 g.drawString(font, "PREREQUISITES", detailLeft + 14, y + 224, 0xFF65D6C4, false);
                 String prereqs = selected.prerequisites().isEmpty() ? "None" : String.join(", ", selected.prerequisites());
-                g.drawWordWrap(font, Component.literal(prereqs), detailLeft + 14, y + 239, 300, 0xFFDCE6E9);
+                g.drawWordWrap(font, Component.literal(prereqs), detailLeft + 14, y + 239, 300, 0xFFECEDE5);
                 g.drawString(font, "REWARD  •  " + selected.reward().experiencePoints() + " XP",
                     detailLeft + 14, y + 288, 0xFFB6CDAF, false);
                 boolean unlocked = selected.prerequisites().stream().allMatch(ClientProgressCache::complete);
@@ -211,9 +211,9 @@ public final class ObjectiveScreen extends Screen {
             int current = complete ? selected.targetCount()
                 : Math.min(selected.targetCount(), ClientProgressCache.objectiveProgress(selected.id()));
             g.drawString(font, "PROGRESS  •  " + current + "/" + selected.targetCount(),
-                detailLeft + 14, y + 333, complete ? 0xFF63D9A8 : 0xFFC0CFD5, false);
+                detailLeft + 14, y + 333, complete ? 0xFF63D9A8 : 0xFFE0E3D8, false);
             int barWidth = 300, barY = y + 350;
-            g.fill(detailLeft + 14, barY, detailLeft + 14 + barWidth, barY + 6, 0xFF0A121A);
+            g.fill(detailLeft + 14, barY, detailLeft + 14 + barWidth, barY + 6, 0xFF101812);
             int progressFill = (int) (barWidth * (double) current / selected.targetCount());
             if (progressFill > 0) g.fill(detailLeft + 14, barY,
                 detailLeft + 14 + progressFill, barY + 6, 0xFF49C7A5);
@@ -224,7 +224,7 @@ public final class ObjectiveScreen extends Screen {
         g.drawString(font, "SHARED CIVILISATION PROGRESSION", x + 28, y + 119, 0xFFE8C58A, false);
         if (ClientProgressCache.civilisationId() < 0) {
             g.drawWordWrap(font, Component.literal("No MineColonies civilisation is linked to your current location or owned colony. Enter a colony or use /gocreate colony to inspect it."),
-                x + 28, y + 153, 650, 0xFFDCE6E9);
+                x + 28, y + 153, 650, 0xFFECEDE5);
             return;
         }
         g.drawString(font, "COLONY #" + ClientProgressCache.civilisationId()
@@ -239,32 +239,32 @@ public final class ObjectiveScreen extends Screen {
                 : Math.min(objective.targetCount(), ClientProgressCache.civilisationProgress(objective.id()));
             String status = complete ? "COMPLETE" : "IN PROGRESS";
             g.drawString(font, objective.title() + "  •  " + current + "/" + objective.targetCount()
-                + "  •  " + status, x + 30, lineY, complete ? 0xFF63D9A8 : 0xFFDCE6E9, false);
+                + "  •  " + status, x + 30, lineY, complete ? 0xFF63D9A8 : 0xFFECEDE5, false);
             int barX = x + 30, barY = lineY + 13, barWidth = 380;
-            g.fill(barX, barY, barX + barWidth, barY + 5, 0xFF0A121A);
+            g.fill(barX, barY, barX + barWidth, barY + 5, 0xFF101812);
             int fill = (int) (barWidth * (double) current / objective.targetCount());
             if (fill > 0) g.fill(barX, barY, barX + fill, barY + 5, 0xFF49C7A5);
             lineY += 29;
             if (lineY > y + 357) break;
         }
         g.drawString(font, "Personal objectives remain separate from these shared colony milestones.",
-            x + 28, y + 365, 0xFF9AAEB9, false);
+            x + 28, y + 365, 0xFFB8C2B4, false);
     }
 
     private void renderProfile(GuiGraphics g, int x, int y) {
         g.drawString(font, "CIVILISATION PROFILE", x + 28, y + 119, 0xFFE8C58A, false);
-        g.drawString(font, "CURRENT ERA", x + 28, y + 155, 0xFF9AAEB9, false);
+        g.drawString(font, "CURRENT ERA", x + 28, y + 155, 0xFFB8C2B4, false);
         g.drawString(font, "Tier " + ClientProgressCache.eraTier() + "  •  " + Era.byTier(ClientProgressCache.eraTier()).displayName(),
             x + 28, y + 173, 0xFFFFFFFF, false);
         long count = ObjectiveRegistry.all().stream().filter(o -> ClientProgressCache.complete(o.id())).count();
-        g.drawString(font, "OBJECTIVES COMPLETED", x + 28, y + 216, 0xFF9AAEB9, false);
+        g.drawString(font, "OBJECTIVES COMPLETED", x + 28, y + 216, 0xFFB8C2B4, false);
         g.drawString(font, Long.toString(count), x + 28, y + 234, 0xFFFFFFFF, false);
-        g.drawString(font, "DISCOVERIES RECORDED", x + 28, y + 273, 0xFF9AAEB9, false);
+        g.drawString(font, "DISCOVERIES RECORDED", x + 28, y + 273, 0xFFB8C2B4, false);
         g.drawString(font, Integer.toString(ClientProgressCache.discoveryCount()), x + 28, y + 291, 0xFFFFFFFF, false);
-        g.drawString(font, "DAILY MESSAGE", x + 400, y + 155, 0xFF9AAEB9, false);
+        g.drawString(font, "DAILY MESSAGE", x + 400, y + 155, 0xFFB8C2B4, false);
         g.drawWordWrap(font, Component.literal(ClientProgressCache.contractId().isBlank()
             ? "No daily message recorded." : "Active contact: " + ClientProgressCache.contractId().replace('_', ' ')),
-            x + 400, y + 173, 324, 0xFFDCE6E9);
+            x + 400, y + 173, 324, 0xFFECEDE5);
     }
 
     private void renderDiscoveries(GuiGraphics g, int x, int y) {
@@ -273,11 +273,11 @@ public final class ObjectiveScreen extends Screen {
         int lineY = y + 180;
         for (String id : ClientProgressCache.discoveries().stream().sorted().limit(12).toList()) {
             String display = id.replace(':', '/').replace('_', ' ').replace('-', ' ');
-            g.drawString(font, "•  " + display, x + 34, lineY, 0xFFDCE6E9, false);
+            g.drawString(font, "•  " + display, x + 34, lineY, 0xFFECEDE5, false);
             lineY += 16;
         }
         if (ClientProgressCache.discoveryCount() == 0) {
-            g.drawString(font, "No discoveries recorded yet.", x + 28, lineY, 0xFF9AAEB9, false);
+            g.drawString(font, "No discoveries recorded yet.", x + 28, lineY, 0xFFB8C2B4, false);
         }
     }
 
@@ -286,11 +286,11 @@ public final class ObjectiveScreen extends Screen {
         String id = ClientProgressCache.contractId();
         DailyContract contract = DailyContractService.get(id);
         if (contract == null) {
-            g.drawWordWrap(font, Component.literal("No daily message has been issued yet."), x + 28, y + 153, 650, 0xFFDCE6E9);
+            g.drawWordWrap(font, Component.literal("No daily message has been issued yet."), x + 28, y + 153, 650, 0xFFECEDE5);
             return;
         }
         g.drawString(font, contract.persona() + "  •  " + contract.title(), x + 28, y + 153, 0xFFFFFFFF, false);
-        g.drawWordWrap(font, Component.literal(contract.description()), x + 28, y + 176, 650, 0xFFDCE6E9);
+        g.drawWordWrap(font, Component.literal(contract.description()), x + 28, y + 176, 650, 0xFFECEDE5);
         g.drawString(font, "REWARD  •  " + contract.rewardExperience() + " XP", x + 28, y + 217, 0xFFB6CDAF, false);
         if (contract.requiredItemId() != null) {
             var itemId = ResourceLocation.tryParse(contract.requiredItemId());
@@ -308,12 +308,12 @@ public final class ObjectiveScreen extends Screen {
 
         if (ClientProgressCache.contractAccepted() && contract.targetCount() > 0) {
             int barX = x + 28, barY = y + (contract.requiredItemId() == null ? 263 : 279), barW = 420;
-            g.fill(barX, barY, barX + barW, barY + 8, 0xFF0A121A);
+            g.fill(barX, barY, barX + barW, barY + 8, 0xFF101812);
             int fill = Math.min(barW, (int) (barW * (double) ClientProgressCache.contractProgress()
                 / contract.targetCount()));
             if (fill > 0) g.fill(barX, barY, barX + fill, barY + 8, 0xFF49C7A5);
             g.drawString(font, ClientProgressCache.contractProgress() + "/" + contract.targetCount(),
-                barX, barY + 14, 0xFFDCE6E9, false);
+                barX, barY + 14, 0xFFECEDE5, false);
             if (contract.requiredItemId() != null && !ClientProgressCache.contractComplete()) {
                 g.fill(x + 28, y + 307, x + 180, y + 333, 0xFF24564F);
                 g.drawString(font, "DELIVER ITEMS", x + 49, y + 316, 0xFFFFFFFF, false);
@@ -322,16 +322,16 @@ public final class ObjectiveScreen extends Screen {
             && !ClientProgressCache.contractComplete()) {
             g.fill(x + 28, y + 270, x + 180, y + 296, 0xFF24564F);
             g.drawString(font, "ACCEPT CONTRACT", x + 39, y + 279, 0xFFFFFFFF, false);
-            g.fill(x + 190, y + 270, x + 342, y + 296, 0xFF243440);
-            g.drawString(font, "DECLINE", x + 232, y + 279, 0xFFDCE6E9, false);
+            g.fill(x + 190, y + 270, x + 342, y + 296, 0xFF354238);
+            g.drawString(font, "DECLINE", x + 232, y + 279, 0xFFECEDE5, false);
         }
         g.drawWordWrap(font, Component.literal("Contracts are optional. Declining or ignoring a message never affects core civilisation progression."),
-            x + 28, y + 348, 650, 0xFF9AAEB9);
+            x + 28, y + 348, 650, 0xFFB8C2B4);
     }
 
     private void section(GuiGraphics g, int x, int y, String title, String body) {
         g.drawString(font, title, x + 28, y + 119, 0xFFE8C58A, false);
-        g.drawWordWrap(font, Component.literal(body), x + 28, y + 153, 690, 0xFFDCE6E9);
+        g.drawWordWrap(font, Component.literal(body), x + 28, y + 153, 690, 0xFFECEDE5);
     }
 
     @Override

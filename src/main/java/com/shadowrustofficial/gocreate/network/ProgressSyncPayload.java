@@ -56,20 +56,22 @@ public record ProgressSyncPayload(
         public static ModuleData none() { return new ModuleData(false, false); }
     }
 
-    public record ClientStateData(ContractData contract, ModuleData modules, List<String> availableQuests) {
+    public record ClientStateData(ContractData contract, ModuleData modules, List<String> availableQuests, List<String> nearbyResidents) {
         public static final StreamCodec<ByteBuf, ClientStateData> STREAM_CODEC = StreamCodec.composite(
             ContractData.STREAM_CODEC, ClientStateData::contract,
             ModuleData.STREAM_CODEC, ClientStateData::modules,
             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ClientStateData::availableQuests,
+            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ClientStateData::nearbyResidents,
             ClientStateData::new
         );
         public ClientStateData {
             contract = contract == null ? ContractData.none() : contract;
             modules = modules == null ? ModuleData.none() : modules;
             availableQuests = availableQuests == null ? List.of() : List.copyOf(availableQuests);
+            nearbyResidents = nearbyResidents == null ? List.of() : List.copyOf(nearbyResidents);
         }
         public static ClientStateData none() {
-            return new ClientStateData(ContractData.none(), ModuleData.none(), List.of());
+            return new ClientStateData(ContractData.none(), ModuleData.none(), List.of(), List.of());
         }
     }
 

@@ -194,7 +194,7 @@ public final class ObjectiveScreen extends Screen {
                     stepY += 2;
                 }
                 g.disableScissor();
-                String method = details.staffVerification() ? "COMPLETION: STAFF VERIFIED" : "COMPLETION: SERVER TRACKED";
+                String method = "COMPLETION: AUTOMATIC SERVER TRACKED";
                 g.drawString(font, method, detailLeft + 14, y + 307, 0xFFB8C2B4, false);
                 g.drawString(font, "REWARD  •  " + selected.reward().experiencePoints() + " XP",
                     detailLeft + 14, y + 319, 0xFFB6CDAF, false);
@@ -374,20 +374,20 @@ public final class ObjectiveScreen extends Screen {
         if ("MESSAGES".equals(tab) || "CONTRACTS".equals(tab)) {
             if (!ClientProgressCache.contractAccepted() && !ClientProgressCache.contractDeclined()
                 && !ClientProgressCache.contractComplete() && !ClientProgressCache.contractId().isBlank()) {
-                if (mouseX >= panelX + 28 && mouseX <= panelX + 180
-                    && mouseY >= panelY + 270 && mouseY <= panelY + 296) {
+                if (mouseX >= panelX + 38 && mouseX <= panelX + 190
+                    && mouseY >= panelY + 258 && mouseY <= panelY + 284) {
                     issueCommand("gocreate contract accept"); return true;
                 }
-                if (mouseX >= panelX + 190 && mouseX <= panelX + 342
-                    && mouseY >= panelY + 270 && mouseY <= panelY + 296) {
+                if (mouseX >= panelX + 200 && mouseX <= panelX + 352
+                    && mouseY >= panelY + 258 && mouseY <= panelY + 284) {
                     issueCommand("gocreate contract decline"); return true;
                 }
             }
             DailyContract contract = DailyContractService.get(ClientProgressCache.contractId());
             if (ClientProgressCache.contractAccepted() && !ClientProgressCache.contractComplete()
                 && contract != null && contract.requiredItemId() != null
-                && mouseX >= panelX + 28 && mouseX <= panelX + 180
-                && mouseY >= panelY + 307 && mouseY <= panelY + 333) {
+                && mouseX >= panelX +  (PANEL_WIDTH - 190) && mouseX <= panelX + (PANEL_WIDTH - 38)
+                && mouseY >= panelY + 330 && mouseY <= panelY + 354) {
                 issueCommand("gocreate contract deliver");
                 return true;
             }

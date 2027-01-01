@@ -26,10 +26,16 @@ public final class DailyContractService {
  public static DailyContract issueIfDue(ServerPlayer player){
   if(player==null||!FrameworkConfig.ENABLE_DAILY_CONTRACTS.get())return null;
   GoCreateWorldData data=GoCreateWorldData.get(player.server);PlayerProgress p=data.getOrCreate(player.getUUID());long day=player.server.overworld().getDayTime()/24000L;
+  List<DailyContract> available=availableContracts(p);
+  DailyContract existing=get(p.activeContract());
+  if(existing!=null && !available.contains(existing)){
+   p.issueContract(Long.MIN_VALUE, "");
+   data.markDirtyData();
+   player.sendSystemMessage(Component.literal("A previous offer was withdrawn because its required integration is no longer available. Your core progression is unaffected."));
+  }
   boolean unfinishedAccepted = !p.activeContract().isBlank() && p.contractAccepted()
       && !p.contractComplete() && !p.contractDeclined();
   if(!p.hasContractFor(day) && !unfinishedAccepted){
-   List<DailyContract> available=availableContracts(p);
    if(available.isEmpty()){
     player.sendSystemMessage(Component.literal("No daily offer is available: all contract categories are disabled or their required integrations are unavailable."));
     return null;

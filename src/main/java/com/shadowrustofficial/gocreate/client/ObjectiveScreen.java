@@ -417,7 +417,7 @@ public final class ObjectiveScreen extends Screen {
             "Era: " + ClientProgressCache.eraTier() + " • " + Era.byTier(ClientProgressCache.eraTier()).displayName(),
             "Objectives: " + ObjectiveRegistry.all().stream().filter(o -> ClientProgressCache.complete(o.id())).count(),
             "Score: " + player.getScore(),
-            "Game mode: " + (Minecraft.getInstance().gameMode == null ? "Unknown" : Minecraft.getInstance().gameMode.getPlayerMode().getName())
+            "Claims: " + ClientProgressCache.claims().subLevels() + " sub-levels • Rank #" + (ClientProgressCache.claims().rank() == 0 ? "—" : ClientProgressCache.claims().rank())
         };
         int lineY = top + 18;
         for (String line : status) {
@@ -445,7 +445,7 @@ public final class ObjectiveScreen extends Screen {
         var residents = ClientProgressCache.nearbyResidents();
         if (residents.isEmpty()) {
             String message = "No MCA residents nearby, or MCA is not installed.";
-            g.drawString(font, message, x + 30, residentY + 17, 0xFFB8C2B4, false);
+            g.drawString(font, message, x + 30, residentY + 35, 0xFFB8C2B4, false);
         } else {
             int shown = 0;
             for (String resident : residents.stream().limit(3).toList()) {
@@ -456,7 +456,7 @@ public final class ObjectiveScreen extends Screen {
                 String personality = fields.length > 3 ? fields[3] : "";
                 String married = fields.length > 4 && Boolean.parseBoolean(fields[4]) ? " • Married" : "";
                 String summary = name + " • " + profession + " • " + age + (personality.isBlank() ? "" : " • " + personality) + married;
-                g.drawString(font, font.plainSubstrByWidth(summary, PANEL_WIDTH - 64), x + 30, residentY + 17 + shown * 13, 0xFFECEDE5, false);
+                g.drawString(font, font.plainSubstrByWidth(summary, PANEL_WIDTH - 64), x + 30, residentY + 35 + shown * 13, 0xFFECEDE5, false);
                 shown++;
             }
         }

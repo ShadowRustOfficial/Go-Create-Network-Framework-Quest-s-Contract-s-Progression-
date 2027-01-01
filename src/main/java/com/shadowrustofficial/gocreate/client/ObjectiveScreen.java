@@ -462,6 +462,17 @@ public final class ObjectiveScreen extends Screen {
         }
     }
 
+    private static long totalProduction(List<String> entries) {
+        long total = 0L;
+        for (String entry : entries) {
+            int separator = entry.lastIndexOf('=');
+            if (separator < 0) continue;
+            try { total += Long.parseLong(entry.substring(separator + 1)); }
+            catch (NumberFormatException ignored) {}
+        }
+        return total;
+    }
+
     private void renderIndustry(GuiGraphics g, int x, int y) {
         g.drawString(font, "INDUSTRY & MANUFACTURING", x + 28, y + 119, 0xFFE8C58A, false);
         var player = Minecraft.getInstance().player;
@@ -474,6 +485,10 @@ public final class ObjectiveScreen extends Screen {
             .mapToLong(block -> stats.getValue(net.minecraft.stats.Stats.BLOCK_MINED, block)).sum();
         g.drawString(font, "Items crafted: " + crafted, left, y + 151, 0xFFECEDE5, false);
         g.drawString(font, "Blocks mined: " + mined, left + 220, y + 151, 0xFFECEDE5, false);
+        long machineOutput = totalProduction(ClientProgressCache.machineProduction());
+        long colonyOutput = totalProduction(ClientProgressCache.colonyProduction());
+        g.drawString(font, "Machine output: " + machineOutput + " items", left, y + 166, 0xFF65D6C4, false);
+        g.drawString(font, "Colony output: " + colonyOutput + " items", left + 250, y + 166, 0xFFE8C58A, false);
         g.drawString(font, "TOP CRAFTED ITEMS", left, y + 181, 0xFF65D6C4, false);
         var top = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream()
             .map(item -> new java.util.AbstractMap.SimpleEntry<>(item,

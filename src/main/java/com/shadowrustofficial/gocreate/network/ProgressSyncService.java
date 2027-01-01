@@ -4,7 +4,7 @@ import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import com.shadowrustofficial.gocreate.contracts.DailyContract;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
 import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
-import com.shadowrustofficial.gocreate.integration.mca.McaBridge;
+import com.shadowrustofficial.gocreate.integration.mca.McaBridge;\nimport com.shadowrustofficial.gocreate.integration.aeronautics.AeronauticsClaimsBridge;
 import com.shadowrustofficial.gocreate.persistence.CivilisationProgress;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
 import com.shadowrustofficial.gocreate.persistence.PlayerProgress;
@@ -47,7 +47,7 @@ public final class ProgressSyncService {
             }
         }
 
-        List<String> nearbyResidents = ModList.get().isLoaded("mca")
+        var claimSummary = AeronauticsClaimsBridge.forPlayer(player.getUUID());\n        var claimData = new ProgressSyncPayload.ClaimData(claimSummary.subLevelCount(), claimSummary.totalSize(),\n            AeronauticsClaimsBridge.rank(player.getUUID()), claimSummary.owner());\n\n        List<String> nearbyResidents = ModList.get().isLoaded("mca")
             ? McaBridge.nearbyResidents(player, 32, 8).stream()
                 .map(resident -> String.join("|", safe(resident.name()), safe(resident.professionId()),
                     safe(resident.ageState()), safe(resident.personalityId()), Boolean.toString(resident.married())))

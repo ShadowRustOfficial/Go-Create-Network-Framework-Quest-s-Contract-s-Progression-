@@ -20,7 +20,7 @@ public final class PlayerProgressEvents {
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
-        GoCreateWorldData data = GoCreateWorldData.get(player.server);
+        com.shadowrustofficial.gocreate.integration.aeronautics.AeronauticsClaimsBridge.refreshIfDue(player.server);\n        GoCreateWorldData data = GoCreateWorldData.get(player.server);
         if (FrameworkConfig.ENABLE_CORE_PROGRESSION.get()) {
             ObjectiveService.completeWithReward(data, player, "gocreate.t0.first_steps");
         }

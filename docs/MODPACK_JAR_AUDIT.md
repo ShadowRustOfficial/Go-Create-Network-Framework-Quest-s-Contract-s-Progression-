@@ -32,6 +32,10 @@ The dependency closure audit now passes: no missing mandatory NeoForge mod IDs r
 
 The Kotlin for Forge artifact is a library/loader JAR and declares `FMLModType: LIBRARY`, rather than a normal `mods.toml` mod ID. Its version compatibility is therefore checked against the actual loader ranges declared by Superb Warfare and Tempad, not by expecting a separate `kotlinforforge` mod ID in the normal metadata table.
 
+### Bundled-library version review
+
+The recursive scan also found multiple Jar-in-Jar copies of several libraries at different versions. Examples include Flywheel (1.0.6 and 1.0.7-49), Ponder (1.0.82, 1.0.87 and 1.0.92), and Sable Companion (1.5.0 and 1.6.0). These are embedded dependency candidates, not duplicate outer mod files; NeoForge Jar-in-Jar metadata determines which compatible copy is selected. The metadata-only dependency audit does not prove that every bundled-library selection is conflict-free. The full dedicated-server launch must watch for JarJar resolution errors, class-loading errors and mixin failures.
+
 
 ## Nested dependencies verified as present
 

@@ -17,6 +17,7 @@ public final class ClientProgressCache {
         // Wait for the server's authoritative dependency/config list before showing pack quests.
         return QuestContentRegistry.details(id).isEmpty();
     }
+    public static java.util.List<String> nearbyResidents() { return ProgressSyncCache.nearbyResidents(); }
     public static int civilisationId() { return ProgressSyncCache.civilisationId(); }
     public static int civilisationTier() { return ProgressSyncCache.civilisationTier(); }
     public static Set<String> civilisationCompleted() { return ProgressSyncCache.civilisationCompleted(); }

@@ -1,7 +1,8 @@
 package com.shadowrustofficial.gocreate.network;
 
 import com.shadowrustofficial.gocreate.config.FrameworkConfig;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -11,9 +12,10 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record ConfigActionPayload(String key, boolean enabled) implements CustomPacketPayload {
     public static final Type<ConfigActionPayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath("gocreate_civilisation", "config_action"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, ConfigActionPayload> STREAM_CODEC =
-        StreamCodec.of((buf, payload) -> { buf.writeUtf(payload.key(), 64); buf.writeBoolean(payload.enabled()); },
-            buf -> new ConfigActionPayload(buf.readUtf(64), buf.readBoolean()));
+    public static final StreamCodec<ByteBuf, ConfigActionPayload> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.STRING_UTF8, ConfigActionPayload::key,
+        ByteBufCodecs.BOOL, ConfigActionPayload::enabled,
+        ConfigActionPayload::new);
 
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 

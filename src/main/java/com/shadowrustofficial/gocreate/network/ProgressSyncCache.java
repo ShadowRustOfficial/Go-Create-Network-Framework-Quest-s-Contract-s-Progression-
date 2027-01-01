@@ -9,7 +9,7 @@ public final class ProgressSyncCache {
     private static Set<String> completed = Set.of(), discoveries = Set.of();
     private static Map<String, Integer> objectiveProgress = Map.of();
     private static Set<String> availableQuests = Set.of();
-    private static java.util.List<String> nearbyResidents = java.util.List.of();
+    private static java.util.List<String> nearbyResidents = java.util.List.of();\n    private static ProgressSyncPayload.ClaimData claims = ProgressSyncPayload.ClaimData.none();
     private static boolean serverAvailabilityReceived;
     private static int civilisationId = -1, civilisationTier;
     private static Set<String> civilisationCompleted = Set.of();
@@ -28,7 +28,7 @@ public final class ProgressSyncCache {
         objectiveProgress = decodeProgress(payload.objectiveProgress());
         availableQuests = Set.copyOf(payload.clientState().availableQuests());
         serverAvailabilityReceived = true;
-        nearbyResidents = java.util.List.copyOf(payload.clientState().nearbyResidents());
+        nearbyResidents = java.util.List.copyOf(payload.clientState().nearbyResidents());\n        claims = payload.clientState().claims();
 
         ProgressSyncPayload.CivilisationData civilisation = payload.civilisation();
         civilisationId = civilisation.colonyId();
@@ -73,7 +73,7 @@ public final class ProgressSyncCache {
     public static int objectiveProgress(String id) { return objectiveProgress.getOrDefault(id, 0); }
     public static boolean questAvailable(String id) { return !serverAvailabilityReceived || availableQuests.contains(id); }
     public static boolean hasServerAvailability() { return serverAvailabilityReceived; }
-    public static java.util.List<String> nearbyResidents() { return nearbyResidents; }
+    public static java.util.List<String> nearbyResidents() { return nearbyResidents; }\n    public static ProgressSyncPayload.ClaimData claims() { return claims; }
     public static int civilisationId() { return civilisationId; }
     public static int civilisationTier() { return civilisationTier; }
     public static Set<String> civilisationCompleted() { return civilisationCompleted; }

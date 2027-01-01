@@ -74,13 +74,10 @@ public final class ObjectiveScreen extends Screen {
             case "MESSAGES" -> renderMessages(g, x, y);
             case "ACTIVE QUESTS" -> renderActiveQuests(g, x, y);
             case "CIVILISATION" -> renderCivilisation(g, x, y);
-            case "INDUSTRY" -> section(g, x, y, "INDUSTRY",
-                "Create basin processing output is tracked separately from player crafting and inventory transfers. Colony production is attributed by the MineColonies colony containing the machine.");
-            case "TECHNOLOGY" -> section(g, x, y, "TECHNOLOGY",
-                "Technology gates are server-authoritative. Items in restricted tier tags cannot be operated or placed until the matching objective is complete.");
+            case "INDUSTRY" -> renderIndustry(g, x, y);
+            case "TECHNOLOGY" -> renderTechnology(g, x, y);
             case "CHARACTER" -> renderCharacter(g, x, y);
-            case "ACHIEVEMENTS" -> section(g, x, y, "ACHIEVEMENTS",
-                "Milestones, discoveries and optional activities are recorded by server-side validation.");
+            case "ACHIEVEMENTS" -> renderAchievements(g, x, y);
             case "TOTAL WAR" -> {
                 if (!ClientProgressCache.totalWarEnabled()) {
                     section(g, x, y, "TOTAL WAR & DOMINATION", "This optional module is disabled by the server.");
@@ -397,6 +394,99 @@ public final class ObjectiveScreen extends Screen {
                 shown++;
             }
         }
+    }
+
+    private void renderIndustry(GuiGraphics g, int x, int y) {
+        g.drawString(font, "INDUSTRY & MANUFACTURING", x + 28, y + 119, 0xFFE8C58A, false);
+        var player = Minecraft.getInstance().player;
+        if (player == null) return;
+        var stats = player.getStats();
+        int left = x + 30, right = x + PANEL_WIDTH - 30;
+        long crafted = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream()
+            .mapToLong(item -> stats.getValue(net.minecraft.stats.Stats.ITEM_CRAFTED, item)).sum();
+        long mined = net.minecraft.core.registries.BuiltInRegistries.BLOCK.stream()
+            .mapToLong(block -> stats.getValue(net.minecraft.stats.Stats.BLOCK_MINED, block)).sum();
+        g.drawString(font, "Items crafted: " + crafted, left, y + 151, 0xFFECEDE5, false);
+        g.drawString(font, "Blocks mined: " + mined, left + 220, y + 151, 0xFFECEDE5, false);
+        g.drawString(font, "TOP CRAFTED ITEMS", left, y + 181, 0xFF65D6C4, false);
+        var top = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream()
+            .map(item -> new java.util.AbstractMap.SimpleEntry<>(item,
+                stats.getValue(net.minecraft.stats.Stats.ITEM_CRAFTED, item)))
+            .filter(entry -> entry.getValue() > 0)
+            .sorted(java.util.Map.Entry.<net.minecraft.world.item.Item, Integer>comparingByValue().reversed())
+            .limit(12).toList();
+        g.enableScissor(left, y + 194, right, y + 356);
+        int rowY = y + 200 - scroll;
+        for (var entry : top) {
+            if (rowY + 25 > y + 194 && rowY < y + 356) {
+                g.fill(left, rowY, right, rowY + 22, 0xFF2E4035);
+                String name = entry.getKey().getDescription().getString();
+                g.drawString(font, font.plainSubstrByWidth(name, 360), left + 10, rowY + 7, 0xFFECEDE5, false);
+                String count = entry.getValue().toString();
+                g.drawString(font, count, right - font.width(count) - 12, rowY + 7, 0xFF65D6C4, false);
+            }
+            rowY += 26;
+        }
+        g.disableScissor();
+        if (top.isEmpty()) g.drawString(font, "No crafting statistics recorded yet.", left, y + 207, 0xFFB8C2B4, false);
+        g.drawString(font, "Create machine output is tracked separately for colony industrial milestones.",
+            left, y + 365, 0xFFB8C2B4, false);
+    }
+
+    private void renderTechnology(GuiGraphics g, int x, int y) {
+        g.drawString(font, "TECHNOLOGY & RESEARCH", x + 28, y + 119, 0xFFE8C58A, false);
+        g.drawString(font, "Current era: " + Era.byTier(ClientProgressCache.eraTier()).displayName(),
+            x + 30, y + 146, 0xFFECEDE5, false);
+        g.drawString(font, "CORE TECHNOLOGY PATH", x + 30, y + 171, 0xFF65D6C4, false);
+        int rowY = y + 190 - scroll;
+        g.enableScissor(x + 28, y + 184, x + PANEL_WIDTH - 28, y + 356);
+        for (ObjectiveDefinition objective : ObjectiveRegistry.all().stream()
+            .filter(o -> o.category() != ObjectiveCategory.OPTIONAL)
+            .filter(o -> ClientProgressCache.questAvailable(o.id()))
+            .sorted(java.util.Comparator.comparingInt(o -> o.era().tier())).toList()) {
+            boolean complete = ClientProgressCache.complete(objective.id());
+            boolean unlocked = objective.prerequisites().stream().allMatch(ClientProgressCache::complete);
+            if (rowY + 30 > y + 184 && rowY < y + 356) {
+                g.fill(x + 30, rowY, x + PANEL_WIDTH - 30, rowY + 27,
+                    complete ? 0xFF24483B : unlocked ? 0xFF2E4035 : 0xFF202C25);
+                g.drawString(font, objective.title(), x + 42, rowY + 8, 0xFFECEDE5, false);
+                String state = complete ? "UNLOCKED" : unlocked ? "AVAILABLE" : "LOCKED";
+                g.drawString(font, state, x + PANEL_WIDTH - 120, rowY + 8,
+                    complete ? 0xFF63D9A8 : unlocked ? 0xFF65D6C4 : 0xFFB8C2B4, false);
+            }
+            rowY += 31;
+        }
+        g.disableScissor();
+        g.drawString(font, "Locked technologies unlock automatically when their prerequisites are completed.",
+            x + 28, y + 365, 0xFFB8C2B4, false);
+    }
+
+    private void renderAchievements(GuiGraphics g, int x, int y) {
+        long completed = ObjectiveRegistry.all().stream().filter(o -> ClientProgressCache.complete(o.id())).count();
+        long optional = ObjectiveRegistry.all().stream().filter(o -> o.category() == ObjectiveCategory.OPTIONAL
+            && ClientProgressCache.complete(o.id())).count();
+        g.drawString(font, "ACHIEVEMENTS & MILESTONES", x + 28, y + 119, 0xFFE8C58A, false);
+        g.drawString(font, "Completed objectives: " + completed, x + 30, y + 149, 0xFFECEDE5, false);
+        g.drawString(font, "Optional achievements: " + optional, x + 260, y + 149, 0xFFECEDE5, false);
+        g.drawString(font, "DISCOVERIES RECORDED: " + ClientProgressCache.discoveryCount(),
+            x + 30, y + 169, 0xFFECEDE5, false);
+        g.drawString(font, "EARNED MILESTONES", x + 30, y + 195, 0xFF65D6C4, false);
+        int rowY = y + 214 - scroll;
+        g.enableScissor(x + 28, y + 207, x + PANEL_WIDTH - 28, y + 356);
+        for (ObjectiveDefinition objective : ObjectiveRegistry.all().stream()
+            .filter(o -> ClientProgressCache.complete(o.id()))
+            .sorted(java.util.Comparator.comparingInt(o -> o.era().tier())).toList()) {
+            if (rowY + 24 > y + 207 && rowY < y + 356) {
+                g.fill(x + 30, rowY, x + PANEL_WIDTH - 30, rowY + 21, 0xFF2E4035);
+                g.drawString(font, objective.title(), x + 42, rowY + 6, 0xFF63D9A8, false);
+                g.drawString(font, "+" + objective.reward().experiencePoints() + " XP",
+                    x + PANEL_WIDTH - 110, rowY + 6, 0xFFE8C58A, false);
+            }
+            rowY += 25;
+        }
+        g.disableScissor();
+        if (completed == 0) g.drawString(font, "Your first completed milestone will appear here.",
+            x + 30, y + 219, 0xFFB8C2B4, false);
     }
 
     private void renderDiscoveries(GuiGraphics g, int x, int y) {

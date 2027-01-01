@@ -87,7 +87,9 @@ public record ProgressSyncPayload(
             modules = modules == null ? ModuleData.none() : modules;
             availableQuests = availableQuests == null ? List.of() : List.copyOf(availableQuests);
             nearbyResidents = nearbyResidents == null ? List.of() : List.copyOf(nearbyResidents);
-            claims = claims == null ? ClaimData.none() : claims;\n            machineProduction = machineProduction == null ? List.of() : List.copyOf(machineProduction);\n            colonyProduction = colonyProduction == null ? List.of() : List.copyOf(colonyProduction);
+            claims = claims == null ? ClaimData.none() : claims;
+            machineProduction = machineProduction == null ? List.of() : List.copyOf(machineProduction);
+            colonyProduction = colonyProduction == null ? List.of() : List.copyOf(colonyProduction);
         }
         public static ClientStateData none() {
             return new ClientStateData(ContractData.none(), ModuleData.none(), List.of(), List.of(), ClaimData.none(), List.of(), List.of());

@@ -4,6 +4,7 @@ import com.shadowrustofficial.gocreate.config.FrameworkConfig;
 import com.shadowrustofficial.gocreate.contracts.DailyContract;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
 import com.shadowrustofficial.gocreate.integration.minecolonies.MineColoniesBridge;
+import com.shadowrustofficial.gocreate.integration.mca.McaBridge;
 import com.shadowrustofficial.gocreate.persistence.CivilisationProgress;
 import com.shadowrustofficial.gocreate.persistence.GoCreateWorldData;
 import com.shadowrustofficial.gocreate.persistence.PlayerProgress;
@@ -46,6 +47,13 @@ public final class ProgressSyncService {
             }
         }
 
+        List<String> nearbyResidents = ModList.get().isLoaded("mca")
+            ? McaBridge.nearbyResidents(player, 32, 8).stream()
+                .map(resident -> String.join("|", safe(resident.name()), safe(resident.professionId()),
+                    safe(resident.ageState()), safe(resident.personalityId()), Boolean.toString(resident.married())))
+                .toList()
+            : List.of();
+
         PacketDistributor.sendToPlayer(player, new ProgressSyncPayload(
             progress.eraTier(),
             List.copyOf(progress.completedObjectives()),
@@ -58,10 +66,13 @@ public final class ProgressSyncService {
                     FrameworkConfig.ENABLE_TOTAL_WAR.get(),
                     FrameworkConfig.ENABLE_MILITARY_INTEGRATION.get()
                 ),
-                availableQuests
+                availableQuests,
+                nearbyResidents
             )
         ));
     }
+
+    private static String safe(String value) { return value == null ? "" : value.replace("|", "/").replace("\n", " "); }
 
     private static List<String> encodeProgress(java.util.Map<String, Integer> values) {
         return values.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue()).toList();

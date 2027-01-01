@@ -150,6 +150,7 @@ public final class ObjectiveScreen extends Screen {
 
         int rowY = y + 160 - scroll;
         String lastChapter = "";
+        g.enableScissor(left, y + 151, listRight, y + 365);
         for (ObjectiveDefinition objective : visibleObjectives()) {
             String chapter = chapterLabel(objective);
             if (!chapter.equals(lastChapter)) {
@@ -185,6 +186,7 @@ public final class ObjectiveScreen extends Screen {
             }
             rowY += ROW_HEIGHT;
         }
+        g.disableScissor();
         g.drawString(font, "Select an objective to inspect its requirements and rewards.",
             left, y + 365, 0xFFB8C2B4, false);
         g.fill(detailLeft, y + 130, x + PANEL_WIDTH - 24, y + 362, 0xFF2E4035);

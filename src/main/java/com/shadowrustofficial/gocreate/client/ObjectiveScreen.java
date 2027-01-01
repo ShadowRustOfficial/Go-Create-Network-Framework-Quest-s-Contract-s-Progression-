@@ -3,6 +3,8 @@ package com.shadowrustofficial.gocreate.client;
 import com.shadowrustofficial.gocreate.progression.*;
 import com.shadowrustofficial.gocreate.contracts.DailyContract;
 import com.shadowrustofficial.gocreate.contracts.DailyContractService;
+import com.shadowrustofficial.gocreate.network.ContractActionPayload;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -378,11 +380,11 @@ public final class ObjectiveScreen extends Screen {
                 && !ClientProgressCache.contractComplete() && !ClientProgressCache.contractId().isBlank()) {
                 if (mouseX >= panelX + 38 && mouseX <= panelX + 190
                     && mouseY >= panelY + 258 && mouseY <= panelY + 284) {
-                    issueCommand("gocreate contract accept"); return true;
+                    sendContractAction(ContractActionPayload.Action.ACCEPT); return true;
                 }
                 if (mouseX >= panelX + 200 && mouseX <= panelX + 352
                     && mouseY >= panelY + 258 && mouseY <= panelY + 284) {
-                    issueCommand("gocreate contract decline"); return true;
+                    sendContractAction(ContractActionPayload.Action.DECLINE); return true;
                 }
             }
             DailyContract contract = DailyContractService.get(ClientProgressCache.contractId());
@@ -390,7 +392,7 @@ public final class ObjectiveScreen extends Screen {
                 && contract != null && contract.requiredItemId() != null
                 && mouseX >= panelX +  (PANEL_WIDTH - 190) && mouseX <= panelX + (PANEL_WIDTH - 38)
                 && mouseY >= panelY + 330 && mouseY <= panelY + 354) {
-                issueCommand("gocreate contract deliver");
+                sendContractAction(ContractActionPayload.Action.DELIVER);
                 return true;
             }
             return false;
@@ -423,7 +425,7 @@ public final class ObjectiveScreen extends Screen {
         return false;
     }
 
-    private void issueCommand(String command) {
+    private void sendContractAction(ContractActionPayload.Action action) {\n        PacketDistributor.sendToServer(new ContractActionPayload(action));\n    }\n\n    private void issueCommand(String command) {
         var connection = Minecraft.getInstance().getConnection();
         if (connection != null) connection.sendCommand(command);
     }

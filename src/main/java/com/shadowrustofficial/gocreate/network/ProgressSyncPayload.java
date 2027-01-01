@@ -80,6 +80,9 @@ public record ProgressSyncPayload(
             ModuleData.STREAM_CODEC, ClientStateData::modules,
             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ClientStateData::availableQuests,
             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ClientStateData::nearbyResidents,
+            ClaimData.STREAM_CODEC, ClientStateData::claims,
+            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ClientStateData::machineProduction,
+            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ClientStateData::colonyProduction,
             ClientStateData::new
         );
         public ClientStateData {

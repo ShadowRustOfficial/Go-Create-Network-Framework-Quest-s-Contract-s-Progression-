@@ -45,6 +45,12 @@ public final class ObjectiveScreen extends Screen {
         }).bounds(x, y, w, 20).build());
     }
 
+    // Prevent Screen.render() from applying Minecraft's default blurred background over this custom UI.
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        // Intentionally empty: render() draws the framework's own crisp background and panels.
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, width, height, 0x99050B12);

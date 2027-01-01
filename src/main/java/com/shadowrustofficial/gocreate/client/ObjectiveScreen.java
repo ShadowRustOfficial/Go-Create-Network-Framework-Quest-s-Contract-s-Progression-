@@ -640,6 +640,23 @@ public final class ObjectiveScreen extends Screen {
         if (super.mouseClicked(mouseX, mouseY, button)) return true;
         int virtualWidth = (int) (width / scale), virtualHeight = (int) (height / scale);
         int panelX = (virtualWidth - PANEL_WIDTH) / 2, panelY = (virtualHeight - PANEL_HEIGHT) / 2;
+        if ("ADMIN CONFIG".equals(tab)) {
+            if (!ClientProgressCache.canManageConfig()) return true;
+            if (mouseX >= panelX + PANEL_WIDTH - 132 && mouseX <= panelX + PANEL_WIDTH - 42) {
+                int row = (int)((mouseY - (panelY + 166)) / 34);
+                if (row >= 0 && row < 6) {
+                    String[] keys = {"coreProgression", "discovery", "dailyContracts", "manufacturing",
+                        "totalWarAndDomination", "militaryIntegrations"};
+                    boolean[] values = {ClientProgressCache.coreProgressionEnabled(),
+                        ClientProgressCache.discoveryEnabled(), ClientProgressCache.dailyContractsEnabled(),
+                        ClientProgressCache.manufacturingEnabled(), ClientProgressCache.totalWarEnabled(),
+                        ClientProgressCache.militaryIntegrationsEnabled()};
+                    PacketDistributor.sendToServer(new ConfigActionPayload(keys[row], !values[row]));
+                    return true;
+                }
+            }
+            return true;
+        }
         if ("MESSAGES".equals(tab)) {
             if (!ClientProgressCache.contractAccepted() && !ClientProgressCache.contractDeclined()
                 && !ClientProgressCache.contractComplete() && !ClientProgressCache.contractId().isBlank()) {
